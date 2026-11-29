@@ -46,7 +46,7 @@ export function UpdateToast({ dict, locale, version, date }: { dict: Dict; local
         </p>
         <p className="mt-2 text-[0.9375rem] leading-6">{t.text}</p>
       </div>
-      <div className="flex gap-2 border-t border-fg bg-ivory-2 p-4">
+      <div className="flex gap-2 border-t border-fg bg-raised p-4">
         <Button href="download" locale={locale}>
           {t.primary}
         </Button>

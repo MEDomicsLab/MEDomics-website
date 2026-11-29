@@ -44,6 +44,7 @@ export const en = {
     menu: 'Open menu',
     close: 'Close menu',
     language: 'Language',
+    theme: 'Toggle dark mode',
   },
 
   hero: {
@@ -171,8 +172,8 @@ export const en = {
       {
         name: 'MEDfl',
         text: 'Federated learning for tabular medical data, built on Flower and Optuna, with optional differential privacy.',
-        primary: { label: 'GitHub', href: links.medfl },
-        secondary: { label: 'Guide', href: links.federatedModule },
+        primary: { label: 'GitHub', href: links.medflRepo },
+        secondary: { label: 'medfl.app', href: links.medfl },
         icon: 'network',
       },
       {
