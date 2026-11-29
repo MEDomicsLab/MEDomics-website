@@ -71,16 +71,17 @@ const METRICS: [string, string][] = [
   ['MCC', '0.6700'],
 ];
 
-/* app palette (light UI, React Flow defaults) */
+/* app palette (React Flow defaults). Neutrals are CSS variables on .ps so the dark theme can swap
+   them; edge/accent stay literal because GSAP tweens between them and cannot tween var(). */
 const C = {
-  canvas: '#ffffff',
-  dot: '#d4d4d8',
-  rail: '#f4f4f5',
-  line: '#e4e4e7',
-  node: '#f4f4f5',
-  nodeLine: '#d4d4d8',
-  text: '#3f3f46',
-  mute: '#71717a',
+  canvas: 'var(--ps-canvas)',
+  dot: 'var(--ps-dot)',
+  rail: 'var(--ps-rail)',
+  line: 'var(--ps-line)',
+  node: 'var(--ps-node)',
+  nodeLine: 'var(--ps-node-line)',
+  text: 'var(--ps-text)',
+  mute: 'var(--ps-mute)',
   edge: '#b1b1b7',
   accent: '#3b82f6',
   tab: '#6366f1',
@@ -236,7 +237,7 @@ function Card({ kind, w, dir }: { kind: Kind; w: number; dir: 'lr' | 'tb' }) {
       {hasOut && <path d={`M${w - 13} 27v7l6-3.5Z`} fill="none" stroke={C.mute} strokeWidth={1} />}
       {n.field && (
         <g>
-          <rect x={8} y={46} width={w - 16} height={24} rx={3} fill="#fff" stroke={C.line} />
+          <rect x={8} y={46} width={w - 16} height={24} rx={3} fill="var(--ps-surface)" stroke={C.line} />
           <text x={15} y={62} fontSize={10} fill={C.text}>
             {n.field}
           </text>
@@ -273,7 +274,7 @@ function RocPlot({ x, y, s, ticks }: { x: number; y: number; s: number; ticks: b
   const line = rocPath(x, y, s);
   return (
     <g>
-      <rect x={x} y={y} width={s} height={s} fill="#fafafa" stroke={C.line} />
+      <rect x={x} y={y} width={s} height={s} fill="var(--ps-surface-2)" stroke={C.line} />
       {ticks &&
         [0.25, 0.5, 0.75].map((t) => (
           <g key={t} stroke={C.line}>
@@ -281,7 +282,7 @@ function RocPlot({ x, y, s, ticks }: { x: number; y: number; s: number; ticks: b
             <line x1={x} y1={y + s - t * s} x2={x + s} y2={y + s - t * s} />
           </g>
         ))}
-      <line x1={x} y1={y + s} x2={x + s} y2={y} stroke="#a1a1aa" strokeDasharray="3 3" />
+      <line x1={x} y1={y + s} x2={x + s} y2={y} stroke="var(--ps-diag)" strokeDasharray="3 3" />
       <path className="ps-roc-area" d={`${line} L${x + s} ${y + s} L${x} ${y + s} Z`} fill={C.accent} opacity={0.1} />
       <path
         className="ps-roc-line"
@@ -298,7 +299,7 @@ function RocPlot({ x, y, s, ticks }: { x: number; y: number; s: number; ticks: b
         cx={x + OPERATING[0] * s}
         cy={y + s - OPERATING[1] * s}
         r={3.5}
-        fill="#fff"
+        fill="var(--ps-surface)"
         stroke={C.accent}
         strokeWidth={1.6}
       />
@@ -333,7 +334,7 @@ function Results({ l }: { l: Layout }) {
     <g transform={`translate(${p.x} ${p.y})`}>
       <g className="ps-results">
         <rect x={1} y={3} width={p.w} height={p.h} rx={6} fill="#000" opacity={0.07} />
-        <rect width={p.w} height={p.h} rx={6} fill="#fff" stroke={C.line} />
+        <rect width={p.w} height={p.h} rx={6} fill="var(--ps-surface)" stroke={C.line} />
         {l.full ? (
           <g>
             {/* header: pipeline name + node tabs, as in the app's results panel */}
@@ -345,7 +346,7 @@ function Results({ l }: { l: Layout }) {
               const on = t === 'Analysis';
               return (
                 <g key={t} transform={`translate(${110 + i * 70} 6)`}>
-                  <rect width={66} height={22} rx={4} fill={on ? C.tab : '#fff'} stroke={on ? C.tab : C.line} />
+                  <rect width={66} height={22} rx={4} fill={on ? C.tab : 'var(--ps-surface)'} stroke={on ? C.tab : C.line} />
                   <text x={33} y={15} fontSize={10} textAnchor="middle" fill={on ? '#fff' : C.text}>
                     {t}
                   </text>
@@ -372,7 +373,7 @@ function Results({ l }: { l: Layout }) {
             </g>
             {/* metrics table (one row per model, as in the app) */}
             <g className="ps-metric" transform="translate(240 46)">
-              <rect width={436} height={22} fill="#fafafa" stroke={C.line} />
+              <rect width={436} height={22} fill="var(--ps-surface-2)" stroke={C.line} />
               <text x={8} y={15} fontSize={9.5} fontWeight={700} fill={C.text}>
                 Name
               </text>
@@ -381,7 +382,7 @@ function Results({ l }: { l: Layout }) {
                   {k}
                 </text>
               ))}
-              <rect y={22} width={436} height={24} fill="#fff" stroke={C.line} />
+              <rect y={22} width={436} height={24} fill="var(--ps-surface)" stroke={C.line} />
               <text x={8} y={38} fontSize={10} fill={C.text}>
                 Logistic Regression
               </text>
@@ -403,7 +404,7 @@ function Results({ l }: { l: Layout }) {
                 { r: 1, c: 1, v: 66, a: 0.55 },
               ].map((cell) => (
                 <g key={`${cell.r}${cell.c}`} transform={`translate(${62 + cell.c * 46} ${12 + cell.r * 46})`}>
-                  <rect width={46} height={46} fill={C.accent} fillOpacity={cell.a} stroke="#fff" />
+                  <rect width={46} height={46} fill={C.accent} fillOpacity={cell.a} stroke="var(--ps-surface)" />
                   <text x={23} y={27} fontSize={11} textAnchor="middle" fontWeight={600} fill={cell.a > 0.5 ? '#fff' : C.text}>
                     {cell.v}
                   </text>
@@ -498,7 +499,7 @@ function Stage({ l, uid }: { l: Layout; uid: string }) {
         )}
         {l.chips.map((c, i) => (
           <g key={i} data-chip={i} transform={`translate(${c.x} ${c.y})`}>
-            <rect width={c.w} height={c.h} rx={4} fill="#fff" stroke={C.line} />
+            <rect width={c.w} height={c.h} rx={4} fill="var(--ps-surface)" stroke={C.line} />
             <Glyph kind={KINDS[i]} x={l.key === 'wide' ? 6 : 4} y={(c.h - 16) / 2} s={0.8} />
             {l.chipLabels && (
               <text x={l.key === 'wide' ? 26 : 22} y={c.h / 2 + 3.5} fontSize={l.key === 'wide' ? 10.5 : 9} fill={C.text}>

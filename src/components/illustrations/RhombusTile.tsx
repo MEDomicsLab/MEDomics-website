@@ -26,7 +26,8 @@ export function RhombusTile({ tone, face, className }: { tone: keyof typeof TONE
           opacity: 0.55,
         }}
       />
-      <div className="off-blue absolute inset-0 flex items-center justify-center p-6 text-[#1b2433] [--background:var(--ivory)] [--foreground:#1b2433]">
+      <div className="tile-dim absolute inset-0" />
+      <div className="tile-art off-blue absolute inset-0 flex items-center justify-center p-6 text-[#1b2433] [--background:var(--ivory)] [--foreground:#1b2433]">
         <PlateArt
           face={face}
           className="h-full max-h-[86%] w-auto drop-shadow-none transition-transform duration-500 group-hover:-translate-y-1"

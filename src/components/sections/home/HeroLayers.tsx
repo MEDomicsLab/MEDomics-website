@@ -228,7 +228,7 @@ export function HeroLayers({
             </div>
           </div>
 
-          <div className="hl-field on-blue relative flex-1 bg-bg text-fg" data-tone="blue">
+          <div className="hl-field dark-navy on-blue relative flex-1 bg-bg text-fg" data-tone="blue">
             <div className="hl-grid grid h-full lg:grid-cols-[minmax(0,1fr)_var(--hero-aside)]">
               <div className="hl-board relative order-2 h-[16.25rem] sm:h-[21.25rem] lg:order-1 lg:h-auto">
                 <FallingBlocks className="absolute inset-0 h-full w-full text-fg" waitFor="hero-title" />
@@ -281,7 +281,7 @@ export function HeroLayers({
         </div>
 
         {/* ── Layers ── */}
-        <section id="layers" className="hl-layers on-blue bg-bg text-fg" data-tone="blue" aria-labelledby="layers-title">
+        <section id="layers" className="hl-layers dark-navy on-blue bg-bg text-fg" data-tone="blue" aria-labelledby="layers-title">
           <div className="hl-head container-x py-16 lg:py-10">
             <div className={SPLIT_GRID}>
               <h2 id="layers-title" className={`text-h2 ${SPLIT_TITLE}`}>

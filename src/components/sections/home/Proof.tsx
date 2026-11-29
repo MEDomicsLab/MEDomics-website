@@ -91,7 +91,7 @@ export function Proof({ dict, locale }: { dict: Dict; locale: string }) {
               <PlateArt face="play" className="h-auto w-full" />
             </div>
             <div>
-              <Button href={links.youtube} locale={locale} icon={<PixelIcon name="youtube" size={12} />}>
+              <Button href={links.youtube} locale={locale} className="btn-navy" icon={<PixelIcon name="youtube" size={12} />}>
                 {p.cta.button}
               </Button>
             </div>

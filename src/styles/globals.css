@@ -7,6 +7,9 @@
   --ivory: #f4f2e8;
   --ivory-2: #f5f0e6;
   --blue-muted: #326daa;
+  /* dark theme: navy takes the place of ivory surfaces */
+  --navy: #0b1a2e;
+  --navy-2: #13263f;
   /* accents from the MEDomics molecule mark (tiles only) */
   --acc-green: #2e9e44;
   --acc-red: #d0383a;
@@ -20,6 +23,7 @@
   --foreground-inverse: var(--ivory);
   --foreground-muted: var(--blue-muted);
   --guide-color: color-mix(in srgb, var(--foreground) 40%, transparent);
+  --raised: var(--ivory-2);
 
   /* space */
   --gutter: 20px;
@@ -70,6 +74,26 @@ html[data-nav-on-blue] .nav-surface {
   --guide-color: color-mix(in srgb, var(--blue) 40%, transparent);
 }
 
+/* Dark theme (data-theme is set before paint by the layout script): ivory surfaces become navy,
+   blue sections stay blue. Light product islands (screenshots, .ps scene) keep their own colours. */
+html[data-theme='dark'],
+html[data-theme='dark'] .on-blue .off-blue {
+  color-scheme: dark;
+  --background: var(--navy);
+  --foreground: var(--ivory);
+  --foreground-inverse: var(--navy);
+  --foreground-muted: color-mix(in srgb, var(--ivory) 75%, var(--navy)); /* ≈9:1 on navy */
+  --guide-color: color-mix(in srgb, var(--ivory) 40%, transparent);
+  --raised: var(--navy-2);
+}
+.theme-sun,
+html[data-theme='dark'] .theme-moon {
+  display: none;
+}
+html[data-theme='dark'] .theme-sun {
+  display: block;
+}
+
 @theme inline {
   --color-bg: var(--background);
   --color-fg: var(--foreground);
@@ -78,7 +102,7 @@ html[data-nav-on-blue] .nav-surface {
   --color-guide: var(--guide-color);
   --color-blue: var(--blue);
   --color-ivory: var(--ivory);
-  --color-ivory-2: var(--ivory-2);
+  --color-raised: var(--raised);
 
   --font-heading: var(--font-heading-face), 'General Sans', Manrope, Arial, sans-serif;
   --font-body: var(--font-body-face), Inter, Arial, sans-serif;
@@ -778,6 +802,82 @@ html:not([data-preloader='on']) .preloader {
 .iso-plate[data-state='top'] .iso-face {
   transition-delay: 0s;
 }
+/* dark theme: solid plates turn navy with an ivory sketch (ghost outlines are already ivory) */
+html[data-theme='dark'] .iso-plate .iso-side {
+  fill: var(--navy);
+  stroke: var(--ivory);
+}
+html[data-theme='dark'] .iso-plate .iso-shade {
+  fill: color-mix(in srgb, var(--ivory) 12%, var(--navy));
+}
+html[data-theme='dark'] .iso-plate .iso-face {
+  color: var(--ivory);
+}
+html[data-theme='dark'] .iso-plate[data-state='ghost'] .iso-side {
+  fill: transparent;
+}
+
+/* dark theme: resource tiles (RhombusTile) dim their colour field and draw a navy plate */
+.tile-dim {
+  display: none;
+}
+html[data-theme='dark'] .tile-dim {
+  display: block;
+  background: var(--navy);
+  opacity: 0.45;
+}
+html[data-theme='dark'] .tile-art {
+  --background: var(--navy);
+  --foreground: var(--ivory);
+  color: var(--ivory);
+}
+
+/* dark theme: the layers accordion card ("One workspace") sits on navy instead of blue */
+html[data-theme='dark'] .layer-box {
+  --background: var(--navy);
+  --foreground: var(--ivory);
+  --foreground-inverse: var(--navy);
+  --foreground-muted: color-mix(in srgb, var(--ivory) 75%, var(--navy));
+  --guide-color: color-mix(in srgb, var(--ivory) 40%, transparent);
+  background: var(--background);
+  color: var(--foreground);
+}
+
+/* dark theme: navy button on the blue "Learn it step by step" card */
+html[data-theme='dark'] .btn-navy {
+  --btn-bg: var(--navy);
+  --btn-fg: var(--ivory);
+  --btn-fill: var(--ivory);
+  --btn-fg-hover: var(--navy);
+  border-color: var(--navy);
+}
+
+/* dark theme: blue sections marked .dark-navy (hero field, final CTA, footer) become navy;
+   their buttons take the identity blue */
+html[data-theme='dark'] .dark-navy {
+  --background: var(--navy);
+  --foreground: var(--ivory);
+  --foreground-inverse: var(--navy);
+  --foreground-muted: color-mix(in srgb, var(--ivory) 75%, var(--navy));
+  --guide-color: color-mix(in srgb, var(--ivory) 40%, transparent);
+}
+html[data-theme='dark'] .dark-navy .btn {
+  --btn-bg: var(--blue);
+  --btn-fg: var(--ivory);
+  --btn-fill: var(--ivory);
+  --btn-fg-hover: var(--blue);
+  border-color: var(--blue);
+}
+/* dark theme: hero intro band and the navy block field no longer differ in colour, so a rule splits them
+   (inset shadow, not a border: adds no height, so the pinned scene's measurements stay the same) */
+html[data-theme='dark'] .hl-band {
+  box-shadow: inset 0 -1px 0 var(--ivory);
+}
+html[data-theme='dark'] .dark-navy .btn-secondary {
+  --btn-bg: transparent;
+  --btn-fill: var(--blue);
+  --btn-fg-hover: var(--ivory);
+}
 @media (prefers-reduced-motion: reduce) {
   .iso-shift,
   .iso-plate,
@@ -1036,9 +1136,34 @@ html:not([data-preloader='on']) .preloader {
 /* ───────────────────────── 11. Final-CTA pipeline scene ───────────────────────── */
 /* Two layouts of one scene; the container (not the viewport) picks one, so the text never shrinks below legibility. */
 .ps {
+  --ps-canvas: #ffffff;
+  --ps-surface: #ffffff;
+  --ps-surface-2: #fafafa;
+  --ps-dot: #d4d4d8;
+  --ps-rail: #f4f4f5;
+  --ps-line: #e4e4e7;
+  --ps-node: #f4f4f5;
+  --ps-node-line: #d4d4d8;
+  --ps-text: #3f3f46;
+  --ps-mute: #71717a;
+  --ps-diag: #a1a1aa;
   container-type: inline-size;
   font-family: var(--font-body);
-  background: #fff;
+  background: var(--ps-canvas);
+}
+/* dark theme: the app mock-up switches to a navy-tinted dark UI */
+html[data-theme='dark'] .ps {
+  --ps-canvas: #0e1c30;
+  --ps-surface: #16273f;
+  --ps-surface-2: #12223a;
+  --ps-dot: #2b3d57;
+  --ps-rail: #12223a;
+  --ps-line: #2a3b54;
+  --ps-node: #16273f;
+  --ps-node-line: #3a4d69;
+  --ps-text: #e2e8f0;
+  --ps-mute: #94a3b8;
+  --ps-diag: #64748b;
 }
 .ps-compact {
   display: none;

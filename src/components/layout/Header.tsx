@@ -43,6 +43,17 @@ function Brand() {
   );
 }
 
+/** Flips data-theme and remembers it; the icon swap is pure CSS so it never mismatches hydration. */
+function toggleTheme() {
+  const html = document.documentElement;
+  const next = html.dataset.theme === 'dark' ? 'light' : 'dark';
+  html.dataset.theme = next;
+  try {
+    localStorage.setItem('md-theme', next);
+  } catch {}
+  window.dispatchEvent(new Event('md:theme'));
+}
+
 /** Header palette follows whatever section sits under its bottom edge (pin-proof hit test). */
 function useNavSwap(ref: React.RefObject<HTMLElement | null>, pathname: string, forceIvory: boolean) {
   useEffect(() => {
@@ -60,7 +71,9 @@ function useNavSwap(ref: React.RefObject<HTMLElement | null>, pathname: string, 
       const y = header.getBoundingClientRect().bottom + 1;
       // skip the header itself and the first-visit preloader overlay, so the page beneath decides
       const hit = document.elementsFromPoint(window.innerWidth / 2, y).find((el) => !header.contains(el) && !el.closest('.preloader'));
-      const tone = hit?.closest('[data-tone]')?.getAttribute('data-tone');
+      const zone = hit?.closest('[data-tone]');
+      // blue sections marked .dark-navy turn navy in the dark theme, so the header treats them as ivory
+      const tone = html.dataset.theme === 'dark' && zone?.classList.contains('dark-navy') ? 'ivory' : zone?.getAttribute('data-tone');
       if (tone === 'blue') html.setAttribute('data-nav-on-blue', '');
       else html.removeAttribute('data-nav-on-blue');
     };
@@ -74,9 +87,11 @@ function useNavSwap(ref: React.RefObject<HTMLElement | null>, pathname: string, 
     const t = window.setTimeout(() => html.removeAttribute('data-nav-instant'), 120);
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll);
+    window.addEventListener('md:theme', onScroll);
     return () => {
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onScroll);
+      window.removeEventListener('md:theme', onScroll);
       cancelAnimationFrame(raf);
       clearTimeout(t);
       clearTimeout(settle);
@@ -279,6 +294,17 @@ export function Header({ dict, locale }: { dict: Dict; locale: string }) {
             ),
           )}
         </div>
+
+        <button
+          type="button"
+          onClick={toggleTheme}
+          aria-label={n.theme}
+          title={n.theme}
+          className="nav-cell flex h-full w-[48px] items-center justify-center border-l border-guide max-[23rem]:hidden"
+        >
+          <PixelIcon name="moon" size={16} className="theme-moon" />
+          <PixelIcon name="sun" size={16} className="theme-sun" />
+        </button>
 
         <a href={links.github} target="_blank" rel="noopener noreferrer" className={`${cell} group hidden gap-[0.5rem] border-l sm:flex`}>
           <GitHubMark size={18} className="h-auto w-[1.15rem]" />

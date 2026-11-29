@@ -32,13 +32,20 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   };
 }
 
-export const viewport: Viewport = { themeColor: '#F4F2E8', width: 'device-width', initialScale: 1 };
+export const viewport: Viewport = {
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#F4F2E8' },
+    { media: '(prefers-color-scheme: dark)', color: '#0B1A2E' },
+  ],
+  width: 'device-width',
+  initialScale: 1,
+};
 
 /**
- * Runs before paint: decides whether the first-visit preloader plays
- * (home page only, once per session, never with reduced motion).
+ * Runs before paint: picks the theme (saved choice, else the system setting) and decides whether
+ * the first-visit preloader plays (home page only, once per session, never with reduced motion).
  */
-const PRELOADER_GATE = `(function(){try{var d=document.documentElement;var home=/^\\/(en|fr)\\/?$/.test(location.pathname);var seen=sessionStorage.getItem('md-pre');var rm=matchMedia('(prefers-reduced-motion: reduce)').matches;d.setAttribute('data-preloader',(home&&!seen&&!rm)?'on':'off');}catch(e){}})();`;
+const PRELOADER_GATE = `(function(){var d=document.documentElement,t;try{t=localStorage.getItem('md-theme')}catch(e){}d.setAttribute('data-theme',t==='dark'||t==='light'?t:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');try{var home=/^\\/(en|fr)\\/?$/.test(location.pathname);var seen=sessionStorage.getItem('md-pre');var rm=matchMedia('(prefers-reduced-motion: reduce)').matches;d.setAttribute('data-preloader',(home&&!seen&&!rm)?'on':'off');}catch(e){}})();`;
 
 export default async function LocaleLayout({ children, params }: { children: ReactNode; params: Promise<{ locale: string }> }) {
   const { locale } = await params;

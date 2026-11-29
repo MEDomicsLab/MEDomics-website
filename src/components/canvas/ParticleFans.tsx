@@ -245,16 +245,19 @@ export function ParticleFans({
     ro.observe(host);
     const onVis = () => start();
     document.addEventListener('visibilitychange', onVis);
-    document.fonts?.ready.then(() => {
+    const repaint = () => {
       readStyle();
       paintStatic();
       draw(reduced ? 0 : performance.now());
-    });
+    };
+    document.fonts?.ready.then(repaint);
+    window.addEventListener('md:theme', repaint);
     return () => {
       cancelAnimationFrame(raf);
       io.disconnect();
       ro.disconnect();
       document.removeEventListener('visibilitychange', onVis);
+      window.removeEventListener('md:theme', repaint);
     };
   }, [tipGapRem, clearRem]);
 
