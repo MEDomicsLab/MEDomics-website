@@ -6,7 +6,7 @@ import { PixelStrip } from '@/components/illustrations/PixelStrip';
 export function Footer({ dict, locale }: { dict: Dict; locale: string }) {
   const f = dict.footer;
   return (
-    <footer data-tone="blue" className="on-blue relative overflow-hidden bg-bg text-fg">
+    <footer data-tone="blue" className="dark-navy on-blue relative overflow-hidden bg-bg text-fg">
       <PixelStrip accents className="absolute inset-y-0 left-0 hidden w-[72px] sm:block lg:w-[96px]" seed={11} />
       <div className="container-x relative pt-16 pb-10 sm:pl-[calc(var(--gutter)+56px)] lg:pl-[calc(var(--gutter)+3.5rem)]">
         <div className="grid gap-12 lg:grid-cols-[1.3fr_repeat(4,1fr)] lg:gap-8">

@@ -18,7 +18,7 @@ export function FinalCta({ dict, locale, version }: { dict: Dict; locale: string
     { label: f.social.youtube, href: links.youtube, icon: 'youtube' as const },
   ];
   return (
-    <Section tone="blue" id="get-started" flush className="pt-[var(--space-section)]" label={f.title.join(' ')}>
+    <Section tone="blue" id="get-started" flush className="dark-navy pt-[var(--space-section)]" label={f.title.join(' ')}>
       {/* the scene takes the wider column so its app-sized text stays legible */}
       <div className="container-x grid grid-cols-1 gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16 [&>*]:min-w-0">
         <div>
