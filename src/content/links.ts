@@ -35,7 +35,7 @@ export const links = {
   youtube: 'https://www.youtube.com/@MEDomicsLab',
   overviewVideo: 'https://youtu.be/9vcAkIaAcxE',
   medfl: 'https://medfl.app',
-  medflRepo: "https://github.com/MEDomicsLab/MEDfl",
+  medflRepo: 'https://github.com/MEDomicsLab/MEDfl',
   designSource: 'https://nualt.fr/',
   lab: 'https://www.medomicslab.com/',
   mediml: 'https://mediml.app',
