@@ -148,12 +148,15 @@ export function FallingBlocks({ className, waitFor, seed = 42 }: { className?: s
     });
     ro.observe(canvas);
 
-    // repaint when the section palette changes (theme inversion)
+    // repaint when the section palette changes (theme toggle); a running drop picks it up per frame
+    const onTheme = () => finished && draw(0);
+    window.addEventListener('md:theme', onTheme);
     return () => {
       cancelAnimationFrame(raf);
       io.disconnect();
       ro.disconnect();
       target?.removeEventListener('roll:done', onDone);
+      window.removeEventListener('md:theme', onTheme);
     };
   }, [seed, waitFor]);
 
