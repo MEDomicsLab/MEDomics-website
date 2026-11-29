@@ -213,7 +213,7 @@ docs/          README assets, repository setup
 
 <br>
 
-- The canonical docs domain (`medomicslab.gitbook.io` vs `medomics-udes.gitbook.io`).
+- The canonical docs domain (`medomicslab.gitbook.io` vs `medomicslab.gitbook.io`).
 - Approval of the flat SVG logo rendition (`src/components/illustrations/LogoMark.tsx`), or an official vector.
 - The Privacy and Terms pages are **draft text** until the team's own texts are provided.
 - Partner logos for the About page (files and permission).

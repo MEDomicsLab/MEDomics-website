@@ -1,7 +1,7 @@
 /**
  * Every outbound URL lives here, so a change is one line.
  * DOCS: the address the project owner provided. The repository README uses
- * medomics-udes.gitbook.io; both serve the same content (pending confirmation).
+ * medomicslab.gitbook.io; both serve the same content (pending confirmation).
  */
 const DOCS = 'https://medomicslab.gitbook.io/medomics-docs';
 const GH = 'https://github.com/MEDomicsLab/MEDomics';
@@ -25,7 +25,7 @@ export const links = {
   pocSynthetic: `${DOCS}/proofs-of-concept/ml-with-synthetic-data`,
   pocEndToEnd: `${DOCS}/proofs-of-concept/end-to-end-medomics-pipeline`,
   newFeatures: `${DOCS}/new-features`,
-  collaboration: `${DOCS}/collaboration`,
+  collaboration: `${DOCS}/contributing`,
   github: GH,
   releases: `${GH}/releases`,
   issues: `${GH}/issues`,
@@ -34,10 +34,11 @@ export const links = {
   discord: 'https://discord.com/invite/ZbaGj8E6mP',
   youtube: 'https://www.youtube.com/@MEDomicsLab',
   overviewVideo: 'https://youtu.be/9vcAkIaAcxE',
-  medfl: 'https://github.com/MEDomics-UdeS/MEDfl',
+  medfl: 'https://medfl.app',
+  medflRepo: "https://github.com/MEDomicsLab/MEDfl",
   designSource: 'https://nualt.fr/',
   lab: 'https://www.medomicslab.com/',
   mediml: 'https://mediml.app',
   medimlRepo: 'https://github.com/MEDomicsLab/MEDiml-pkg',
-  med3pa: 'https://github.com/MEDomics-UdeS/MED3pa',
+  med3pa: 'https://github.com/MEDomicsLab/MED3pa',
 } as const;
