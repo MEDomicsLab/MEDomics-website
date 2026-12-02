@@ -351,7 +351,12 @@ export function StepIcon({ name, className }: { name: StepIconName; className?: 
   );
 }
 
-/** Federated network: hospital cubes around an aggregation server. */
+/**
+ * Federated network: hospital cubes around an aggregation server.
+ * The viewBox fits the cubes' projected extent (x −145.5…162.8, y −97…93) plus a small margin.
+ * Links take `--link-stroke` when set: inside an ivory `.off-blue` island the cubes are drawn in
+ * blue, but the links run over the section behind it and need that section's ink.
+ */
 export function HospitalNet({ className }: { className?: string }) {
   const sites: P3[] = [
     [-110, -40, 0],
@@ -362,11 +367,13 @@ export function HospitalNet({ className }: { className?: string }) {
     [-70, 70, 0],
   ];
   return (
-    <svg viewBox="-150 -110 300 210" className={className} aria-hidden>
+    <svg viewBox="-152 -104 322 204" className={className} aria-hidden>
       {sites.map((p, i) => {
         const [x1, y1] = iso([p[0] + 14, p[1] + 14, 0]);
         const [x2, y2] = iso([12, 12, 0]);
-        return <line key={`l${i}`} x1={x1} y1={y1} x2={x2} y2={y2} {...S} strokeDasharray="2 3" />;
+        return (
+          <line key={`l${i}`} x1={x1} y1={y1} x2={x2} y2={y2} {...S} stroke="var(--link-stroke, currentColor)" strokeDasharray="2 3" />
+        );
       })}
       {/* painter's order: farther boxes (smaller x+y) first */}
       {[...sites.map((o) => ({ o, s: 28, h: 22 })), { o: [-8, -8, 0] as P3, s: 40, h: 40 }]
@@ -386,14 +393,33 @@ export function HospitalNet({ className }: { className?: string }) {
  * every transition reverses when the step goes back.
  * `active` -1 = intro state (one plate, no step selected yet).
  */
-export function IsoStack({ faces, active, className }: { faces: Face[]; active: number; className?: string }) {
-  const H = 18;
-  const SP = H + 16; // plate pitch along z
+const PLATE_H = 18;
+/** Plate pitch along z. The scroll-driven scene recentres the stack with it. */
+export const STACK_PITCH = PLATE_H + 16;
+
+/**
+ * `scrub`: the scroll-driven layers scene (HeroLayers, SCRUB) writes the stack's shift and each
+ * plate's position and colour itself, frame by frame; React then sets no inline style here, so a
+ * re-render never overwrites what the scroll painted.
+ */
+export function IsoStack({
+  faces,
+  active,
+  className,
+  scrub = false,
+}: {
+  faces: Face[];
+  active: number;
+  className?: string;
+  scrub?: boolean;
+}) {
+  const H = PLATE_H;
+  const SP = STACK_PITCH;
   const count = Math.max(1, active + 1);
   const shift = ((count - 1) * SP) / 2 + (active >= 0 ? 10 : 0);
   return (
     <svg viewBox="-182 -66 364 336" overflow="visible" className={className} aria-hidden>
-      <g className="iso-shift" style={{ transform: `translateY(${shift}px)` }}>
+      <g className="iso-shift" style={scrub ? undefined : { transform: `translateY(${shift}px)` }}>
         {faces.map((f, i) => {
           const b = box([0, 0, i * SP], 200, 200, H);
           const state = i < count - 1 ? 'ghost' : i === count - 1 ? 'top' : 'out';

@@ -293,10 +293,13 @@ section[data-tone='ivory'] + section[data-tone='ivory'].section-y {
   pointer-events: none;
   z-index: 0;
 }
+/* cells sit on an 8px grid but are 9px wide: buttons often start at a fractional pixel (rem
+   layout, display scaling), and the antialiased edges of touching cells would leave thin seams
+   of the button's background. The 1px overlap is invisible (same colour) and clipped by .btn. */
 .btn .px-fill > i {
   position: absolute;
-  width: 8px;
-  height: 8px;
+  width: 9px;
+  height: 9px;
   background: var(--btn-fill);
   opacity: 0;
   transition: opacity 0s calc(420ms - var(--d, 0ms));
@@ -992,7 +995,15 @@ html[data-theme='dark'] .dark-navy .btn-secondary {
 /* ── Pinned scene (capable desktops). Geometry is written inline per frame by HeroLayers. ── */
 .is-pinned .hl-pin {
   height: calc(100svh - var(--header-h));
-  overflow: hidden;
+  /* clipped on three sides only: on short screens the stack runs on below, over .hl-ext */
+  clip-path: inset(0 0 -100vh 0);
+}
+.hl-ext {
+  display: none;
+}
+.is-pinned .hl-ext {
+  display: block;
+  height: var(--hl-ext, 0px);
 }
 .is-pinned .hl-hero {
   position: absolute;
@@ -1131,6 +1142,62 @@ html[data-theme='dark'] .dark-navy .btn-secondary {
 }
 .is-pinned .layer-item[data-state='open'] .layer-btns > * + * {
   transition-delay: 0.9s, 0s, 0.14s;
+}
+
+/* ── Scroll-driven layers (HeroLayers SCRUB = true; the root also gets .is-scrub) ──
+   The box outline, row and body heights, rules, folded-row titles and plates are written inline
+   per frame. What is left here reads two numbers: --o, how open an item is (0…1), and --g, how far
+   a plate has faded to an outline (0…1). No transitions: the scroll is the clock.
+   These selectors outrank the stepped rules above, which are untouched and apply again when
+   SCRUB is false (delete this block along with the flag to drop option B entirely). */
+.hl.is-pinned.is-scrub .layer-box,
+.hl.is-pinned.is-scrub .layer-item[data-state] .layer-row,
+.hl.is-pinned.is-scrub .layer-item[data-state] .layer-rule,
+.hl.is-pinned.is-scrub .layer-item[data-state] .layer-body {
+  transition: none;
+}
+.hl.is-pinned.is-scrub .layer-item[data-state] .layer-rowtitle {
+  visibility: visible;
+  transition: none;
+}
+/* words rise in reading order as the item opens: the title, then each module (--dn), line by line (--l) */
+.hl.is-pinned.is-scrub .layer-item[data-state] .mw > span {
+  transition: none;
+  transform: translateY(calc((1 - clamp(0, (var(--o, 0) - 0.22 - var(--dn, 0) * 1.2 - var(--l, 0) * 0.05) * 3, 1)) * 110%));
+}
+/* buttons draw left → right over the end of the opening, the second just after the first */
+.hl.is-pinned.is-scrub .layer-item[data-state] .layer-btns > * {
+  transition:
+    transform 0.12s ease-out,
+    color 0.16s 0.14s;
+  clip-path: inset(-6px calc((1 - clamp(0, (var(--o, 0) - 0.62) * 4, 1)) * (100% + 12px) - 6px) -6px -6px);
+}
+.hl.is-pinned.is-scrub .layer-item[data-state] .layer-btns > * + * {
+  clip-path: inset(-6px calc((1 - clamp(0, (var(--o, 0) - 0.7) * 4, 1)) * (100% + 12px) - 6px) -6px -6px);
+}
+/* plates: solid → outline as --g goes 0 → 1 (same colours as the stepped states) */
+.hl.is-scrub .iso-shift,
+.hl.is-scrub .iso-plate[data-state],
+.hl.is-scrub .iso-plate[data-state] .iso-side,
+.hl.is-scrub .iso-plate[data-state] .iso-face {
+  transition: none;
+}
+.hl.is-scrub .iso-plate[data-state] .iso-side {
+  fill: color-mix(in srgb, var(--ivory) calc((1 - var(--g, 0)) * 100%), transparent);
+  stroke: color-mix(in srgb, var(--ivory) calc(var(--g, 0) * 100%), var(--blue));
+}
+.hl.is-scrub .iso-plate[data-state] .iso-shade {
+  fill: color-mix(in srgb, color-mix(in srgb, var(--blue) 14%, var(--ivory)) calc((1 - var(--g, 0)) * 100%), transparent);
+}
+.hl.is-scrub .iso-plate[data-state] .iso-face {
+  opacity: calc(1 - var(--g, 0));
+}
+html[data-theme='dark'] .hl.is-scrub .iso-plate[data-state] .iso-side {
+  fill: color-mix(in srgb, var(--navy) calc((1 - var(--g, 0)) * 100%), transparent);
+  stroke: var(--ivory);
+}
+html[data-theme='dark'] .hl.is-scrub .iso-plate[data-state] .iso-shade {
+  fill: color-mix(in srgb, color-mix(in srgb, var(--ivory) 12%, var(--navy)) calc((1 - var(--g, 0)) * 100%), transparent);
 }
 
 /* ───────────────────────── 11. Final-CTA pipeline scene ───────────────────────── */
