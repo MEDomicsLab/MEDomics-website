@@ -1,8 +1,13 @@
 import { expect, test, type Page } from '@playwright/test';
 import { scrollToY, settle } from './helpers';
 
-/** Scroll budget of the pinned hero, in viewport heights (src/components/sections/home/HeroLayers.tsx). */
-const stepAt = (i: number) => (i === 0 ? 1.3 : 2.1 + (i - 1));
+/**
+ * Scroll budget of the pinned hero, in viewport heights (src/components/sections/home/HeroLayers.tsx,
+ * SCRUB = true): layer i unfolds over openAt(i) → openAt(i) + 0.42, with openAt(i) = 1.04 + 0.6 i.
+ * `landAt` is where it reads fully open. With SCRUB = false, use (i === 0 ? 1.3 : 2.1 + (i - 1)) + 0.3.
+ */
+const openAt = (i: number) => 1.04 + 0.6 * i;
+const landAt = (i: number) => openAt(i) + 0.44;
 
 async function pinStart(page: Page) {
   return page.evaluate(() => {
@@ -30,11 +35,11 @@ test.describe('pinned hero → three layers scene (desktop, full motion)', () =>
       ['closed', 'closed', 'closed', 'open'],
     ];
     for (let i = 0; i < 4; i++) {
-      await at(stepAt(i) + 0.3);
+      await at(landAt(i));
       await expect.poll(() => states(page)).toEqual(expected[i]);
     }
     for (let i = 2; i >= 0; i--) {
-      await at(stepAt(i) + 0.3);
+      await at(landAt(i));
       await expect.poll(() => states(page)).toEqual(expected[i]);
     }
     await at(0);
@@ -42,11 +47,30 @@ test.describe('pinned hero → three layers scene (desktop, full motion)', () =>
     await expect(page.locator('.hl')).toHaveAttribute('data-in', 'false');
   });
 
+  test('layers follow the scroll: halfway through a change, both neighbours are partly open', async ({ page }) => {
+    await page.goto('/en/');
+    await settle(page);
+    await expect(page.locator('.hl')).toHaveClass(/is-scrub/);
+    const start = await pinStart(page);
+    const vh = await page.evaluate(() => window.innerHeight);
+    const bodies = () => page.locator('.layer-body').evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().height)));
+    await scrollToY(page, start + landAt(0) * vh);
+    await expect.poll(bodies).toEqual([expect.any(Number), 0, 0, 0]);
+    const full = (await bodies())[0];
+    await scrollToY(page, start + (openAt(1) + 0.21) * vh);
+    await expect
+      .poll(async () => {
+        const [a, b] = await bodies();
+        return a > 10 && a < full - 10 && b > 10;
+      })
+      .toBe(true);
+  });
+
   test('the heading of an earlier layer scrolls back to its step', async ({ page }) => {
     await page.goto('/en/');
     await settle(page);
     await expect(page.locator('.hl')).toHaveClass(/is-pinned/);
-    await scrollToY(page, (await pinStart(page)) + (stepAt(2) + 0.3) * (await page.evaluate(() => window.innerHeight)));
+    await scrollToY(page, (await pinStart(page)) + landAt(2) * (await page.evaluate(() => window.innerHeight)));
     await expect.poll(() => states(page)).toEqual(['closed', 'closed', 'open', 'hidden']);
     // layers not reached yet are inert; the ones already passed stay clickable
     await expect(page.locator('.layer-item').nth(3)).toHaveAttribute('inert', '');
@@ -106,10 +130,10 @@ test.describe('final CTA pipeline scene', () => {
 });
 
 test.describe('ambient animations', () => {
-  test('the open-source tree carries pixels that move along its branches', async ({ page }) => {
+  test('the ecosystem tree carries pixels that move along its branches', async ({ page }) => {
     await page.goto('/en/');
     await settle(page);
-    await page.locator('#open-source [data-branch]').first().scrollIntoViewIfNeeded();
+    await page.locator('#ecosystem [data-branch]').first().scrollIntoViewIfNeeded();
     const positions = () =>
       page
         .locator('.tree-pulse')
@@ -134,7 +158,7 @@ test.describe('ambient animations', () => {
     test('the tree has no moving pixels and the fans hold still', async ({ page }) => {
       await page.goto('/en/');
       await settle(page);
-      await page.locator('#open-source').scrollIntoViewIfNeeded();
+      await page.locator('#ecosystem').scrollIntoViewIfNeeded();
       await expect(page.locator('.tree-pulse')).toHaveCount(0);
       const canvas = page.locator('#workflow canvas');
       await canvas.scrollIntoViewIfNeeded();
