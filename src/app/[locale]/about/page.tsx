@@ -22,7 +22,7 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
         <SplitHeader as="h1" title={<Lines lines={a.title} />} intro={a.intro} />
       </Section>
 
-      <Section label={a.historyTitle}>
+      <Section id="history" label={a.historyTitle}>
         <div className="container-x grid items-center gap-10 lg:grid-cols-[1fr_1fr] lg:gap-16">
           <div className="grid grid-cols-2 gap-px border border-fg bg-fg">
             <div className="bg-bg p-6">
@@ -48,7 +48,7 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
         </div>
       </Section>
 
-      <Section tone="blue" label={a.leadsTitle}>
+      <Section tone="blue" id="team" label={a.leadsTitle}>
         <div className="container-x grid gap-12 lg:grid-cols-2 lg:gap-16">
           {[
             { title: a.leadsTitle, list: a.leads },
@@ -72,7 +72,7 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
         </div>
       </Section>
 
-      <Section label={a.toolsTitle}>
+      <Section id="tools" label={a.toolsTitle}>
         <SplitHeader title={a.toolsTitle} intro={a.toolsIntro} />
         <div className="container-x mt-10">
           <ul className="flex flex-wrap gap-2">

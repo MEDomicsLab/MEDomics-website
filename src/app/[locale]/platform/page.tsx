@@ -3,6 +3,7 @@ import { getDict } from '@/lib/i18n';
 import { pageMeta } from '@/lib/site';
 import { Section, SplitHeader, Lines } from '@/components/layout/Section';
 import { TertiaryLink, Button } from '@/components/ui/Button';
+import { SmartLink } from '@/components/ui/SmartLink';
 import { Shot, WindowFrame } from '@/components/ui/Shot';
 import { PlateArt, type Face } from '@/components/illustrations/iso/Iso';
 import { PixelIcon } from '@/components/illustrations/pixel/PixelIcon';
@@ -29,8 +30,28 @@ export default async function PlatformPage({ params }: { params: Promise<{ local
 
   return (
     <>
-      <Section>
-        <SplitHeader as="h1" title={<Lines lines={p.title} />} intro={p.intro} />
+      <Section id="overview">
+        <SplitHeader as="h1" title={<Lines lines={p.title} />} intro={p.intro}>
+          {/* the intro ends on "three core layers and seven modules:", so the layers follow it */}
+          <ol className="mt-5 border-t border-fg">
+            {p.layers
+              .filter((l) => l.number)
+              .map((l) => (
+                <li key={l.id} className="border-b border-dotted border-fg">
+                  <a href={`#${l.id}`} className="group flex items-baseline gap-4 py-3 text-[0.9375rem]">
+                    <span className="font-pixel text-[0.8125rem] text-muted">{l.number}</span>
+                    <span className="flex-1">
+                      <span className="lines">{l.tag}</span>
+                      <span className="block text-[0.8125rem] text-muted">{l.title}</span>
+                    </span>
+                    <span aria-hidden className="font-pixel text-[0.8125rem] text-muted">
+                      #
+                    </span>
+                  </a>
+                </li>
+              ))}
+          </ol>
+        </SplitHeader>
         <div className="container-x mt-12">
           <WindowFrame shadow rounded className="reveal" title="MEDomics">
             <Shot name="home" sizes="(min-width: 1344px) 1248px, 100vw" priority />
@@ -45,7 +66,7 @@ export default async function PlatformPage({ params }: { params: Promise<{ local
             <div className="container-x grid gap-12 lg:grid-cols-2 lg:gap-16">
               <div>
                 <p className="font-pixel text-[0.8125rem] uppercase tracking-wider text-muted">
-                  0{li + 1} · {layer.tag}
+                  {layer.number ? `${layer.number} · ${layer.tag}` : layer.tag}
                 </p>
                 <h2 className="mt-4 text-h2">{layer.title}</h2>
                 <p className="mt-5">{layer.text}</p>
@@ -85,7 +106,7 @@ export default async function PlatformPage({ params }: { params: Promise<{ local
         );
       })}
 
-      <Section label={p.guardrails.title}>
+      <Section id="guardrails" label={p.guardrails.title}>
         <div className="container-x grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
           <div>
             <PixelIcon name="shield" size={36} />
@@ -98,7 +119,7 @@ export default async function PlatformPage({ params }: { params: Promise<{ local
         </div>
       </Section>
 
-      <Section label={p.filesTitle}>
+      <Section id="files" label={p.filesTitle}>
         <SplitHeader title={p.filesTitle} intro={p.filesIntro} />
         <div className="container-x mt-12">
           <dl className="grid gap-px border border-fg bg-fg sm:grid-cols-2 lg:grid-cols-3">
@@ -112,7 +133,7 @@ export default async function PlatformPage({ params }: { params: Promise<{ local
         </div>
       </Section>
 
-      <Section tone="blue" label={p.toolsTitle}>
+      <Section tone="blue" id="tools" label={p.toolsTitle}>
         <SplitHeader title={p.toolsTitle} />
         <div className="container-x mt-12">
           <ul className="grid gap-px border border-fg bg-fg sm:grid-cols-2 lg:grid-cols-4">
@@ -123,7 +144,12 @@ export default async function PlatformPage({ params }: { params: Promise<{ local
               </li>
             ))}
           </ul>
-          <p className="mt-8 border border-dashed border-guide p-4 text-[0.8125rem] text-muted">{p.comingBack}</p>
+          <p className="mt-8 border border-dashed border-guide p-4 text-[0.8125rem] text-muted">
+            {p.comingBack.text}{' '}
+            <SmartLink href="ongoing" locale={locale} className="text-fg underline decoration-1 underline-offset-4 hover:decoration-2">
+              {p.comingBack.link}
+            </SmartLink>
+          </p>
           <div className="mt-10">
             <Button href="download" locale={locale} icon={<PixelIcon name="download" size={12} />}>
               {d.nav.download}

@@ -1,13 +1,11 @@
 import type { Metadata } from 'next';
 import { getDict } from '@/lib/i18n';
 import { pageMeta } from '@/lib/site';
-import { appReleases, serverRelease, clientRelease, mb } from '@/lib/releases';
+import { appReleases } from '@/lib/releases';
 import { links } from '@/content/links';
 import { Section, SplitHeader, Lines } from '@/components/layout/Section';
 import { DownloadCells, InstallTabs } from '@/components/sections/download/Downloads';
-import { Button, TertiaryLink } from '@/components/ui/Button';
-import { PixelIcon } from '@/components/illustrations/pixel/PixelIcon';
-import { HospitalNet } from '@/components/illustrations/iso/Iso';
+import { TertiaryLink } from '@/components/ui/Button';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -18,14 +16,10 @@ export default async function DownloadPage({ params }: { params: Promise<{ local
   const { locale } = await params;
   const d = getDict(locale);
   const t = d.download;
-  const pkgs = [
-    { label: t.remote.server, rel: serverRelease },
-    { label: t.remote.client, rel: clientRelease },
-  ].filter((p) => p.rel);
 
   return (
     <>
-      <Section>
+      <Section id="installers">
         <SplitHeader as="h1" title={<Lines lines={t.title} />} intro={t.intro} />
         <div className="container-x mt-12">
           <DownloadCells dict={d} locale={locale} releases={appReleases} />
@@ -37,7 +31,7 @@ export default async function DownloadPage({ params }: { params: Promise<{ local
         </div>
       </Section>
 
-      <Section label={t.reqTitle}>
+      <Section id="requirements" label={t.reqTitle}>
         <SplitHeader title={t.reqTitle} />
         <div
           className="container-x mt-10 overflow-x-auto"
@@ -70,46 +64,16 @@ export default async function DownloadPage({ params }: { params: Promise<{ local
         </div>
       </Section>
 
-      <Section label={t.stepsTitle}>
+      <Section id="install" label={t.stepsTitle}>
         <SplitHeader title={t.stepsTitle} />
         <div className="container-x mt-10">
           <InstallTabs dict={d} />
-        </div>
-      </Section>
-
-      <Section tone="blue" id="remote" label={t.remote.title}>
-        <div className="container-x grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
-          <div>
-            <div className="flex items-center gap-3">
-              <h2 className="text-h2">{t.remote.title}</h2>
-              <span className="border border-fg px-2 py-1 font-pixel text-[0.75rem] uppercase">{t.remote.badge}</span>
-            </div>
-            <p className="mt-5">{t.remote.text}</p>
-            <ul className="mt-8 flex flex-col gap-3">
-              {pkgs.map((p) => (
-                <li key={p.label} className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-dotted border-fg pb-3">
-                  <span className="text-h4">{p.label}</span>
-                  <span className="font-pixel text-[0.8125rem] text-muted">{p.rel!.tag}</span>
-                  <span className="ml-auto flex flex-wrap gap-3">
-                    {p.rel!.assets.map((a) => (
-                      <a key={a.name} href={a.url} className="group text-[0.8125rem]" download>
-                        <span className="lines">{a.os === 'mac' ? 'macOS' : a.os === 'linux' ? 'Linux' : 'Windows'}</span>{' '}
-                        <span className="text-muted">({mb(a.size)})</span>
-                      </a>
-                    ))}
-                  </span>
-                </li>
-              ))}
-            </ul>
-            <div className="mt-8">
-              <Button href={links.remoteConnect} locale={locale} variant="secondary" icon={<PixelIcon name="book" size={12} />}>
-                {t.remote.guide}
-              </Button>
-            </div>
-          </div>
-          <div className="off-blue reveal mx-auto w-full max-w-[40rem] text-fg">
-            <HospitalNet className="h-auto w-full" />
-          </div>
+          <p className="mt-10 flex flex-wrap items-center gap-x-4 gap-y-2 border border-dashed border-guide p-4 text-[0.875rem]">
+            <span>{t.remoteMoved.text}</span>
+            <TertiaryLink href="ongoing#remote" locale={locale} arrow="→">
+              {t.remoteMoved.link}
+            </TertiaryLink>
+          </p>
         </div>
       </Section>
     </>
