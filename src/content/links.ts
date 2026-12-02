@@ -18,6 +18,8 @@ export const links = {
   federatedModule: `${DOCS}/tutorials/development/federated-learning-module`,
   applicationModule: `${DOCS}/tutorials/deployment/application-module`,
   superset: `${DOCS}/tutorials/superset`,
+  extractionModule: `${DOCS}/tutorials/design/extraction-modules`,
+  medprofiles: `${DOCS}/tutorials/design/input-module/medprofiles`,
   remote: `${DOCS}/tutorials/remote-medomics`,
   remoteConnect: `${DOCS}/tutorials/remote-medomics/connection-tutorial`,
   pocs: `${DOCS}/proofs-of-concept`,
@@ -41,4 +43,6 @@ export const links = {
   mediml: 'https://mediml.app',
   medimlRepo: 'https://github.com/MEDomicsLab/MEDiml-pkg',
   med3pa: 'https://github.com/MEDomicsLab/MED3pa',
+  projectBoard: 'https://github.com/orgs/MEDomicsLab/projects/1/views/10',
+  supersetSite: 'https://superset.apache.org/',
 } as const;
