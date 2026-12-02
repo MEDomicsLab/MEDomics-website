@@ -5,7 +5,6 @@ import { Section } from '@/components/layout/Section';
 import { RollingText } from '@/components/motion/RollingText';
 import { Button } from '@/components/ui/Button';
 import { WindowFrame } from '@/components/ui/Shot';
-import { GitHubMark } from '@/components/illustrations/GitHubMark';
 import { PixelIcon } from '@/components/illustrations/pixel/PixelIcon';
 import { PixelBoardStrip } from '@/components/illustrations/PixelBoardStrip';
 import { PipelineScene } from './PipelineScene';
@@ -44,7 +43,7 @@ export function FinalCta({ dict, locale, version }: { dict: Dict; locale: string
             <li key={s.label} className={i > 0 ? 'border-l border-guide' : ''}>
               <a href={s.href} target="_blank" rel="noopener noreferrer" className="group flex flex-col items-center gap-4 py-8 sm:py-10">
                 <span className="flex size-16 items-center justify-center rounded-full border border-fg transition-transform duration-300 group-hover:-translate-y-1 sm:size-20">
-                  {s.icon === 'github' ? <GitHubMark size={30} /> : <PixelIcon name={s.icon} size={30} />}
+                  <PixelIcon name={s.icon} size={36} />
                 </span>
                 <span className="lines text-[0.8125rem]">{s.label}</span>
                 <span className="sr-only"> {dict.common.external}</span>
