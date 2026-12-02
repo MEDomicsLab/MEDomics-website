@@ -12,7 +12,7 @@ import { LogoMark } from '@/components/illustrations/LogoMark';
 export function OpenSource({ dict, locale }: { dict: Dict; locale: string }) {
   const o = dict.openSource;
   return (
-    <Section tone="blue" id="open-source" label={o.title.join(' ')}>
+    <Section tone="blue" id="ecosystem" label={o.title.join(' ')}>
       <SplitHeader title={<Lines lines={o.title} />} intro={o.intro} />
       <div className="container-x mt-12">
         <WindowFrame shadow className="reveal" title="github.com/MEDomicsLab">
