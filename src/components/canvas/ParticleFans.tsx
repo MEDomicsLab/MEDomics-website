@@ -2,7 +2,7 @@
 import { useEffect, useRef } from 'react';
 import { rng } from '@/lib/rng';
 import { prefersReduced } from '@/lib/motion';
-import { FAN_INPUTS as INPUTS, FAN_GHOSTS as GHOSTS, FAN_OUTPUTS as OUTPUTS } from '@/content/fans';
+import { FAN_INPUTS as INPUTS, FAN_OUTPUTS as OUTPUTS } from '@/content/fans';
 
 /** A fan curve, resampled for constant-speed travel: `xs/ys` are dense points, `len[i]` the arc length up to point i. */
 type Curve = {
@@ -11,7 +11,6 @@ type Curve = {
   ys: Float32Array;
   len: Float32Array;
   total: number;
-  ghost: boolean;
   label?: string;
 };
 /** A particle's position is a pure function of time: s = (offset + speed · t) mod curve length. */
@@ -53,11 +52,11 @@ function pointAt(c: Curve, s: number): [number, number] {
  * Inputs stream in from the left edge along dotted curves and converge on the step row;
  * a mirrored fan carries outputs to the right edge. Step positions come from the DOM
  * (`[data-fan-step]`), so the canvas always lines up with the step icons.
- * Ghost curves (disabled extraction inputs) are drawn faint and carry no particles.
+ * Every input label (tables, images, text, time-series…) rides a particle along its own curve.
  *
  * Animation: every moving mark travels at the same speed in px/s (arc-length parametrised),
  * positions are computed from the clock rather than accumulated per frame, and everything
- * static (dotted curves, links, ghost labels) is pre-rendered once per layout.
+ * static (dotted curves, links) is pre-rendered once per layout.
  *
  * Geometry, in rem so it follows the fluid root size:
  * - `tipGapRem`: gap between each fan's point and the first / last icon box;
@@ -109,14 +108,9 @@ export function ParticleFans({
       const dpr = bg.width / (w || 1);
       bgx.setTransform(dpr, 0, 0, dpr, 0, 0);
       bgx.fillStyle = ink;
+      bgx.globalAlpha = 0.45;
       for (const c of curves) {
-        bgx.globalAlpha = c.ghost ? 0.18 : 0.45;
         for (let i = 0; i < c.pts.length; i += 2) bgx.fillRect(c.pts[i][0] - 0.75, c.pts[i][1] - 0.75, 1.5, 1.5);
-        if (c.ghost && c.label) {
-          bgx.globalAlpha = 0.3;
-          bgx.font = font;
-          bgx.fillText(c.label, c.pts[0][0] + 6, c.pts[0][1] - 6);
-        }
       }
       bgx.globalAlpha = 0.6;
       for (const [x0, x1] of links) for (let x = x0; x < x1; x += 5) bgx.fillRect(x, lineY - 0.5, 2, 1);
@@ -149,10 +143,12 @@ export function ParticleFans({
       });
       const rand = rng(9);
       curves = [];
-      const make = (side: 'l' | 'r', count: number, labels: string[], ghosts: string[]) => {
-        const total = count + ghosts.length;
+      // labels are spread evenly over the curves, so every label is carried and none bunch up
+      const labelled = (total: number, n: number) =>
+        new Map(Array.from({ length: n }, (_, k) => [Math.round((k * (total - 1)) / Math.max(1, n - 1)), k] as const));
+      const make = (side: 'l' | 'r', total: number, labels: string[]) => {
+        const at = labelled(total, Math.min(labels.length, total));
         for (let i = 0; i < total; i++) {
-          const ghost = i >= count;
           const y0 = h * 0.04 + ((h * 0.92) / (total - 1)) * i + (rand() - 0.5) * 18;
           const edge = side === 'l' ? 0 : w;
           const anchor = side === 'l' ? ax : bx;
@@ -170,16 +166,16 @@ export function ParticleFans({
             ys[k] = y;
             if (k) len[k] = len[k - 1] + Math.hypot(x - xs[k - 1], y - ys[k - 1]);
           });
-          const label = ghost ? ghosts[i - count] : i % 2 === 0 ? labels[(i / 2) % labels.length] : undefined;
-          curves.push({ pts, xs, ys, len, total: len[len.length - 1], ghost, label });
+          const k = at.get(i);
+          const label = k === undefined ? undefined : labels[k];
+          curves.push({ pts, xs, ys, len, total: len[len.length - 1], label });
         }
       };
-      make('l', 12, INPUTS, GHOSTS);
-      make('r', 10, OUTPUTS, []);
+      make('l', 15, INPUTS);
+      make('r', 10, OUTPUTS);
       // 2–3 particles per curve, evenly spaced along it from a random phase
       particles = [];
       curves.forEach((c, ci) => {
-        if (c.ghost) return;
         const n = 2 + Math.floor(rand() * 2);
         const phase = rand();
         for (let k = 0; k < n; k++) {
