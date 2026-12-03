@@ -11,7 +11,9 @@ import { Proof } from '@/components/sections/home/Proof';
 import { ResourcesBento } from '@/components/sections/home/ResourcesBento';
 import { OpenSource } from '@/components/sections/home/OpenSource';
 import { FaqList } from '@/components/sections/home/Faq';
+import { IntroVideo } from '@/components/sections/home/IntroVideo';
 import { FinalCta } from '@/components/sections/home/FinalCta';
+import { SocialStrip } from '@/components/sections/home/SocialStrip';
 
 export const metadata: Metadata = pageMeta('', { description: en.meta.description });
 
@@ -44,13 +46,15 @@ export default function Home() {
       <Proof dict={d} />
       <ResourcesBento dict={d} />
       <OpenSource dict={d} />
+      <IntroVideo dict={d} />
+      <FinalCta dict={d} version={v} />
       <Section id="faq" label={d.faq.title.join(' ')}>
         <SplitHeader title={<Lines lines={d.faq.title} />} intro={d.faq.intro} />
         <div className="container-x mt-12">
           <FaqList categories={d.faq.categories} />
         </div>
       </Section>
-      <FinalCta dict={d} version={v} />
+      <SocialStrip dict={d} />
       {latest && <UpdateToast dict={d} version={v} date={latest.date} />}
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
     </>

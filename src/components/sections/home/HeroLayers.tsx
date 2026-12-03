@@ -10,6 +10,7 @@ import { RollingText } from '@/components/motion/RollingText';
 import { MaskLines, MaskWords, indexLines } from '@/components/motion/Masks';
 import { FallingBlocks } from '@/components/canvas/FallingBlocks';
 import { Button, TertiaryLink } from '@/components/ui/Button';
+import { VideoDialog } from '@/components/ui/VideoDialog';
 import { PixelIcon } from '@/components/illustrations/pixel/PixelIcon';
 import { IsoStack, PlateArt, STACK_PITCH, type Face } from '@/components/illustrations/iso/Iso';
 import { SPLIT_GRID, SPLIT_TITLE, SPLIT_INTRO } from '@/components/layout/Section';
@@ -218,10 +219,8 @@ export function HeroLayers({ dict, release }: { dict: Dict; release: { version: 
               <RollingText lines={h.title} id="hero-title" className="text-display" />
               <div className="lg:pt-2 lg:pl-6">
                 <p className="text-body">{h.text}</p>
-                <div className="mt-6 lg:hidden">
-                  <Button href="download" className="w-full">
-                    {h.cta}
-                  </Button>
+                <div className="mt-6 flex flex-col sm:flex-row lg:mt-5">
+                  <VideoDialog label={h.video} title={dict.video.title.join(' ')} close={dict.video.close} src={links.introVideoEmbed} />
                 </div>
               </div>
             </div>

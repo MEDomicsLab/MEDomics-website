@@ -6,18 +6,12 @@ import { RollingText } from '@/components/motion/RollingText';
 import { Button } from '@/components/ui/Button';
 import { WindowFrame } from '@/components/ui/Shot';
 import { PixelIcon } from '@/components/illustrations/pixel/PixelIcon';
-import { PixelBoardStrip } from '@/components/illustrations/PixelBoardStrip';
 import { PipelineScene } from './PipelineScene';
 
 export function FinalCta({ dict, version }: { dict: Dict; version: string }) {
   const f = dict.finalCta;
-  const social = [
-    { label: f.social.github, href: links.github, icon: 'github' as const },
-    { label: f.social.discord, href: links.discord, icon: 'discord' as const },
-    { label: f.social.youtube, href: links.youtube, icon: 'youtube' as const },
-  ];
   return (
-    <Section tone="blue" id="get-started" flush className="dark-navy pt-[var(--space-section)]" label={f.title.join(' ')}>
+    <Section tone="blue" id="get-started" className="dark-navy" label={f.title.join(' ')}>
       {/* the scene takes the wider column so its app-sized text stays legible */}
       <div className="container-x grid grid-cols-1 gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16 [&>*]:min-w-0">
         <div>
@@ -34,23 +28,6 @@ export function FinalCta({ dict, version }: { dict: Dict; version: string }) {
         <WindowFrame title={f.sceneTitle} rounded={false} className="reveal self-start">
           <PipelineScene label={f.sceneLabel} />
         </WindowFrame>
-      </div>
-
-      <div className="relative mt-16 lg:mt-24">
-        <PixelBoardStrip accents className="h-[7.5rem] w-full text-fg sm:h-[10rem]" />
-        <ul className="container-x relative -mt-px grid grid-cols-3 border-t border-guide">
-          {social.map((s, i) => (
-            <li key={s.label} className={i > 0 ? 'border-l border-guide' : ''}>
-              <a href={s.href} target="_blank" rel="noopener noreferrer" className="group flex flex-col items-center gap-4 py-8 sm:py-10">
-                <span className="flex size-16 items-center justify-center rounded-full border border-fg transition-transform duration-300 group-hover:-translate-y-1 sm:size-20">
-                  <PixelIcon name={s.icon} size={36} />
-                </span>
-                <span className="lines text-[0.8125rem]">{s.label}</span>
-                <span className="sr-only"> {dict.common.external}</span>
-              </a>
-            </li>
-          ))}
-        </ul>
       </div>
     </Section>
   );
