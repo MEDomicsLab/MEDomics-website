@@ -101,6 +101,7 @@ export const en = {
         sections: [
           { title: 'History', anchor: 'history' },
           { title: 'Team & partners', anchor: 'team' },
+          { title: 'Contributors', anchor: 'contributors' },
           { title: 'Open-source tools', anchor: 'tools' },
         ],
       },
@@ -793,15 +794,49 @@ export const en = {
     labText:
       'MEDomics is developed and maintained by MEDomicsLab, the research lab behind the platform. Visit the lab’s website to meet the team and explore its research.',
     labCta: 'Visit medomicslab.com',
+    contactTitle: 'Contact',
+    /** written out on purpose, not a mailto link */
+    contact: 'medomics.info[at]gmail.com',
     leadsTitle: 'Project lead',
-    leads: [{ name: 'Martin Vallières', role: 'Lead · McGill University' }],
+    leads: [{ name: 'Martin Vallières', role: 'Lead · McGill University', href: links.team.vallieres }],
+    devsTitle: 'Main developers',
+    devs: [
+      { name: 'Simon Provost', role: 'Main developer', href: links.team.provost },
+      { name: 'Mahdi Loutfi', role: 'Main developer', href: links.team.loutfi },
+    ],
+    /** "Special thanks to Nicolas Longchamps and Guillaume Blain who initiated…", each name linking to their team page */
+    thanks: {
+      before: 'Special thanks to ',
+      people: [
+        { name: 'Nicolas Longchamps', href: links.team.longchamps },
+        { name: 'Guillaume Blain', href: links.team.blain },
+      ],
+      and: ' and ',
+      after: ' who initiated the design of the platform in 2022.',
+    },
     supportTitle: 'Support & partners',
     support: [
-      { name: 'McGill University', role: 'Development' },
-      { name: 'Université de Sherbrooke', role: 'Development' },
-      { name: 'Unité de soutien SSA Québec', role: 'Funding' },
-      { name: 'medomics.ai', role: 'Partner' },
+      { name: 'McGill University', role: 'Development', href: links.mcgill },
+      { name: 'Université de Sherbrooke', role: 'Development', href: links.usherbrooke },
+      { name: 'Unité de soutien SSA Québec', role: 'Funding', href: links.ssa },
+      { name: 'medomics.ai', role: 'Partner', href: links.medomicsAi },
     ],
+    contributorsTitle: 'Contributors',
+    contributorsIntro: 'Everyone who has committed to the MEDomics repository on GitHub. Thank you.',
+    /** From the repository's contributors graph (links.contributors): GitHub display name, else the handle. */
+    contributors: [
+      { name: 'Nicolas Longchamps', login: 'NicoLongfield' },
+      { name: 'Mahdi Loutfi', login: 'MahdiAll99' },
+      { name: 'Sarah Denis', login: 'Sari27' },
+      { name: 'Charles-Olivier Ipperciel', login: 'CharlesOIpperciel' },
+      { name: 'Blain', login: 'Blain354' },
+      { name: 'Andy', login: 'AndreanneAllaire' },
+      { name: 'Cédrik Lampron', login: 'Pyropingouin' },
+      { name: 'Marc-Alexandre Parent', login: 'm-alexparent' },
+      { name: 'Martin Vallières', login: 'mvallieres' },
+      { name: 'Mariem Kallel', login: 'mariemkallel16' },
+    ],
+    contributorsLink: 'See the contributors on GitHub',
     toolsTitle: 'Standing on open source',
     toolsIntro: 'MEDomics relies on these projects. Thank you to their maintainers.',
     tools: [
