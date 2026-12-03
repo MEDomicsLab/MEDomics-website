@@ -193,15 +193,17 @@ function VideoBanner({ label, title, onOpen }: { label: string; title: string; o
       aria-label={`${label}: ${title}`}
       className="mt-6 block w-full outline-offset-2 outline-fg transition-transform duration-200 hover:-translate-y-0.5 hover:outline focus-visible:outline motion-reduce:transition-none motion-reduce:hover:translate-y-0"
     >
-      <img
-        src="/images/nav/intro-video-banner@2x.png"
-        srcSet="/images/nav/intro-video-banner@2x.png 2x, /images/nav/intro-video-banner@3x.png 3x"
-        alt=""
-        width={224}
-        height={96}
-        decoding="async"
-        className="block h-auto w-full"
-      />
+      <picture>
+        <img
+          src="/images/nav/intro-video-banner@2x.png"
+          srcSet="/images/nav/intro-video-banner@2x.png 2x, /images/nav/intro-video-banner@3x.png 3x"
+          alt=""
+          width={224}
+          height={96}
+          decoding="async"
+          className="block h-auto w-full"
+        />
+      </picture>
     </button>
   );
 }
