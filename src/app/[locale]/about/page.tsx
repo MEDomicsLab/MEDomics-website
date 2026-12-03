@@ -3,7 +3,7 @@ import { getDict } from '@/lib/i18n';
 import { pageMeta } from '@/lib/site';
 import { links } from '@/content/links';
 import { Section, SplitHeader, Lines } from '@/components/layout/Section';
-import { Button, TertiaryLink } from '@/components/ui/Button';
+import { Button } from '@/components/ui/Button';
 import { Shot } from '@/components/ui/Shot';
 import { GitHubMark } from '@/components/illustrations/GitHubMark';
 
@@ -86,25 +86,6 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
             <Button href={links.collaboration} locale={locale} icon={<GitHubMark size={13} />}>
               {a.contribute}
             </Button>
-          </div>
-        </div>
-      </Section>
-
-      <Section id="design-credit" label={a.designTitle}>
-        <SplitHeader title={a.designTitle} intro={a.designIntro} />
-        <div className="container-x mt-10">
-          <dl className="grid gap-px border border-fg bg-fg lg:grid-cols-3">
-            {a.design.map((item) => (
-              <div key={item.title} className="bg-bg p-6 lg:p-8">
-                <dt className="text-h4">{item.title}</dt>
-                <dd className="mt-3 text-body">{item.text}</dd>
-              </div>
-            ))}
-          </dl>
-          <div className="mt-8">
-            <TertiaryLink href={links.designSource} locale={locale}>
-              {a.designLink}
-            </TertiaryLink>
           </div>
         </div>
       </Section>

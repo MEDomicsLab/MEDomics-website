@@ -100,7 +100,6 @@ export const en = {
           { title: 'History', anchor: 'history' },
           { title: 'Team & partners', anchor: 'team' },
           { title: 'Open-source tools', anchor: 'tools' },
-          { title: 'Design credit', anchor: 'design-credit' },
         ],
       },
     ],
@@ -717,23 +716,6 @@ export const en = {
       'React',
     ],
     contribute: 'Contribute on GitHub',
-    designTitle: 'Design credit',
-    designIntro: 'This website’s design is recreated from nualt.fr. We say so plainly here and in the README.',
-    design: [
-      {
-        title: 'What comes from nualt.fr',
-        text: 'We studied nualt.fr closely and rebuilt its design language for MEDomics: the two-colour palette (the same cobalt blue and ivory values), the blueprint grid of hairlines, the page structure and the order of its sections, the header that changes colour over blue sections, the pinned scroll scene under the hero, the particle streams along dotted lines, the buttons that fill with pixels, the rolling-letter headings, the falling pixel blocks, the browser window with a repository tree, the numbered FAQ boxes and the isometric line-drawing style. Spacing, type sizes and animation timings were measured from it.',
-      },
-      {
-        title: 'What is our own',
-        text: 'All text, the MEDomics content and screenshots, every illustration, icon, cursor and animation drawing (generated from scratch in code), and all of the source code, which was written for this site. The original heading typeface is replaced by General Sans; no logo, image or file from nualt.fr is used.',
-      },
-      {
-        title: 'No affiliation',
-        text: 'MEDomics and MEDomicsLab are not affiliated with nualt.fr, and this recreation does not imply its endorsement.',
-      },
-    ],
-    designLink: 'Visit nualt.fr',
   },
 
   legal: {
