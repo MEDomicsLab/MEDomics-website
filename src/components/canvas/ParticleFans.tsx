@@ -148,8 +148,11 @@ export function ParticleFans({
         new Map(Array.from({ length: n }, (_, k) => [Math.round((k * (total - 1)) / Math.max(1, n - 1)), k] as const));
       const make = (side: 'l' | 'r', total: number, labels: string[]) => {
         const at = labelled(total, Math.min(labels.length, total));
+        // the curves start evenly spread around the icon line, as far as the nearer edge allows
+        // (with the icons centred this is the full height: 4% to 96%)
+        const reach = Math.min(lineY, h - lineY) - h * 0.04;
         for (let i = 0; i < total; i++) {
-          const y0 = h * 0.04 + ((h * 0.92) / (total - 1)) * i + (rand() - 0.5) * 18;
+          const y0 = lineY - reach + ((2 * reach) / (total - 1)) * i + (rand() - 0.5) * 18;
           const edge = side === 'l' ? 0 : w;
           const anchor = side === 'l' ? ax : bx;
           const span = Math.abs(anchor - edge);

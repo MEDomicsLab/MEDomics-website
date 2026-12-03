@@ -32,16 +32,16 @@ export function Workflow({ dict }: { dict: Dict }) {
 
       {/* Desktop: particle fans converge on the four steps.
           Geometry (rem, so it follows the fluid root; px values are at 1900px wide):
-          - fan box 26rem (~455px) with the icon row at its middle (13rem): the fans spread
-            ±13rem around the icons, since the canvas fills its box;
+          - fan box 22rem (~385px) with the icon centre 9rem from its top, so the row sits close
+            to the text; the fans spread evenly around the icon line, as far as the top allows (±8rem);
           - drop lines start 1.625rem (~29px) under the icon box and stop 0.9rem (~16px) above the cards;
           - cards start 11.5rem (~202px) below the icon centre, overlapping the fan box by 1.5rem. */}
       <div
-        className="relative mt-12 hidden h-[26rem] lg:block"
+        className="relative mt-8 hidden h-[22rem] lg:block"
         style={{ '--fan-font': 'var(--font-pixel-face), monospace' } as CSSProperties}
       >
         <ParticleFans className="absolute inset-0 h-full w-full" />
-        <div className="container-x absolute inset-x-0 top-[9.5rem]">
+        <div className="container-x absolute inset-x-0 top-[5.5rem]">
           <div className={STEP_GRID}>
             {w.steps.map((s, i) => (
               <div key={s.title} className="flex flex-col items-center">
