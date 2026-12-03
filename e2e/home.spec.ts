@@ -91,7 +91,7 @@ test.describe('final CTA pipeline scene', () => {
     await expect.poll(() => opacity(page, '.ps-metric'), { timeout: 8_000 }).not.toContain(0);
     // leaving the viewport rewinds it, so the next visit plays it again
     await scrollToY(page, 0);
-    await expect.poll(() => opacity(page, '[data-node]')).toEqual([0, 0, 0, 0, 0]);
+    await expect.poll(() => opacity(page, '[data-node]')).toEqual([0, 0, 0, 0, 0, 0, 0]);
   });
 
   test.describe('with reduced motion', () => {
