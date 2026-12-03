@@ -5,7 +5,7 @@ import { PixelBoardStrip } from '@/components/illustrations/PixelBoardStrip';
 
 /** The pixel strip and the GitHub, Discord and YouTube links: the last band of the home page, in the footer's blue. */
 export function SocialStrip({ dict }: { dict: Dict }) {
-  const s = dict.finalCta.social;
+  const s = dict.social;
   const social = [
     { label: s.github, href: links.github, icon: 'github' as const },
     { label: s.discord, href: links.discord, icon: 'discord' as const },

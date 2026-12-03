@@ -38,7 +38,6 @@ export const en = {
       { title: 'Resources', text: 'Docs, videos and community.', anchor: 'resources' },
       { title: 'Ecosystem', text: 'The open-source packages.', anchor: 'ecosystem' },
       { title: 'Intro video', text: 'MEDomics in a few minutes.', anchor: 'video' },
-      { title: 'Get started', text: 'Download and first model.', anchor: 'get-started' },
       { title: 'FAQ', text: 'Frequently asked questions.', anchor: 'faq' },
     ],
     platform: 'Platform',
@@ -119,11 +118,16 @@ export const en = {
     text: 'MEDomics is an open-source platform. Its mission is to help interdisciplinary medical AI research teams to better work together.',
     releaseLabel: 'Latest release',
     releaseTitle: 'MEDomics {version}',
-    releaseNote: 'MEDomicsLab is now MEDomics. Released {date}.',
+    releaseNote: 'Released {date}.',
     releaseLink: 'Release notes',
     cta: 'Download MEDomics',
-    secondary: 'Explore tutorials',
+    docs: 'Read the documentation',
+    pocs: 'Reproduce proofs of concept',
+    tutorials: 'Watch tutorials',
     video: 'Watch the intro video',
+    sceneTitle: 'Learning module · experiment',
+    sceneLabel:
+      'Animation of the MEDomics Learning module: Dataset and Split nodes are dragged into the Initialization box, and three Model nodes (logistic regression, XGBoost and random forest), Train model and Analysis into the Learning box. They are linked into three pipelines that share the same dataset, and run. The results panel shows pipeline 1 with an example ROC curve with an AUC of 0.91, the metrics table and the confusion matrix, with pipelines 2 and 3 collapsed below.',
   },
 
   video: {
@@ -381,15 +385,7 @@ export const en = {
     ],
   },
 
-  finalCta: {
-    title: ['Build your first', 'clinical model', 'today'],
-    primary: 'Download {version}',
-    secondary: 'Read the docs',
-    sceneTitle: 'Learning module · experiment',
-    sceneLabel:
-      'Animation of the MEDomics Learning module: Dataset and Split nodes are dragged into the Initialization box, and three Model nodes (logistic regression, XGBoost and random forest), Train model and Analysis into the Learning box. They are linked into three pipelines that share the same dataset, and run. The results panel shows pipeline 1 with an example ROC curve with an AUC of 0.91, the metrics table and the confusion matrix, with pipelines 2 and 3 collapsed below.',
-    social: { label: 'MEDomics on GitHub, Discord and YouTube', github: 'GitHub', discord: 'Discord', youtube: 'YouTube' },
-  },
+  social: { label: 'MEDomics on GitHub, Discord and YouTube', github: 'GitHub', discord: 'Discord', youtube: 'YouTube' },
 
   footer: {
     contactTitle: 'Get in touch',

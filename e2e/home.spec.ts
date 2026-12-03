@@ -71,26 +71,26 @@ test.describe('without the pin (reduced motion)', () => {
   });
 });
 
-/** Visible stage of the final-CTA scene (the container query hides the other layout). */
-const stage = (page: Page) => page.locator('#get-started .ps-stage').filter({ visible: true });
+/** Visible stage of the hero pipeline scene (the other layout is hidden). */
+const stage = (page: Page) => page.locator('.hl-scene .ps-stage').filter({ visible: true });
 const opacity = (page: Page, selector: string) =>
   stage(page)
     .locator(selector)
     .evaluateAll((els) => els.map((e) => Number(getComputedStyle(e).opacity) * (getComputedStyle(e).visibility === 'hidden' ? 0 : 1)));
 
-test.describe('final CTA pipeline scene', () => {
-  test('plays when it scrolls into view, ends on the results, and rewinds when it leaves', async ({ page }) => {
+test.describe('hero pipeline scene', () => {
+  test('plays in view, ends on the results, and rewinds when it leaves', async ({ page }) => {
     test.setTimeout(60_000);
     await page.goto('/');
     await settle(page);
-    await page.locator('#get-started .ps').scrollIntoViewIfNeeded();
+    await page.locator('.hl-scene .ps').scrollIntoViewIfNeeded();
     // the nodes are dropped one by one…
     await expect.poll(() => opacity(page, '[data-node]'), { timeout: 10_000 }).toContain(1);
     // …then all of them run and the results panel shows the metrics
     await expect.poll(() => opacity(page, '.ps-done'), { timeout: 25_000 }).toEqual([1, 1, 1, 1, 1, 1, 1]);
     await expect.poll(() => opacity(page, '.ps-metric'), { timeout: 8_000 }).not.toContain(0);
     // leaving the viewport rewinds it, so the next visit plays it again
-    await scrollToY(page, 0);
+    await scrollToY(page, await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight));
     await expect.poll(() => opacity(page, '[data-node]')).toEqual([0, 0, 0, 0, 0, 0, 0]);
   });
 
@@ -98,11 +98,11 @@ test.describe('final CTA pipeline scene', () => {
     test.use({ reducedMotion: 'reduce' });
     test('shows the finished experiment as a still image', async ({ page }) => {
       await page.goto('/');
-      await page.locator('#get-started .ps').scrollIntoViewIfNeeded();
+      await page.locator('.hl-scene .ps').scrollIntoViewIfNeeded();
       expect(await opacity(page, '[data-node]')).toEqual([1, 1, 1, 1, 1, 1, 1]);
       expect(await opacity(page, '.ps-metric')).not.toContain(0);
-      await expect(page.locator('#get-started .ps')).toHaveAttribute('role', 'img');
-      await expect(page.locator('#get-started .ps')).toHaveAttribute('aria-label', /ROC curve/);
+      await expect(page.locator('.hl-scene .ps')).toHaveAttribute('role', 'img');
+      await expect(page.locator('.hl-scene .ps')).toHaveAttribute('aria-label', /ROC curve/);
     });
   });
 });
@@ -161,7 +161,8 @@ test('the community board and the footer strip carry logo-coloured pixels; the 4
   expect(await coloured('svg rect')).toBe(0);
 });
 
-test.describe('hero falling blocks', () => {
+// The hero no longer renders FallingBlocks (the pipeline scene took its place); kept for when it returns.
+test.describe.skip('hero falling blocks', () => {
   test.use({ reducedMotion: 'reduce' });
   test('a few blocks take a logo colour', async ({ page }) => {
     await page.goto('/');

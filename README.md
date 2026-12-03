@@ -174,7 +174,7 @@ src/components/
   motion/      SmoothScroll (Lenis), RollingText, Reveals, DrawBox, Masks, TreePulses
   canvas/      FallingBlocks (hero board), ParticleFans (workflow)
   illustrations/  iso/ (isometric kit), pixel/ (bitmap icons), LogoMark, GitHubMark, PixelBoardStrip…
-  sections/    home/ (HeroLayers, Workflow, Proof, ResourcesBento, OpenSource, Faq, FinalCta, PipelineScene), download/, platform/, LegalPage
+  sections/    home/ (HeroLayers, PipelineScene, Workflow, Proof, ResourcesBento, OpenSource, IntroVideo, Faq, SocialStrip), download/, platform/, LegalPage
   ui/          Button (+ PixelFill), SmartLink, Shot (picture) + WindowFrame
 src/content/   en/ (all copy), links.ts, releases.json (+ _schemas/), images.json, fans.ts
 src/lib/       url, fill, site (SEO), releases, iso projection, seeded RNG, motion gates, dissolve, lenis, gsap (lazy)

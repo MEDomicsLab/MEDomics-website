@@ -8,13 +8,16 @@ import { fill } from '@/lib/fill';
 import { dissolve, resetDissolve } from '@/lib/dissolve';
 import { RollingText } from '@/components/motion/RollingText';
 import { MaskLines, MaskWords, indexLines } from '@/components/motion/Masks';
-import { FallingBlocks } from '@/components/canvas/FallingBlocks';
+// The falling-blocks board (FallingBlocks) gave way to the pipeline scene; kept for reuse:
+// import { FallingBlocks } from '@/components/canvas/FallingBlocks';
 import { Button, TertiaryLink } from '@/components/ui/Button';
 import { VideoDialog } from '@/components/ui/VideoDialog';
+import { WindowFrame } from '@/components/ui/Shot';
 import { PixelIcon } from '@/components/illustrations/pixel/PixelIcon';
 import { IsoStack, PlateArt, STACK_PITCH, type Face } from '@/components/illustrations/iso/Iso';
 import { SPLIT_GRID, SPLIT_TITLE, SPLIT_INTRO } from '@/components/layout/Section';
 import { links } from '@/content/links';
+import { PipelineScene } from './PipelineScene';
 
 const FACES: Face[] = ['table', 'canvas', 'network', 'form'];
 
@@ -68,7 +71,6 @@ export function HeroLayers({ dict, release }: { dict: Dict; release: { version: 
       const cell = q('.hl-cell');
       const cellIn = q('.hl-cell > div');
       const dzCard = q('.hl-dz-card');
-      const dzBtns = q('.hl-dz-btns');
       const dzArrow = q('.hl-dz-arrow');
       const box = q('.layer-box');
       const pin = q('.hl-pin');
@@ -135,7 +137,6 @@ export function HeroLayers({ dict, release }: { dict: Dict; release: { version: 
         col.style.top = `${top}px`;
         cell.style.height = `${Y - top}px`;
         dissolve(dzCard, seg(p, 0.05, 0.27), { biasY: 0.35, seed: 11 });
-        dissolve(dzBtns, seg(p, 0.05, 0.3), { biasX: 0.45, seed: 23 });
         dissolve(dzArrow, seg(p, 0.48, 0.62), { cell: 6, run: 1, seed: 5 });
       };
 
@@ -183,7 +184,7 @@ export function HeroLayers({ dict, release }: { dict: Dict; release: { version: 
         setAnchor('layers', null);
         trigger.kill();
         for (const n of [band, board, col, cell]) n.removeAttribute('style');
-        for (const n of [dzCard, dzBtns, dzArrow]) resetDissolve(n);
+        for (const n of [dzCard, dzArrow]) resetDissolve(n);
         el.style.removeProperty('--band-h');
         el.style.removeProperty('--hl-ext');
         el.classList.remove('is-pinned');
@@ -215,11 +216,12 @@ export function HeroLayers({ dict, release }: { dict: Dict; release: { version: 
         {/* ── Hero ── */}
         <div className="hl-hero flex flex-col">
           <div className="hl-band bg-bg text-fg" data-tone="ivory">
-            <div className="container-x grid gap-6 pt-10 pb-8 lg:grid-cols-[1fr_calc(var(--hero-aside)-var(--gutter))] lg:gap-16 lg:pt-12 lg:pb-11">
-              <RollingText lines={h.title} id="hero-title" className="text-display" />
-              <div className="lg:pt-2 lg:pl-6">
+            {/* a compact opening row: the pipeline scene below is the hero's centrepiece */}
+            <div className="container-x grid gap-5 pt-8 pb-7 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:items-end lg:gap-16 lg:pt-8 lg:pb-8">
+              <RollingText lines={h.title} id="hero-title" className="text-h1" />
+              <div>
                 <p className="text-body">{h.text}</p>
-                <div className="mt-6 flex flex-col sm:flex-row lg:mt-5">
+                <div className="mt-5 flex flex-col sm:flex-row lg:mt-4">
                   <VideoDialog label={h.video} title={dict.video.title.join(' ')} close={dict.video.close} src={links.introVideoEmbed} />
                 </div>
               </div>
@@ -228,8 +230,30 @@ export function HeroLayers({ dict, release }: { dict: Dict; release: { version: 
 
           <div className="hl-field dark-navy on-blue relative flex-1 bg-bg text-fg" data-tone="blue">
             <div className="hl-grid grid h-full lg:grid-cols-[minmax(0,1fr)_var(--hero-aside)]">
-              <div className="hl-board relative order-2 h-[16.25rem] sm:h-[21.25rem] lg:order-1 lg:h-auto">
-                <FallingBlocks className="absolute inset-0 h-full w-full text-fg" waitFor="hero-title" />
+              <div className="hl-board relative order-2 lg:order-1 lg:h-auto">
+                {/* the falling-blocks board, kept for reuse:
+                <FallingBlocks className="absolute inset-0 h-full w-full text-fg" waitFor="hero-title" /> */}
+                <div className="hl-scene container-x py-8 lg:h-full lg:py-6">
+                  <div className="hl-scene-box flex flex-col gap-6 lg:h-full lg:flex-row lg:items-center lg:justify-center">
+                    <WindowFrame title={h.sceneTitle} rounded={false} className="hl-scene-frame min-w-0 lg:flex-1">
+                      <PipelineScene label={h.sceneLabel} />
+                    </WindowFrame>
+                    <div className="flex flex-col gap-2 sm:grid sm:grid-cols-2 lg:flex lg:flex-none lg:flex-col">
+                      <Button href="download" icon={<PixelIcon name="download" size={12} />}>
+                        {h.cta}
+                      </Button>
+                      <Button href={links.docs} variant="secondary">
+                        {h.docs}
+                      </Button>
+                      <Button href={links.pocs} variant="secondary">
+                        {h.pocs}
+                      </Button>
+                      <Button href={links.youtube} variant="secondary">
+                        {h.tutorials}
+                      </Button>
+                    </div>
+                  </div>
+                </div>
               </div>
               <div className="hl-col order-1 flex flex-col border-guide bg-bg lg:order-2 lg:border-l">
                 <div className="hl-cell border-b border-guide">
@@ -263,15 +287,6 @@ export function HeroLayers({ dict, release }: { dict: Dict; release: { version: 
                     <PixelIcon name="arrow" size={72} className="block" />
                     <canvas aria-hidden className="dz-canvas text-bg" />
                   </div>
-                </div>
-                <div className="hl-dz-btns relative hidden justify-end gap-2 p-6 lg:flex">
-                  <Button href={links.youtube} variant="secondary">
-                    {h.secondary}
-                  </Button>
-                  <Button href="download" icon={<PixelIcon name="download" size={12} />}>
-                    {h.cta}
-                  </Button>
-                  <canvas aria-hidden className="dz-canvas text-bg" />
                 </div>
               </div>
             </div>
