@@ -26,8 +26,8 @@ export function MaskLines({ lines }: { lines: readonly string[] }) {
 export function MaskWords({ text, delay }: { text: string; delay?: number }) {
   const words = text.split(/\s+/).filter(Boolean);
   return (
-    // --d (time) drives the timed reveal; --dn (the same value, unitless) the scroll-driven one
-    <span data-lines style={delay ? ({ '--d': `${delay}s`, '--dn': delay } as CSSProperties) : undefined}>
+    // --d delays the timed reveal
+    <span data-lines style={delay ? ({ '--d': `${delay}s` } as CSSProperties) : undefined}>
       {words.map((w, i) => (
         <Fragment key={i}>
           <span className="mw">

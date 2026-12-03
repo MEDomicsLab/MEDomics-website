@@ -938,20 +938,20 @@ html[data-theme='dark'] .dark-navy .btn-secondary {
 /* the title-only row label fades in once the body has folded, and leaves at once when it reopens */
 .layer-rowtitle {
   transition:
-    opacity 0.3s var(--ease) 0.5s,
-    visibility 0s 0.5s;
+    opacity 0.15s var(--ease) 0.15s,
+    visibility 0s 0.15s;
 }
 .layer-item[data-on='true'] .layer-rowtitle {
   opacity: 0;
   visibility: hidden;
   transition:
-    opacity 0.15s var(--ease),
-    visibility 0s 0.15s;
+    opacity 0.1s var(--ease),
+    visibility 0s 0.1s;
 }
 .layer-body {
   display: grid;
   grid-template-rows: 0fr;
-  transition: grid-template-rows 0.5s var(--ease);
+  transition: grid-template-rows 0.2s var(--ease);
 }
 .layer-body > div {
   min-height: 0;
@@ -962,11 +962,11 @@ html[data-theme='dark'] .dark-navy .btn-secondary {
 }
 .layer-item .layer-body > div {
   opacity: 0;
-  transition: opacity 0.3s;
+  transition: opacity 0.15s;
 }
 .layer-item[data-on='true'] .layer-body > div {
   opacity: 1;
-  transition: opacity 0.4s 0.15s;
+  transition: opacity 0.2s 0.05s;
 }
 @media (max-width: 1023px) {
   .layer-body {
@@ -1080,8 +1080,8 @@ html[data-theme='dark'] .dark-navy .btn-secondary {
   transition: transform 0.4s var(--ease-settle);
 }
 
-/* Step 1: the box draws as a flat outline left → right, then its first item grows open.
-   Later steps: the previous item folds to its title row, the next one's rule draws and it opens. */
+/* Handover: the box draws as a flat outline left → right with every item closed.
+   Hover/click: the previous item folds to its title row, the chosen one opens and its words rise in. */
 .is-pinned .layer-box {
   clip-path: inset(-6px calc(100% + 6px) -6px -6px);
   transition: clip-path 0.3s var(--ease-trace) 0.45s;
@@ -1090,29 +1090,6 @@ html[data-theme='dark'] .dark-navy .btn-secondary {
   clip-path: inset(-6px -6px -6px -6px);
   transition-delay: 0s;
 }
-.is-pinned .layer-row {
-  transition: grid-template-rows 0.5s var(--ease) 0.3s;
-}
-.is-pinned .layer-item[data-state='hidden'] .layer-row {
-  grid-template-rows: 0fr;
-  transition: grid-template-rows 0.4s var(--ease) 0.15s;
-}
-.is-pinned .layer-rule {
-  transition: transform 0.35s var(--ease-trace) 0.25s;
-}
-.is-pinned .layer-item[data-state='hidden'] .layer-rule {
-  transform: scaleX(0);
-  transition-delay: 0.3s;
-}
-.is-pinned .layer-item[data-state='hidden'] .layer-body {
-  grid-template-rows: 1fr;
-}
-.is-pinned .layer-item .layer-body {
-  transition: grid-template-rows 0.45s var(--ease) 0.2s;
-}
-.is-pinned .layer-item[data-state='open'] .layer-body {
-  transition-delay: 0.3s;
-}
 .is-pinned .layer-item .layer-body > div,
 .is-pinned .layer-item[data-on='true'] .layer-body > div {
   opacity: 1;
@@ -1120,84 +1097,29 @@ html[data-theme='dark'] .dark-navy .btn-secondary {
 }
 .is-pinned .layer-item .mw > span {
   transform: translateY(110%);
-  transition: transform 0.25s var(--ease);
+  transition: transform 0.15s var(--ease);
 }
+/* near-instant: a short ripple in reading order, done within about 0.3s */
 .is-pinned .layer-item[data-state='open'] .mw > span {
   transform: none;
-  transition: transform 0.5s var(--ease-roll) calc(0.45s + var(--d, 0s) + var(--l, 0) * 0.07s);
+  transition: transform 0.25s var(--ease-roll) calc(var(--d, 0s) * 0.25 + var(--l, 0) * 0.02s);
 }
 .is-pinned .layer-btns > * {
   clip-path: inset(-6px calc(100% + 6px) -6px -6px);
   transition:
-    clip-path 0.2s var(--ease),
+    clip-path 0.1s var(--ease),
     transform 0.12s ease-out,
     color 0.16s 0.14s;
 }
 .is-pinned .layer-item[data-state='open'] .layer-btns > * {
   clip-path: inset(-6px -6px -6px -6px);
   transition:
-    clip-path 0.4s var(--ease-trace) 0.8s,
+    clip-path 0.15s var(--ease-trace) 0.05s,
     transform 0.12s ease-out,
     color 0.16s 0.14s;
 }
 .is-pinned .layer-item[data-state='open'] .layer-btns > * + * {
-  transition-delay: 0.9s, 0s, 0.14s;
-}
-
-/* ── Scroll-driven layers (HeroLayers SCRUB = true; the root also gets .is-scrub) ──
-   The box outline, row and body heights, rules, folded-row titles and plates are written inline
-   per frame. What is left here reads two numbers: --o, how open an item is (0…1), and --g, how far
-   a plate has faded to an outline (0…1). No transitions: the scroll is the clock.
-   These selectors outrank the stepped rules above, which are untouched and apply again when
-   SCRUB is false (delete this block along with the flag to drop option B entirely). */
-.hl.is-pinned.is-scrub .layer-box,
-.hl.is-pinned.is-scrub .layer-item[data-state] .layer-row,
-.hl.is-pinned.is-scrub .layer-item[data-state] .layer-rule,
-.hl.is-pinned.is-scrub .layer-item[data-state] .layer-body {
-  transition: none;
-}
-.hl.is-pinned.is-scrub .layer-item[data-state] .layer-rowtitle {
-  visibility: visible;
-  transition: none;
-}
-/* words rise in reading order as the item opens: the title, then each module (--dn), line by line (--l) */
-.hl.is-pinned.is-scrub .layer-item[data-state] .mw > span {
-  transition: none;
-  transform: translateY(calc((1 - clamp(0, (var(--o, 0) - 0.22 - var(--dn, 0) * 1.2 - var(--l, 0) * 0.05) * 3, 1)) * 110%));
-}
-/* buttons draw left → right over the end of the opening, the second just after the first */
-.hl.is-pinned.is-scrub .layer-item[data-state] .layer-btns > * {
-  transition:
-    transform 0.12s ease-out,
-    color 0.16s 0.14s;
-  clip-path: inset(-6px calc((1 - clamp(0, (var(--o, 0) - 0.62) * 4, 1)) * (100% + 12px) - 6px) -6px -6px);
-}
-.hl.is-pinned.is-scrub .layer-item[data-state] .layer-btns > * + * {
-  clip-path: inset(-6px calc((1 - clamp(0, (var(--o, 0) - 0.7) * 4, 1)) * (100% + 12px) - 6px) -6px -6px);
-}
-/* plates: solid → outline as --g goes 0 → 1 (same colours as the stepped states) */
-.hl.is-scrub .iso-shift,
-.hl.is-scrub .iso-plate[data-state],
-.hl.is-scrub .iso-plate[data-state] .iso-side,
-.hl.is-scrub .iso-plate[data-state] .iso-face {
-  transition: none;
-}
-.hl.is-scrub .iso-plate[data-state] .iso-side {
-  fill: color-mix(in srgb, var(--ivory) calc((1 - var(--g, 0)) * 100%), transparent);
-  stroke: color-mix(in srgb, var(--ivory) calc(var(--g, 0) * 100%), var(--blue));
-}
-.hl.is-scrub .iso-plate[data-state] .iso-shade {
-  fill: color-mix(in srgb, color-mix(in srgb, var(--blue) 14%, var(--ivory)) calc((1 - var(--g, 0)) * 100%), transparent);
-}
-.hl.is-scrub .iso-plate[data-state] .iso-face {
-  opacity: calc(1 - var(--g, 0));
-}
-html[data-theme='dark'] .hl.is-scrub .iso-plate[data-state] .iso-side {
-  fill: color-mix(in srgb, var(--navy) calc((1 - var(--g, 0)) * 100%), transparent);
-  stroke: var(--ivory);
-}
-html[data-theme='dark'] .hl.is-scrub .iso-plate[data-state] .iso-shade {
-  fill: color-mix(in srgb, color-mix(in srgb, var(--ivory) 12%, var(--navy)) calc((1 - var(--g, 0)) * 100%), transparent);
+  transition-delay: 0.1s, 0s, 0.14s;
 }
 
 /* ───────────────────────── 11. Final-CTA pipeline scene ───────────────────────── */

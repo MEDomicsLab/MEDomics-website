@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { Dict } from '@/content/types';
 import type { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { FULL_MOTION } from '@/lib/motion';
-import { scrollToY, getLenis, setAnchor } from '@/lib/lenis';
+import { getLenis, setAnchor } from '@/lib/lenis';
 import { fill } from '@/lib/fill';
 import { dissolve, resetDissolve } from '@/lib/dissolve';
 import { RollingText } from '@/components/motion/RollingText';
@@ -18,69 +18,32 @@ import { links } from '@/content/links';
 const FACES: Face[] = ['table', 'canvas', 'network', 'form'];
 
 /*
- * Scroll budget, in viewport heights from the start of the pin (HERO_SCROLL_ANALYSIS.md §4–5):
+ * Scroll budget, in viewport heights from the start of the pin:
  *   0 → 1    hero exit, scrubbed and linear (the corner travels to the top-left);
- *   1        handover: the layers heading, intro and first plate play in (timed);
- *   1.3      step 1: the accordion box draws in with item 1;
- *   2.1, 3.1, 4.1   steps 2–4: a plate lands on the stack, the next item opens;
- *   +1       hold after the last step, then the pin releases.
- * Every threshold is two-way: scrolling back up crosses it again and the CSS transitions reverse.
+ *   1        handover: the layers heading, accordion box and stack play in (timed);
+ *   + HOLD   a short hold, then the pin releases and the layers scroll on with the page.
+ * The layers themselves are not scroll-driven: hovering (or clicking) a row opens it.
  */
 const EXIT = 1;
-const stepAt = (i: number) => (i === 0 ? 1.3 : 2.1 + (i - 1));
-const totalFor = (steps: number) => stepAt(steps - 1) + 1;
+const HOLD = 0.3;
+const TOTAL = EXIT + HOLD;
 const seg = (p: number, a: number, b: number) => Math.max(0, Math.min(1, (p - a) / (b - a)));
 
 /**
- * Option B (V2, Dec 2026): the layers follow the scroll continuously, like the hero exit, instead
- * of switching at the thresholds above and playing timed transitions. `false` restores the stepped
- * scene exactly: its code paths and CSS are kept as they were, and the scroll-driven CSS only
- * applies under `.is-scrub` (globals.css section 10, "Scroll-driven layers").
- */
-const SCRUB = true;
-
-/*
- * Scroll-driven budget, in viewport heights from the start of the pin:
- *   0 -> 1                   hero exit (unchanged);
- *   1 -> 1 + BOX             the accordion box draws in with item 1's row (the heading still plays in, timed);
- *   openAt(i) -> + OPEN      item i unfolds while item i-1 folds, and plate i lands on the stack;
- *   + HOLD                   a short hold after the last item, then the pin releases.
- * Only PITCH - OPEN (about 0.2 screen) per layer is still, so a layer can be read without anything moving.
- */
-const BOX = 0.12;
-const FIRST = 1.04;
-const PITCH = 0.6;
-const OPEN = 0.42;
-const HOLD = 0.3;
-const openAt = (i: number) => FIRST + i * PITCH;
-const totalScrub = (steps: number) => openAt(steps - 1) + OPEN + HOLD;
-const totalOf = (steps: number) => (SCRUB ? totalScrub(steps) : totalFor(steps));
-/** Where layer i reads fully open (accordion clicks, #layers landings), in viewport heights into the pin. */
-const landAt = (i: number) => (SCRUB ? openAt(i) + OPEN + 0.02 : stepAt(i) + 0.2);
-
-/**
- * Hero split + "three layers" scene. On capable desktops both live in one pinned
- * ScrollTrigger (see the scroll budget above). Everywhere else it degrades to two plain
- * stacked sections with a click-driven accordion.
+ * Hero split + "three layers" scene. On capable desktops the hero exit is a pinned
+ * ScrollTrigger that hands over to the layers (see the scroll budget above). Everywhere else
+ * they are two plain stacked sections. Either way the layers are a hover/click accordion, all
+ * closed at first; the open one stays open until another is chosen, and the stack follows it.
  */
 export function HeroLayers({ dict, release }: { dict: Dict; release: { version: string; date: string; url: string } }) {
   const h = dict.hero;
   const l = dict.layers;
   const root = useRef<HTMLDivElement>(null);
-  const st = useRef<ScrollTrigger | null>(null);
-  const activeRef = useRef(0);
   const inRef = useRef(false);
-  const [active, setActive] = useState(0);
+  const [active, setActive] = useState(-1);
   const [entered, setEntered] = useState(false);
   const [pinned, setPinned] = useState(false);
-  const repaint = useRef<(() => void) | null>(null);
   const steps = l.steps.length;
-
-  // IsoStack hands its inline styles over to the scroll paint when the scene pins: repaint once
-  // React has committed that change, so nothing is left at its unpainted value.
-  useEffect(() => {
-    repaint.current?.();
-  }, [pinned]);
 
   // GSAP is fetched only when the full-motion gate matches (capable desktops).
   useEffect(() => {
@@ -106,20 +69,7 @@ export function HeroLayers({ dict, release }: { dict: Dict; release: { version: 
       const dzCard = q('.hl-dz-card');
       const dzBtns = q('.hl-dz-btns');
       const dzArrow = q('.hl-dz-arrow');
-      const total = totalOf(steps);
-
-      // scroll-driven layers (SCRUB): the nodes the paint writes to
       const box = q('.layer-box');
-      const items = Array.from(el.querySelectorAll<HTMLElement>('.layer-item')).map((li) => ({
-        li,
-        row: li.querySelector<HTMLElement>('.layer-row')!,
-        rule: li.querySelector<HTMLElement>('.layer-rule'),
-        body: li.querySelector<HTMLElement>('.layer-body')!,
-        title: li.querySelector<HTMLElement>('.layer-rowtitle')!,
-      }));
-      const stackShift = el.querySelector<SVGGElement>('.hl-stack .iso-shift');
-      const plates = Array.from(el.querySelectorAll<SVGGElement>('.hl-stack .iso-plate'));
-      let lastD = -1;
       const pin = q('.hl-pin');
       const stackSvg = el.querySelector<SVGSVGElement>('.hl-stack svg');
       let ext = -1;
@@ -138,23 +88,23 @@ export function HeroLayers({ dict, release }: { dict: Dict; release: { version: 
         cellH = cellIn.offsetHeight;
         indexLines(el);
         lastP = -1;
-        // The scene ends lowest on its last frame: every plate landed, the last layer open.
-        // Where that runs past the pinned screen (short viewports), the blue continues below
-        // the pin (.hl-ext) by as much, plus a margin, so the next section never cuts it.
+        // The layers reach lowest with every plate landed, or with the tallest layer open (hover
+        // opens any of them). Where that runs past the pinned screen (short viewports), the blue
+        // continues below the pin (.hl-ext) by as much, plus a margin, so the next section never cuts it.
+        // Sized for the worst case once, so hovering never moves the page below.
         const plate0 = stackSvg?.querySelector<SVGGElement>('.iso-plate');
         if (stackSvg && plate0) {
           const top = pin.getBoundingClientRect().top;
           const r = stackSvg.getBoundingClientRect();
           const bb = plate0.getBBox();
           const shift = ((steps - 1) * STACK_PITCH) / 2 + 10;
-          let bottom = r.top - top + (bb.y + bb.height + shift + 66) * (r.height / 336);
-          if (SCRUB) {
-            // the box at its last frame; the next update repaints the current one
-            lastD = -1;
-            paintLayers(total);
-            bottom = Math.max(bottom, box.getBoundingClientRect().bottom - top);
-            lastD = -1;
-          }
+          const bodies = Array.from(box.querySelectorAll<HTMLElement>('.layer-body > div'));
+          const shown = bodies.reduce((s, b) => s + b.offsetHeight, 0);
+          const tallest = Math.max(...bodies.map((b) => b.scrollHeight));
+          const bottom = Math.max(
+            r.top - top + (bb.y + bb.height + shift + 66) * (r.height / 336),
+            box.getBoundingClientRect().bottom - top - shown + tallest,
+          );
           const next = Math.max(0, Math.ceil(bottom + 48 - pin.offsetHeight));
           if (next !== ext) {
             const first = ext < 0;
@@ -188,71 +138,25 @@ export function HeroLayers({ dict, release }: { dict: Dict; release: { version: 
         dissolve(dzArrow, seg(p, 0.48, 0.62), { cell: 6, run: 1, seed: 5 });
       };
 
-      /*
-       * Scroll-driven layers: every value below is a pure function of d (viewport heights into
-       * the pin), so scrolling either way plays the same frames forwards or backwards.
-       * Heights use the 0fr -> 1fr grid-row trick already used by the stepped scene's transitions;
-       * the words and buttons read the item's open amount --o in CSS.
-       */
-      const paintLayers = (d: number) => {
-        if (!SCRUB || d === lastD) return;
-        lastD = d;
-        const drawn = seg(d, EXIT, EXIT + BOX);
-        box.style.clipPath = `inset(-6px calc(${(1 - drawn) * 100}% + ${(1 - 2 * drawn) * 6}px) -6px -6px)`;
-        items.forEach((it, i) => {
-          const a = openAt(i);
-          const closing = i < steps - 1 ? seg(d, openAt(i + 1), openAt(i + 1) + OPEN) : 0;
-          const o = seg(d, a, a + OPEN) - closing;
-          const row = i === 0 ? drawn : seg(d, a - 0.08, a + 0.06);
-          it.row.style.gridTemplateRows = `${row}fr`;
-          if (it.rule) it.rule.style.transform = `scaleX(${row})`;
-          it.body.style.gridTemplateRows = `${o}fr`;
-          it.title.style.opacity = String(seg(closing, 0.5, 1)); // the folded row's title
-          it.li.style.setProperty('--o', o.toFixed(3));
-        });
-        // plate i lands from the upper right as item i opens; the plate it covers fades to an outline
-        let landed = 0;
-        plates.forEach((pl, i) => {
-          const k = i === 0 ? 1 : seg(d, openAt(i) + 0.04, openAt(i) + OPEN);
-          const g = i < plates.length - 1 ? seg(d, openAt(i + 1) + 0.04, openAt(i + 1) + OPEN) : 0;
-          if (i > 0) landed += k;
-          pl.style.transform = `translate(${(1 - k) * 190}px, ${(k - 1) * 80}px)`;
-          pl.style.opacity = String(seg(k, 0, 0.12));
-          pl.style.setProperty('--g', g.toFixed(3));
-        });
-        if (stackShift) stackShift.style.transform = `translateY(${(landed * STACK_PITCH) / 2 + drawn * 10}px)`;
-      };
-
       const update = (self: ScrollTrigger) => {
-        const d = self.progress * total; // viewport heights scrolled into the pin
+        const d = self.progress * TOTAL; // viewport heights scrolled into the pin
         paint(Math.min(1, d / EXIT));
-        paintLayers(d);
         const isIn = d >= EXIT - 0.002;
-        // the open layer (accordion state, aria-expanded, inert); scroll-driven: past the middle of its unfolding
-        let a = -1;
-        for (let i = 0; i < steps; i++) if (d >= (SCRUB ? openAt(i) + (i === 0 ? 0 : OPEN / 2) : stepAt(i))) a = i;
         if (isIn !== inRef.current) {
           inRef.current = isIn;
           setEntered(isIn);
         }
-        if (a !== activeRef.current) {
-          activeRef.current = a;
-          setActive(a);
-        }
       };
 
       el.classList.add('is-pinned');
-      if (SCRUB) el.classList.add('is-scrub');
       setPinned(true);
-      activeRef.current = -1;
-      setActive(-1);
       measure();
       paint(0);
 
       const trigger = ScrollTrigger.create({
         trigger: q('.hl-pin'),
         start: () => `top ${document.querySelector('header')?.offsetHeight ?? 44}px`,
-        end: () => `+=${Math.round(window.innerHeight * total)}`,
+        end: () => `+=${Math.round(window.innerHeight * TOTAL)}`,
         pin: true,
         invalidateOnRefresh: true,
         onRefresh: (self) => {
@@ -261,14 +165,9 @@ export function HeroLayers({ dict, release }: { dict: Dict; release: { version: 
         },
         onUpdate: update,
       });
-      st.current = trigger;
       update(trigger);
-      repaint.current = () => {
-        lastD = -1;
-        update(trigger);
-      };
-      // #layers lands on layer 1, where the layers show (the section's own top is the hero)
-      setAnchor('layers', () => trigger.start + (landAt(0) / total) * (trigger.end - trigger.start));
+      // #layers lands just past the handover, where the layers show (the section's own top is the hero)
+      setAnchor('layers', () => trigger.start + ((EXIT + 0.05) / TOTAL) * (trigger.end - trigger.start));
       // the pin spacer now exists: a #hash landing (e.g. /#faq) can realign to its target
       window.dispatchEvent(new Event('md:pinned'));
 
@@ -282,20 +181,14 @@ export function HeroLayers({ dict, release }: { dict: Dict; release: { version: 
         offLenis?.();
         setAnchor('layers', null);
         trigger.kill();
-        for (const n of [band, board, col, cell, box]) n.removeAttribute('style');
-        for (const it of items) for (const n of [it.li, it.row, it.rule, it.body, it.title]) n?.removeAttribute('style');
-        for (const n of [stackShift, ...plates]) n?.removeAttribute('style');
-        repaint.current = null;
+        for (const n of [band, board, col, cell]) n.removeAttribute('style');
         for (const n of [dzCard, dzBtns, dzArrow]) resetDissolve(n);
         el.style.removeProperty('--band-h');
         el.style.removeProperty('--hl-ext');
-        el.classList.remove('is-pinned', 'is-scrub');
-        st.current = null;
+        el.classList.remove('is-pinned');
         inRef.current = false;
-        activeRef.current = 0;
         setPinned(false);
         setEntered(false);
-        setActive(0);
       };
     };
 
@@ -314,19 +207,6 @@ export function HeroLayers({ dict, release }: { dict: Dict; release: { version: 
       teardown?.();
     };
   }, [steps]);
-
-  /** Accordion headers jump to their step (pinned) or simply open it (plain layout). */
-  const go = (i: number) => {
-    const t = st.current;
-    if (t) {
-      scrollToY(t.start + (landAt(i) / totalOf(steps)) * (t.end - t.start));
-    } else {
-      activeRef.current = i;
-      setActive(i);
-    }
-  };
-
-  const stateOf = (i: number) => (i === active ? 'open' : i < active || !pinned ? 'closed' : 'hidden');
 
   return (
     <div ref={root} className="hl relative" data-in={entered}>
@@ -412,17 +292,18 @@ export function HeroLayers({ dict, release }: { dict: Dict; release: { version: 
             </div>
           </div>
           <div className="container-x grid gap-10 pb-16 lg:grid-cols-[minmax(0,46%)_1fr] lg:gap-16 lg:pb-0">
-            <ol className="layer-box flex flex-col self-start" data-drawn={active >= 0}>
+            <ol className="layer-box flex flex-col self-start" data-drawn={entered}>
               {l.steps.map((s, i) => {
-                const state = stateOf(i);
-                const shut = pinned && state !== 'open';
+                const open = i === active;
                 return (
                   <li
                     key={s.key}
                     className="layer-item relative"
-                    data-on={i === active}
-                    data-state={state}
-                    inert={pinned && state === 'hidden'}
+                    data-on={open}
+                    data-state={open ? 'open' : 'closed'}
+                    // pointermove, not mouseenter: rows shift as one folds and the next unfolds, and only a
+                    // real move of the mouse may pick the next row (a resting cursor would cascade down the list)
+                    onPointerMove={(e) => e.pointerType === 'mouse' && setActive(i)}
                   >
                     {i > 0 && <span aria-hidden className="layer-rule" />}
                     <div className="layer-row">
@@ -430,8 +311,8 @@ export function HeroLayers({ dict, release }: { dict: Dict; release: { version: 
                         <h3>
                           <button
                             type="button"
-                            onClick={() => go(i)}
-                            aria-expanded={i === active}
+                            onClick={() => setActive(i)}
+                            aria-expanded={open}
                             className="flex w-full items-center gap-4 px-5 py-5 text-left lg:min-h-[4.75rem] lg:px-9"
                           >
                             <span className="font-pixel text-[0.8125rem] text-muted">0{i + 1}</span>
@@ -439,7 +320,7 @@ export function HeroLayers({ dict, release }: { dict: Dict; release: { version: 
                             <span className="layer-rowtitle ml-auto hidden text-h4 lg:inline">{s.title}</span>
                           </button>
                         </h3>
-                        <div className="layer-body" inert={shut}>
+                        <div className="layer-body" inert={pinned && !open}>
                           <div>
                             <div className="px-5 pb-6 lg:px-9 lg:pb-9">
                               <div className="off-blue mb-6 border border-fg bg-bg p-4 text-fg lg:hidden">
@@ -481,7 +362,7 @@ export function HeroLayers({ dict, release }: { dict: Dict; release: { version: 
             </ol>
             <div className="hidden items-start justify-center lg:flex">
               <div className="hl-stack w-full max-w-[36rem] text-fg">
-                <IsoStack faces={FACES} active={active} scrub={SCRUB && pinned} className="h-auto w-full" />
+                <IsoStack faces={FACES} active={active} className="h-auto w-full" />
               </div>
             </div>
           </div>

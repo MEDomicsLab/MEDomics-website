@@ -2,12 +2,10 @@ import { expect, test, type Page } from '@playwright/test';
 import { scrollToY, settle } from './helpers';
 
 /**
- * Scroll budget of the pinned hero, in viewport heights (src/components/sections/home/HeroLayers.tsx,
- * SCRUB = true): layer i unfolds over openAt(i) → openAt(i) + 0.42, with openAt(i) = 1.04 + 0.6 i.
- * `landAt` is where it reads fully open. With SCRUB = false, use (i === 0 ? 1.3 : 2.1 + (i - 1)) + 0.3.
+ * Scroll budget of the pinned hero, in viewport heights (src/components/sections/home/HeroLayers.tsx):
+ * the hero exits over 0 → 1, the layers play in at 1, and the pin releases at 1.3.
  */
-const openAt = (i: number) => 1.04 + 0.6 * i;
-const landAt = (i: number) => openAt(i) + 0.44;
+const LANDED = 1.15;
 
 async function pinStart(page: Page) {
   return page.evaluate(() => {
@@ -17,65 +15,44 @@ async function pinStart(page: Page) {
 }
 
 const states = (page: Page) => page.locator('.layer-item').evaluateAll((items) => items.map((li) => li.getAttribute('data-state')));
+const plates = (page: Page) => page.locator('.hl-stack .iso-plate').evaluateAll((els) => els.map((g) => g.getAttribute('data-state')));
+const CLOSED = ['closed', 'closed', 'closed', 'closed'];
 
-test.describe('pinned hero → three layers scene (desktop, full motion)', () => {
-  test('each scroll step opens the next layer, and scrolling back reverses every step', async ({ page }) => {
+test.describe('pinned hero → layers accordion (desktop, full motion)', () => {
+  test('the hero exit hands over to the layers, all closed, and scrolling back reverses it', async ({ page }) => {
     await page.goto('/');
     await settle(page);
     await expect(page.locator('.hl')).toHaveClass(/is-pinned/);
     const start = await pinStart(page);
     const vh = await page.evaluate(() => window.innerHeight);
-    const at = (d: number) => scrollToY(page, start + d * vh);
 
-    await expect.poll(() => states(page)).toEqual(['hidden', 'hidden', 'hidden', 'hidden']);
-    const expected = [
-      ['open', 'hidden', 'hidden', 'hidden'],
-      ['closed', 'open', 'hidden', 'hidden'],
-      ['closed', 'closed', 'open', 'hidden'],
-      ['closed', 'closed', 'closed', 'open'],
-    ];
-    for (let i = 0; i < 4; i++) {
-      await at(landAt(i));
-      await expect.poll(() => states(page)).toEqual(expected[i]);
-    }
-    for (let i = 2; i >= 0; i--) {
-      await at(landAt(i));
-      await expect.poll(() => states(page)).toEqual(expected[i]);
-    }
-    await at(0);
-    await expect.poll(() => states(page)).toEqual(['hidden', 'hidden', 'hidden', 'hidden']);
+    await scrollToY(page, start + LANDED * vh);
+    await expect(page.locator('.hl')).toHaveAttribute('data-in', 'true');
+    // scrolling never opens a layer
+    await expect.poll(() => states(page)).toEqual(CLOSED);
+    await expect.poll(() => plates(page)).toEqual(['top', 'out', 'out', 'out']);
+    await scrollToY(page, start);
     await expect(page.locator('.hl')).toHaveAttribute('data-in', 'false');
   });
 
-  test('layers follow the scroll: halfway through a change, both neighbours are partly open', async ({ page }) => {
+  test('hovering a layer opens it and stacks its plate; it stays open until another is hovered', async ({ page }) => {
     await page.goto('/');
     await settle(page);
-    await expect(page.locator('.hl')).toHaveClass(/is-scrub/);
-    const start = await pinStart(page);
-    const vh = await page.evaluate(() => window.innerHeight);
-    const bodies = () => page.locator('.layer-body').evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().height)));
-    await scrollToY(page, start + landAt(0) * vh);
-    await expect.poll(bodies).toEqual([expect.any(Number), 0, 0, 0]);
-    const full = (await bodies())[0];
-    await scrollToY(page, start + (openAt(1) + 0.21) * vh);
-    await expect
-      .poll(async () => {
-        const [a, b] = await bodies();
-        return a > 10 && a < full - 10 && b > 10;
-      })
-      .toBe(true);
-  });
+    await scrollToY(page, (await pinStart(page)) + LANDED * (await page.evaluate(() => window.innerHeight)));
+    await expect(page.locator('.hl')).toHaveAttribute('data-in', 'true');
+    const items = page.locator('.layer-item');
 
-  test('the heading of an earlier layer scrolls back to its step', async ({ page }) => {
-    await page.goto('/');
-    await settle(page);
-    await expect(page.locator('.hl')).toHaveClass(/is-pinned/);
-    await scrollToY(page, (await pinStart(page)) + landAt(2) * (await page.evaluate(() => window.innerHeight)));
-    await expect.poll(() => states(page)).toEqual(['closed', 'closed', 'open', 'hidden']);
-    // layers not reached yet are inert; the ones already passed stay clickable
-    await expect(page.locator('.layer-item').nth(3)).toHaveAttribute('inert', '');
-    await page.locator('.layer-item').nth(0).getByRole('button').click();
-    await expect.poll(() => states(page), { timeout: 10_000 }).toEqual(['open', 'hidden', 'hidden', 'hidden']);
+    await items.nth(2).getByRole('button').hover();
+    await expect.poll(() => states(page)).toEqual(['closed', 'closed', 'open', 'closed']);
+    await expect.poll(() => plates(page)).toEqual(['ghost', 'ghost', 'top', 'out']);
+    await expect(items.nth(2).getByRole('button')).toHaveAttribute('aria-expanded', 'true');
+
+    await page.mouse.move(1, 1); // off the accordion: the layer stays open
+    await expect.poll(() => states(page)).toEqual(['closed', 'closed', 'open', 'closed']);
+
+    await items.nth(0).getByRole('button').hover();
+    await expect.poll(() => states(page)).toEqual(['open', 'closed', 'closed', 'closed']);
+    await expect.poll(() => plates(page)).toEqual(['top', 'out', 'out', 'out']);
   });
 });
 
@@ -87,6 +64,7 @@ test.describe('without the pin (reduced motion)', () => {
     await expect(page.locator('.hl')).not.toHaveClass(/is-pinned/);
     const items = page.locator('.layer-item');
     await expect(items).toHaveCount(4);
+    await expect.poll(() => states(page)).toEqual(CLOSED);
     await items.nth(2).getByRole('button').click();
     await expect(items.nth(2)).toHaveAttribute('data-state', 'open');
     await expect(items.nth(2).getByRole('button')).toHaveAttribute('aria-expanded', 'true');

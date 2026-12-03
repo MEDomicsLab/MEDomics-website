@@ -394,32 +394,17 @@ export function HospitalNet({ className }: { className?: string }) {
  * `active` -1 = intro state (one plate, no step selected yet).
  */
 const PLATE_H = 18;
-/** Plate pitch along z. The scroll-driven scene recentres the stack with it. */
+/** Plate pitch along z. HeroLayers sizes the pinned scene's blue extension with it. */
 export const STACK_PITCH = PLATE_H + 16;
 
-/**
- * `scrub`: the scroll-driven layers scene (HeroLayers, SCRUB) writes the stack's shift and each
- * plate's position and colour itself, frame by frame; React then sets no inline style here, so a
- * re-render never overwrites what the scroll painted.
- */
-export function IsoStack({
-  faces,
-  active,
-  className,
-  scrub = false,
-}: {
-  faces: Face[];
-  active: number;
-  className?: string;
-  scrub?: boolean;
-}) {
+export function IsoStack({ faces, active, className }: { faces: Face[]; active: number; className?: string }) {
   const H = PLATE_H;
   const SP = STACK_PITCH;
   const count = Math.max(1, active + 1);
   const shift = ((count - 1) * SP) / 2 + (active >= 0 ? 10 : 0);
   return (
     <svg viewBox="-182 -66 364 336" overflow="visible" className={className} aria-hidden>
-      <g className="iso-shift" style={scrub ? undefined : { transform: `translateY(${shift}px)` }}>
+      <g className="iso-shift" style={{ transform: `translateY(${shift}px)` }}>
         {faces.map((f, i) => {
           const b = box([0, 0, i * SP], 200, 200, H);
           const state = i < count - 1 ? 'ghost' : i === count - 1 ? 'top' : 'out';

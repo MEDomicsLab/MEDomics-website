@@ -63,7 +63,7 @@ test.describe('desktop header', () => {
       .toBeLessThan(120);
   });
 
-  test('the Layers entry lands on the first layer of the pinned scene, from any page', async ({ page }) => {
+  test('the Layers entry lands on the layers of the pinned scene, from any page', async ({ page }) => {
     for (const path of ['/', '/about/']) {
       await page.goto(path);
       await settle(page);
@@ -72,7 +72,7 @@ test.describe('desktop header', () => {
         .locator('.nm-viewport')
         .getByRole('link', { name: /^Layers/ })
         .click();
-      await expect.poll(() => page.locator('.layer-item').first().getAttribute('data-state'), { timeout: 10_000 }).toBe('open');
+      await expect.poll(() => page.locator('.hl').getAttribute('data-in'), { timeout: 10_000 }).toBe('true');
     }
   });
 
