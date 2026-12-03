@@ -239,7 +239,7 @@ export function HeroLayers({ dict, release }: { dict: Dict; release: { version: 
                       <PipelineScene label={h.sceneLabel} />
                     </WindowFrame>
                     <div className="flex flex-col gap-2 sm:grid sm:grid-cols-2 lg:flex lg:flex-none lg:flex-col">
-                      <Button href="download" icon={<PixelIcon name="download" size={12} />}>
+                      <Button href="download" icon={<PixelIcon name="download" size={24} />}>
                         {h.cta}
                       </Button>
                       <Button href={links.docs} variant="secondary">

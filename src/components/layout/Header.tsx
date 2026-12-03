@@ -431,17 +431,6 @@ export function Header({ dict }: { dict: Dict }) {
 
         <div className="flex-1" />
 
-        <button
-          type="button"
-          onClick={toggleTheme}
-          aria-label={n.theme}
-          title={n.theme}
-          className="nav-cell flex h-full w-[48px] items-center justify-center border-l border-guide max-[23rem]:hidden"
-        >
-          <PixelIcon name="moon" size={16} className="theme-moon" />
-          <PixelIcon name="sun" size={16} className="theme-sun" />
-        </button>
-
         <NavigationMenu.Root
           ref={rRootRef}
           value={rMenu}
@@ -491,6 +480,18 @@ export function Header({ dict }: { dict: Dict }) {
           <PixelFill />
           <span className="btn-label">{n.download}</span>
         </Link>
+
+        {/* far right on desktop; on phones the menu button stays last */}
+        <button
+          type="button"
+          onClick={toggleTheme}
+          aria-label={n.theme}
+          title={n.theme}
+          className="nav-cell flex h-full w-[48px] items-center justify-center border-l border-guide max-[23rem]:hidden"
+        >
+          <PixelIcon name="moon" size={16} className="theme-moon" />
+          <PixelIcon name="sun" size={16} className="theme-sun" />
+        </button>
 
         <Dialog.Root open={open} onOpenChange={setOpen}>
           <Dialog.Trigger
