@@ -147,13 +147,13 @@ test.describe('ambient animations', () => {
   });
 });
 
-test('the final CTA board and the footer strip carry logo-coloured pixels; the 404 board stays plain', async ({ page }) => {
+test('the community board and the footer strip carry logo-coloured pixels; the 404 board stays plain', async ({ page }) => {
   const coloured = (selector: string) =>
     page.locator(selector).evaluateAll((els) => els.filter((e) => e.getAttribute('fill')?.startsWith('var(--acc-')).length);
   await page.goto('/');
-  const board = await coloured('#get-started svg rect');
+  const board = await coloured('#community svg rect');
   const footer = await coloured('footer svg rect');
-  const total = await page.locator('#get-started svg rect').count();
+  const total = await page.locator('#community svg rect').count();
   expect(board).toBeGreaterThan(0);
   expect(board / total).toBeLessThan(0.25); // accents, not a new main colour
   expect(footer).toBeGreaterThan(0);
