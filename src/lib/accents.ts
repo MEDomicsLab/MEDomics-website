@@ -1,7 +1,7 @@
 import { rng } from './rng';
 
 /** The five logo colours (tokens in globals.css), used as accents in the pixel art. */
-const LOGO_ACCENTS = ['var(--acc-green)', 'var(--acc-blue)', 'var(--acc-orange)', 'var(--acc-red)', 'var(--acc-yellow)'];
+export const LOGO_ACCENTS = ['var(--acc-green)', 'var(--acc-blue)', 'var(--acc-orange)', 'var(--acc-red)', 'var(--acc-yellow)'];
 
 /**
  * Returns a picker that gives about one cell in `every` a logo colour (and `undefined`, i.e. the

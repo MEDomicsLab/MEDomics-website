@@ -161,12 +161,11 @@ test('the community board and the footer strip carry logo-coloured pixels; the 4
   expect(await coloured('svg rect')).toBe(0);
 });
 
-// The hero no longer renders FallingBlocks (the pipeline scene took its place); kept for when it returns.
-test.describe.skip('hero falling blocks', () => {
+test.describe('hero falling blocks (corner under the arrow)', () => {
   test.use({ reducedMotion: 'reduce' });
   test('a few blocks take a logo colour', async ({ page }) => {
     await page.goto('/');
-    const canvas = page.locator('.hl-board canvas');
+    const canvas = page.locator('.hl-blocks canvas:not(.dz-canvas)');
     await expect(canvas).toBeVisible();
     const logoPixels = () =>
       canvas.evaluate((c: HTMLCanvasElement) => {

@@ -3,13 +3,12 @@ import { useEffect, useRef, useState } from 'react';
 import type { Dict } from '@/content/types';
 import type { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { FULL_MOTION } from '@/lib/motion';
-import { getLenis, setAnchor } from '@/lib/lenis';
+import { anchorFor, getLenis, scrollToY, setAnchor } from '@/lib/lenis';
 import { fill } from '@/lib/fill';
 import { dissolve, resetDissolve } from '@/lib/dissolve';
 import { RollingText } from '@/components/motion/RollingText';
 import { MaskLines, MaskWords, indexLines } from '@/components/motion/Masks';
-// The falling-blocks board (FallingBlocks) gave way to the pipeline scene; kept for reuse:
-// import { FallingBlocks } from '@/components/canvas/FallingBlocks';
+import { FallingBlocks } from '@/components/canvas/FallingBlocks';
 import { Button, TertiaryLink } from '@/components/ui/Button';
 import { VideoDialog } from '@/components/ui/VideoDialog';
 import { WindowFrame } from '@/components/ui/Shot';
@@ -72,6 +71,7 @@ export function HeroLayers({ dict, release }: { dict: Dict; release: { version: 
       const cellIn = q('.hl-cell > div');
       const dzCard = q('.hl-dz-card');
       const dzArrow = q('.hl-dz-arrow');
+      const blocks = q('.hl-blocks');
       const box = q('.layer-box');
       const pin = q('.hl-pin');
       const stackSvg = el.querySelector<SVGSVGElement>('.hl-stack svg');
@@ -89,6 +89,8 @@ export function HeroLayers({ dict, release }: { dict: Dict; release: { version: 
         col.style.left = '';
         x0 = col.offsetLeft;
         cellH = cellIn.offsetHeight;
+        // the blocks keep the size of their corner at p = 0, so the widening column never re-lays them out
+        el.style.setProperty('--hl-blocks-h', `${Math.max(0, pin.offsetHeight - bandH - cellH)}px`);
         indexLines(el);
         lastP = -1;
         // The layers reach lowest with every plate landed, or with the tallest layer open (hover
@@ -138,6 +140,7 @@ export function HeroLayers({ dict, release }: { dict: Dict; release: { version: 
         cell.style.height = `${Y - top}px`;
         dissolve(dzCard, seg(p, 0.05, 0.27), { biasY: 0.35, seed: 11 });
         dissolve(dzArrow, seg(p, 0.48, 0.62), { cell: 6, run: 1, seed: 5 });
+        dissolve(blocks, seg(p, 0.08, 0.4), { biasY: 0.3, seed: 31 });
       };
 
       const update = (self: ScrollTrigger) => {
@@ -184,9 +187,10 @@ export function HeroLayers({ dict, release }: { dict: Dict; release: { version: 
         setAnchor('layers', null);
         trigger.kill();
         for (const n of [band, board, col, cell]) n.removeAttribute('style');
-        for (const n of [dzCard, dzArrow]) resetDissolve(n);
+        for (const n of [dzCard, dzArrow, blocks]) resetDissolve(n);
         el.style.removeProperty('--band-h');
         el.style.removeProperty('--hl-ext');
+        el.style.removeProperty('--hl-blocks-h');
         el.classList.remove('is-pinned');
         inRef.current = false;
         setPinned(false);
@@ -210,6 +214,14 @@ export function HeroLayers({ dict, release }: { dict: Dict; release: { version: 
     };
   }, [steps]);
 
+  // the scroll cue: glide to where the layers show (the pinned scene registers that position)
+  const toLayers = () => {
+    const target = document.getElementById('layers');
+    const header = document.querySelector('header')?.offsetHeight ?? 0;
+    const y = anchorFor('layers') ?? (target ? target.getBoundingClientRect().top + window.scrollY - header : 0);
+    scrollToY(y);
+  };
+
   return (
     <div ref={root} className="hl relative" data-in={entered}>
       <div className="hl-pin relative">
@@ -231,8 +243,6 @@ export function HeroLayers({ dict, release }: { dict: Dict; release: { version: 
           <div className="hl-field dark-navy on-blue relative flex-1 bg-bg text-fg" data-tone="blue">
             <div className="hl-grid grid h-full lg:grid-cols-[minmax(0,1fr)_var(--hero-aside)]">
               <div className="hl-board relative order-2 lg:order-1 lg:h-auto">
-                {/* the falling-blocks board, kept for reuse:
-                <FallingBlocks className="absolute inset-0 h-full w-full text-fg" waitFor="hero-title" /> */}
                 <div className="hl-scene container-x py-8 lg:h-full lg:py-6">
                   <div className="hl-scene-box flex flex-col gap-6 lg:h-full lg:flex-row lg:items-center lg:justify-center">
                     <WindowFrame title={h.sceneTitle} rounded={false} className="hl-scene-frame min-w-0 lg:flex-1">
@@ -282,9 +292,39 @@ export function HeroLayers({ dict, release }: { dict: Dict; release: { version: 
                   </div>
                 </div>
                 <div className="relative hidden flex-1 lg:block">
-                  {/* rides the corner: 1.6rem right of the split, 1.5rem under the rule */}
-                  <div className="hl-dz-arrow nudge absolute left-[1.6rem] top-[1.5rem]">
-                    <PixelIcon name="arrow" size={72} className="block" />
+                  {/* falling blocks fill the corner under the scroll cue, rising to the right and never touching it; a new layout each browser session */}
+                  <div className="hl-blocks absolute inset-0">
+                    <FallingBlocks
+                      className="absolute inset-0 h-full w-full text-fg"
+                      waitFor="hero-title"
+                      seed="session"
+                      rise="right"
+                      avoid=".hl-dz-arrow"
+                      allColors
+                      jitter={3.5}
+                      floor={1}
+                    />
+                    <canvas aria-hidden className="dz-canvas text-bg" />
+                  </div>
+                  {/* scroll cue: the pinned hero plays on scroll, so say so; three pixel chevrons light up in
+                      steps, top to bottom. A plain wrapper carries the dissolve, as for the release card, so the
+                      cue breaks up as the hero exits. 1.6rem right of the split, 1.5rem under the rule */}
+                  <div className="hl-dz-arrow absolute left-[1.6rem] top-[1.5rem]">
+                    <button
+                      type="button"
+                      onClick={toLayers}
+                      aria-label={h.scrollLabel}
+                      className="hl-scroll group flex flex-col items-center gap-3 p-2 outline-offset-2 outline-fg focus-visible:outline"
+                    >
+                      <span className="lines font-pixel text-[0.8125rem] uppercase tracking-wider">{h.scroll}</span>
+                      <span className="flex flex-col items-center gap-[3px]" aria-hidden>
+                        {[0, 1, 2].map((i) => (
+                          <span key={i} className="hl-scroll-chev block" style={{ '--i': i } as React.CSSProperties}>
+                            <PixelIcon name="chevron" size={20} className="block" />
+                          </span>
+                        ))}
+                      </span>
+                    </button>
                     <canvas aria-hidden className="dz-canvas text-bg" />
                   </div>
                 </div>

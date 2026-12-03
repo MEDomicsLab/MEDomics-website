@@ -651,6 +651,25 @@ html:not([data-preloader='on']) .preloader {
 .nudge {
   animation: nudge 3.2s infinite;
 }
+/* hero scroll cue: the chevrons light up one after another, top to bottom, in hard steps (no
+   fades), then rest; it starts once the headline has rolled in */
+.hl-scroll-chev {
+  opacity: 0.25;
+  animation: scroll-cue 2.4s steps(1, end) infinite;
+  animation-delay: calc(1.4s + var(--i, 0) * 0.2s);
+}
+@keyframes scroll-cue {
+  0% {
+    opacity: 0.25;
+  }
+  8% {
+    opacity: 1;
+  }
+  30%,
+  100% {
+    opacity: 0.25;
+  }
+}
 @keyframes nudge {
   0%,
   30% {
@@ -688,6 +707,7 @@ html:not([data-preloader='on']) .preloader {
 
 @media (prefers-reduced-motion: reduce) {
   .nudge,
+  .hl-scroll-chev,
   .page-appear,
   .sheet-row {
     animation: none !important;
@@ -1059,6 +1079,12 @@ html[data-theme='dark'] .dark-navy .btn-secondary {
   left: calc(100% - var(--hero-aside));
   right: 0;
   bottom: 0;
+}
+/* the corner blocks: pinned to the column's bottom-right at their p = 0 size (see HeroLayers) */
+.is-pinned .hl-blocks {
+  inset: auto 0 0 auto;
+  width: calc(var(--hero-aside) - 1px);
+  height: var(--hl-blocks-h, 100%);
 }
 .is-pinned .hl-cell {
   flex: none;

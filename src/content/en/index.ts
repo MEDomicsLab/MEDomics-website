@@ -129,6 +129,8 @@ export const en = {
     pocs: 'Reproduce proofs of concept',
     tutorials: 'Watch tutorials',
     video: 'Watch the intro video',
+    scroll: 'Scroll',
+    scrollLabel: 'Scroll to the layers',
     sceneTitle: 'Learning module · experiment',
     sceneLabel:
       'Animation of the MEDomics Learning module: Dataset and Split nodes are dragged into the Initialization box, and three Model nodes (logistic regression, XGBoost and random forest), Train model and Analysis into the Learning box. They are linked into three pipelines that share the same dataset, and run. The results panel shows pipeline 1 with an example ROC curve with an AUC of 0.91, the metrics table and the confusion matrix, with pipelines 2 and 3 collapsed below.',
