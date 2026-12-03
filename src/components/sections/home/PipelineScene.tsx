@@ -4,12 +4,14 @@ import { prefersReduced } from '@/lib/motion';
 
 /*
  * A scripted lookalike of MEDomics' Learning-module canvas (a React Flow scene in the app):
- * a cursor drags five nodes from the palette, wires them into a pipeline, presses Run, and the
- * results panel opens with a ROC curve (plus the metrics table and confusion matrix when there
- * is room). Everything is one SVG per layout, so text, nodes, links and cursor share a single
- * coordinate system and scale together. The server renders the final frame (no-JS and
- * reduced-motion visitors see the finished experiment); the client rewinds it and plays the
- * timeline each time the scene scrolls into view.
+ * a cursor drags seven nodes from the palette into the green Initialization and Learning boxes,
+ * wires them into three pipelines that share a dataset and split but test three models
+ * (logistic regression, XGBoost, random forest), presses Run, and the results panel opens on
+ * pipeline 1 with a ROC curve (plus the metrics table and confusion matrix when there is room),
+ * pipelines 2 and 3 folded below it. Everything is one SVG per layout, so text, nodes, links and
+ * cursor share a single coordinate system and scale together. The server renders the final frame
+ * (no-JS and reduced-motion visitors see the finished experiment); the client rewinds it and
+ * plays the timeline each time the scene scrolls into view.
  *
  * Example numbers (illustrative, internally consistent): holdout n = 200 (80 positive),
  * TP 66 · FN 14 · FP 18 · TN 102 → accuracy .8400, recall .8250, precision .7857, F1 .8049,
@@ -21,14 +23,36 @@ type Kind = 'dataset' | 'split' | 'model' | 'train' | 'analysis';
 type Pt = [number, number];
 type Rect = { x: number; y: number; w: number; h: number };
 
+/** Palette chips, in order. */
 const KINDS: Kind[] = ['dataset', 'split', 'model', 'train', 'analysis'];
-const NODE: Record<Kind, { type: string; id: string; field?: string }> = {
-  dataset: { type: 'Dataset', id: 'Dataset', field: 'Custom data file' },
-  split: { type: 'Split', id: 'Split' },
-  model: { type: 'Model', id: 'LogR', field: 'Logistic Regression' },
-  train: { type: 'Train model', id: 'Train Model' },
-  analysis: { type: 'Analysis', id: 'Analysis', field: 'Plot metric: auc' },
-};
+const TYPE: Record<Kind, string> = { dataset: 'Dataset', split: 'Split', model: 'Model', train: 'Train model', analysis: 'Analysis' };
+
+/** Canvas nodes, in the order they are dragged in. 2–4 are the three models (pipelines 1–3). */
+type Node = { kind: Kind; id: string; field?: string };
+const NODES: Node[] = [
+  { kind: 'dataset', id: 'Dataset', field: 'Custom data file' },
+  { kind: 'split', id: 'Split' },
+  { kind: 'model', id: 'LogR', field: 'Logistic Regression' },
+  { kind: 'model', id: 'XGB', field: 'XGBoost' },
+  { kind: 'model', id: 'RF', field: 'Random Forest' },
+  { kind: 'train', id: 'Train' },
+  { kind: 'analysis', id: 'Analysis', field: 'Plot metric: auc' },
+];
+/** Links, in the order they are wired: pipeline 1 end to end, then the two other models. */
+const EDGES: [number, number][] = [
+  [0, 1],
+  [1, 2],
+  [2, 5],
+  [5, 6],
+  [1, 3],
+  [3, 5],
+  [1, 4],
+  [4, 5],
+];
+/** Run order: nodes in the same column run together. */
+const COL = [0, 1, 2, 2, 2, 3, 4];
+const STEPS = 5;
+const OTHER_RUNS = ['XGBoost', 'Random Forest'];
 
 const ROC: Pt[] = [
   [0, 0],
@@ -86,6 +110,7 @@ const C = {
   accent: '#3b82f6',
   tab: '#6366f1',
   ok: '#22c55e',
+  okText: '#16a34a',
 };
 
 type Layout = {
@@ -98,64 +123,87 @@ type Layout = {
   chips: Rect[];
   chipLabels: boolean;
   canvas: Rect;
+  /** the green guard boxes */
+  zones: { label: string; r: Rect }[];
   nodes: Pt[];
   run: Pt;
   panel: Rect;
+  /** results-panel action buttons: widths, height, font size, icon size */
+  btn: { fin: number; gen: number; h: number; font: number; icon: number };
   full: boolean;
   cursor0: Pt;
 };
 
+/*
+ * Wide: one horizontal row (Dataset, Split, LogR, Train, Analysis share a centre line at y 193),
+ * XGBoost above LogR and Random Forest below it. Analysis stands outside the boxes, at the end of the row.
+ */
 const WIDE: Layout = {
   key: 'wide',
-  W: 820,
-  H: 520,
+  W: 928,
+  H: 656,
   dir: 'lr',
-  nodeW: 138,
-  rail: { x: 0, y: 0, w: 100, h: 520 },
-  chips: KINDS.map((_, i) => ({ x: 8, y: 40 + i * 40, w: 84, h: 30 })),
+  nodeW: 130,
+  rail: { x: 0, y: 0, w: 128, h: 656 },
+  chips: KINDS.map((_, i) => ({ x: 8, y: 40 + i * 40, w: 112, h: 30 })),
   chipLabels: true,
-  canvas: { x: 100, y: 0, w: 720, h: 520 },
-  nodes: [
-    [114, 62],
-    [254, 170],
-    [394, 62],
-    [534, 170],
-    [674, 62],
+  canvas: { x: 128, y: 0, w: 800, h: 656 },
+  zones: [
+    { label: 'Initialization', r: { x: 140, y: 36, w: 304, h: 298 } },
+    { label: 'Learning', r: { x: 458, y: 36, w: 304, h: 298 } },
   ],
-  run: [778, 12],
-  panel: { x: 116, y: 272, w: 692, h: 236 },
+  nodes: [
+    [150, 154],
+    [304, 171],
+    [468, 154],
+    [468, 62],
+    [468, 246],
+    [622, 171],
+    [784, 154],
+  ],
+  run: [888, 4],
+  panel: { x: 140, y: 346, w: 776, h: 298 },
+  btn: { fin: 150, gen: 84, h: 22, font: 10, icon: 10 },
   full: true,
-  cursor0: [610, 470],
+  cursor0: [728, 600],
 };
 
+/* Compact: one column (x 147) top to bottom, the three models side by side with LogR in the middle; Analysis below the boxes. */
 const COMPACT: Layout = {
   key: 'compact',
-  W: 400,
-  H: 660,
+  W: 420,
+  H: 724,
   dir: 'tb',
-  nodeW: 170,
-  rail: { x: 0, y: 0, w: 400, h: 44 },
-  chips: KINDS.map((_, i) => ({ x: 6 + i * 78, y: 8, w: 74, h: 28 })),
+  nodeW: 126,
+  rail: { x: 0, y: 0, w: 420, h: 44 },
+  chips: KINDS.map((_, i) => ({ x: 6 + i * 82, y: 8, w: 78, h: 28 })),
   chipLabels: true,
-  canvas: { x: 0, y: 44, w: 400, h: 616 },
-  nodes: [
-    [100, 66],
-    [130, 172],
-    [100, 242],
-    [130, 348],
-    [100, 418],
+  canvas: { x: 0, y: 44, w: 420, h: 680 },
+  zones: [
+    { label: 'Initialization', r: { x: 141, y: 52, w: 138, h: 176 } },
+    { label: 'Learning', r: { x: 6, y: 238, w: 408, h: 178 } },
   ],
-  run: [362, 56],
-  panel: { x: 12, y: 512, w: 376, h: 136 },
+  nodes: [
+    [147, 74],
+    [147, 174],
+    [147, 262],
+    [12, 262],
+    [282, 262],
+    [147, 362],
+    [147, 436],
+  ],
+  run: [384, 52],
+  panel: { x: 12, y: 528, w: 396, h: 184 },
+  btn: { fin: 118, gen: 60, h: 18, font: 8, icon: 8 },
   full: false,
-  cursor0: [300, 600],
+  cursor0: [320, 680],
 };
 
-const nodeH = (k: Kind) => (NODE[k].field ? 78 : 44);
+const nodeH = (n: Node) => (n.field ? 78 : 44);
 
 function handle(l: Layout, i: number, side: 'in' | 'out'): Pt {
   const [x, y] = l.nodes[i];
-  const h = nodeH(KINDS[i]);
+  const h = nodeH(NODES[i]);
   if (l.dir === 'lr') return side === 'in' ? [x, y + h / 2] : [x + l.nodeW, y + h / 2];
   return side === 'in' ? [x + l.nodeW / 2, y] : [x + l.nodeW / 2, y + h];
 }
@@ -216,9 +264,9 @@ function Glyph({ kind, x, y, s = 1 }: { kind: Kind; x: number; y: number; s?: nu
 }
 
 /** One node card at the origin, with handles, a running ring and a done badge. */
-function Card({ kind, w, dir }: { kind: Kind; w: number; dir: 'lr' | 'tb' }) {
-  const n = NODE[kind];
-  const h = nodeH(kind);
+function Card({ node, w, dir }: { node: Node; w: number; dir: 'lr' | 'tb' }) {
+  const { kind } = node;
+  const h = nodeH(node);
   const hasIn = kind !== 'dataset';
   const hasOut = kind !== 'analysis';
   const hp = (side: 'in' | 'out'): Pt => (dir === 'lr' ? [side === 'in' ? 0 : w, h / 2] : [w / 2, side === 'in' ? 0 : h]);
@@ -228,18 +276,18 @@ function Card({ kind, w, dir }: { kind: Kind; w: number; dir: 'lr' | 'tb' }) {
       <rect width={w} height={h} rx={4} fill={C.node} stroke={C.nodeLine} />
       <Glyph kind={kind} x={9} y={12} />
       <text x={37} y={18} fontSize={10} fill={C.mute}>
-        {n.type}
+        {TYPE[kind]}
       </text>
       <text x={37} y={33} fontSize={10.5} fill={C.text}>
-        ID: <tspan fontWeight={600}>{n.id}</tspan>
+        ID: <tspan fontWeight={600}>{node.id}</tspan>
       </text>
       <path d={`M${w - 14} 9l6 6m0-6-6 6`} stroke={C.mute} strokeWidth={1.2} />
       {hasOut && <path d={`M${w - 13} 27v7l6-3.5Z`} fill="none" stroke={C.mute} strokeWidth={1} />}
-      {n.field && (
+      {node.field && (
         <g>
           <rect x={8} y={46} width={w - 16} height={24} rx={3} fill="var(--ps-surface)" stroke={C.line} />
-          <text x={15} y={62} fontSize={10} fill={C.text}>
-            {n.field}
+          <text x={15} y={62} fontSize={w < 130 ? 9.5 : 10} fill={C.text}>
+            {node.field}
           </text>
           {kind !== 'analysis' && <path d={`M${w - 20} 56l4 4 4-4`} fill="none" stroke={C.mute} strokeWidth={1.2} />}
         </g>
@@ -262,6 +310,18 @@ function Card({ kind, w, dir }: { kind: Kind; w: number; dir: 'lr' | 'tb' }) {
         <circle r={7} fill={C.ok} />
         <path d="M-3 0l2 2 4-4" fill="none" stroke="#fff" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" />
       </g>
+    </g>
+  );
+}
+
+/** A green guard box: the canvas zone a group of nodes belongs in. */
+function Zone({ label, r }: { label: string; r: Rect }) {
+  return (
+    <g>
+      <rect x={r.x} y={r.y} width={r.w} height={r.h} rx={8} fill={C.ok} fillOpacity={0.06} stroke={C.ok} strokeWidth={1.4} />
+      <text x={r.x + 10} y={r.y + 15} fontSize={10.5} fontWeight={600} fill={C.okText}>
+        {label}
+      </text>
     </g>
   );
 }
@@ -328,6 +388,70 @@ function RocPlot({ x, y, s, ticks }: { x: number; y: number; s: number; ticks: b
   );
 }
 
+/** "Finalize & Save Model" and "Generate", right-aligned on a pipeline's header row (centre line cy). */
+function Actions({ l, cy }: { l: Layout; cy: number }) {
+  const b = l.btn;
+  const i = b.icon;
+  const st = { fill: 'none', stroke: '#fff', strokeWidth: 1, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
+  const buttons = [
+    // floppy disk
+    {
+      label: 'Finalize & Save Model',
+      w: b.fin,
+      icon: `M0 0h${i * 0.7}l${i * 0.3} ${i * 0.3}V${i}H0ZM${i * 0.2} 0v${i * 0.3}h${i * 0.45}V0M${i * 0.2} ${i}V${i * 0.6}h${i * 0.6}V${i}`,
+    },
+    // </>
+    {
+      label: 'Generate',
+      w: b.gen,
+      icon: `M${i * 0.3} ${i * 0.15} 0 ${i / 2}l${i * 0.3} ${i * 0.35}M${i * 0.7} ${i * 0.15} ${i} ${i / 2}l-${i * 0.3} ${i * 0.35}M${i * 0.58} ${i * 0.05} ${i * 0.42} ${i * 0.95}`,
+    },
+  ];
+  let x = l.panel.w - 8 - b.fin - 6 - b.gen;
+  return (
+    <g>
+      {buttons.map((btn) => {
+        const at = x;
+        x += btn.w + 6;
+        return (
+          <g key={btn.label} transform={`translate(${at} ${cy - b.h / 2})`}>
+            <rect width={btn.w} height={b.h} rx={5} fill={C.accent} />
+            <text x={(btn.w - i - 6) / 2} y={b.h / 2 + b.font * 0.36} fontSize={b.font} fontWeight={700} textAnchor="middle" fill="#fff">
+              {btn.label}
+            </text>
+            <path d={btn.icon} transform={`translate(${btn.w - i - 8} ${(b.h - i) / 2})`} {...st} />
+          </g>
+        );
+      })}
+    </g>
+  );
+}
+
+/** Pipelines 2 and 3: folded accordion rows under pipeline 1, same header style, chevron pointing right. */
+function ClosedRuns({ l, y, row, size }: { l: Layout; y: number; row: number; size: number }) {
+  return (
+    <g>
+      {OTHER_RUNS.map((model, i) => {
+        const c = row / 2;
+        return (
+          <g key={model} transform={`translate(0 ${y + i * row})`}>
+            <line x1={0} y1={0} x2={l.panel.w} y2={0} stroke={C.line} />
+            <path d={`M14 ${c - 4}l4 4-4 4`} fill="none" stroke={C.text} strokeWidth={1.4} />
+            <text x={28} y={c + size / 3} fontSize={size} fontWeight={700} fill={C.text}>
+              Pipeline {i + 2}
+              <tspan fontSize={size - 1.5} fontWeight={400} fill={C.mute}>
+                {'  ·  '}
+                {model}
+              </tspan>
+            </text>
+            <Actions l={l} cy={c} />
+          </g>
+        );
+      })}
+    </g>
+  );
+}
+
 function Results({ l }: { l: Layout }) {
   const p = l.panel;
   return (
@@ -342,7 +466,7 @@ function Results({ l }: { l: Layout }) {
             <text x={28} y={22} fontSize={12} fontWeight={700} fill={C.text}>
               Pipeline 1
             </text>
-            {['Dataset', 'Split', 'LogR', 'Train Model', 'Analysis'].map((t, i) => {
+            {['Dataset', 'Split', 'LogR', 'Train', 'Analysis'].map((t, i) => {
               const on = t === 'Analysis';
               return (
                 <g key={t} transform={`translate(${110 + i * 70} 6)`}>
@@ -353,6 +477,7 @@ function Results({ l }: { l: Layout }) {
                 </g>
               );
             })}
+            <Actions l={l} cy={17} />
             <line x1={0} y1={34} x2={p.w} y2={34} stroke={C.line} />
             {/* ROC */}
             <text x={34} y={50} fontSize={10} fontWeight={600} fill={C.text}>
@@ -439,12 +564,14 @@ function Results({ l }: { l: Layout }) {
                 </text>
               </g>
             </g>
+            <ClosedRuns l={l} y={238} row={30} size={12} />
           </g>
         ) : (
           <g>
             <text x={12} y={18} fontSize={11} fontWeight={700} fill={C.text}>
               Pipeline 1 · Analysis
             </text>
+            <Actions l={l} cy={13} />
             <line x1={0} y1={26} x2={p.w} y2={26} stroke={C.line} />
             <RocPlot x={34} y={34} s={88} ticks={false} />
             <text transform="translate(18 78) rotate(-90)" fontSize={9} textAnchor="middle" fill={C.mute}>
@@ -464,6 +591,7 @@ function Results({ l }: { l: Layout }) {
                 Accuracy 0.840 · F1 0.805
               </text>
             </g>
+            <ClosedRuns l={l} y={136} row={24} size={11} />
           </g>
         )}
       </g>
@@ -503,10 +631,15 @@ function Stage({ l, uid }: { l: Layout; uid: string }) {
             <Glyph kind={KINDS[i]} x={l.key === 'wide' ? 6 : 4} y={(c.h - 16) / 2} s={0.8} />
             {l.chipLabels && (
               <text x={l.key === 'wide' ? 26 : 22} y={c.h / 2 + 3.5} fontSize={l.key === 'wide' ? 10.5 : 9} fill={C.text}>
-                {NODE[KINDS[i]].type}
+                {TYPE[KINDS[i]]}
               </text>
             )}
           </g>
+        ))}
+
+        {/* green guard boxes: Initialization and Learning zones */}
+        {l.zones.map((z) => (
+          <Zone key={z.label} {...z} />
         ))}
 
         {/* run button (top right of the canvas) */}
@@ -518,12 +651,12 @@ function Stage({ l, uid }: { l: Layout; uid: string }) {
         </g>
 
         {/* links (under the nodes) */}
-        {KINDS.slice(0, -1).map((_, i) => (
+        {EDGES.map(([a, b], i) => (
           <path
             key={i}
             data-edge={i}
             className="ps-edge"
-            d={edgePath(handle(l, i, 'out'), handle(l, i + 1, 'in'), l.dir)}
+            d={edgePath(handle(l, a, 'out'), handle(l, b, 'in'), l.dir)}
             fill="none"
             stroke={C.edge}
             strokeWidth={1.6}
@@ -531,10 +664,10 @@ function Stage({ l, uid }: { l: Layout; uid: string }) {
         ))}
 
         {/* nodes */}
-        {KINDS.map((k, i) => (
-          <g key={k} transform={`translate(${l.nodes[i][0]} ${l.nodes[i][1]})`}>
+        {NODES.map((n, i) => (
+          <g key={n.id} transform={`translate(${l.nodes[i][0]} ${l.nodes[i][1]})`}>
             <g data-node={i} className="ps-card">
-              <Card kind={k} w={l.nodeW} dir={l.dir} />
+              <Card node={n} w={l.nodeW} dir={l.dir} />
             </g>
           </g>
         ))}
@@ -558,7 +691,7 @@ type Gsap = typeof import('gsap').gsap;
 /** Build the animation for one rendered layout. Returns [reset, timeline]. */
 function build(gsap: Gsap, svg: SVGSVGElement, l: Layout) {
   const q = <T extends Element>(s: string) => Array.from(svg.querySelectorAll<T>(s));
-  const cards = KINDS.map((_, i) => svg.querySelector<SVGGElement>(`[data-node="${i}"]`)!);
+  const cards = NODES.map((_, i) => svg.querySelector<SVGGElement>(`[data-node="${i}"]`)!);
   const edges = q<SVGPathElement>('.ps-edge');
   const cursor = svg.querySelector<SVGGElement>('.ps-cursor')!;
   const art = svg.querySelector<SVGGElement>('.ps-cursor-art')!;
@@ -603,34 +736,34 @@ function build(gsap: Gsap, svg: SVGSVGElement, l: Layout) {
 
   tl.to({}, { duration: 0.3 });
 
-  // 1. drag each node from the palette onto the canvas
-  KINDS.forEach((_, i) => {
-    const c = l.chips[i];
+  // 1. drag each node from its palette chip into its box (the model chip three times)
+  NODES.forEach((n, i) => {
+    const c = l.chips[KINDS.indexOf(n.kind)];
     const grab: Pt = [c.x + 20, c.y + c.h / 2];
     const [nx, ny] = l.nodes[i];
     const off: Pt = [18, 16]; // where the cursor holds the card
-    move(grab, i ? 0.36 : 0.5);
+    move(grab, i ? 0.32 : 0.5);
     tl.to(art, { scale: 0.85, duration: 0.07 })
       .set(cards[i], { x: grab[0] - off[0] - nx, y: grab[1] - off[1] - ny, scale: 0.92, transformOrigin: `${off[0]}px ${off[1]}px` })
       .to(cards[i], { autoAlpha: 0.75, duration: 0.08 })
       .addLabel(`drop${i}`)
-      .to(cursor, { x: nx + off[0], y: ny + off[1], duration: 0.48 }, `drop${i}`)
-      .to(cards[i], { x: 0, y: 0, duration: 0.48 }, `drop${i}`)
+      .to(cursor, { x: nx + off[0], y: ny + off[1], duration: 0.42 }, `drop${i}`)
+      .to(cards[i], { x: 0, y: 0, duration: 0.42 }, `drop${i}`)
       .to(cards[i], { autoAlpha: 1, scale: 1, duration: 0.14, ease: 'back.out(2)' })
       .to(art, { scale: 1, duration: 0.07 }, '<');
   });
 
-  // 2. wire them: drag from each source handle to the next node's target handle
+  // 2. wire them: drag from each source handle to its target handle
   edges.forEach((e, i) => {
-    const a = handle(l, i, 'out');
-    const b = handle(l, i + 1, 'in');
+    const a = handle(l, EDGES[i][0], 'out');
+    const b = handle(l, EDGES[i][1], 'in');
     const p = { t: 0 };
-    move(a, 0.32);
+    move(a, 0.28);
     tl.to(art, { scale: 0.85, duration: 0.07 })
       .set(e, { autoAlpha: 1, stroke: C.accent, attr: { d: edgePath(a, a, l.dir) } })
       .to(p, {
         t: 1,
-        duration: 0.42,
+        duration: 0.36,
         onUpdate: () => {
           const pt: Pt = [a[0] + (b[0] - a[0]) * p.t, a[1] + (b[1] - a[1]) * p.t];
           e.setAttribute('d', edgePath(a, pt, l.dir));
@@ -643,6 +776,7 @@ function build(gsap: Gsap, svg: SVGSVGElement, l: Layout) {
   });
 
   // 3. press Run
+  const runFor = 0.1 + STEPS * 0.4;
   move([l.run[0] + 15, l.run[1] + 16], 0.55);
   click();
   tl.to(runBtn, { scale: 0.88, duration: 0.08 }, '<')
@@ -650,22 +784,22 @@ function build(gsap: Gsap, svg: SVGSVGElement, l: Layout) {
     .addLabel('run')
     .to(cursor, { x: l.cursor0[0], y: l.cursor0[1], autoAlpha: 0, duration: 0.6 }, 'run')
     .set(progress, { autoAlpha: 1 }, 'run')
-    .to(progress, { attr: { width: l.canvas.w }, duration: 2.1, ease: 'power1.inOut' }, 'run')
+    .to(progress, { attr: { width: l.canvas.w }, duration: runFor, ease: 'power1.inOut' }, 'run')
     .call(() => edges.forEach((e) => e.classList.add('ps-flow')), undefined, 'run')
     .to(edges, { stroke: C.accent, duration: 0.2 }, 'run');
-  // nodes run one after another: blue ring while running, green check when done
-  KINDS.forEach((_, i) => {
-    const at = `run+=${0.1 + i * 0.4}`;
+  // columns run one after another (the three models together): blue ring while running, green check when done
+  NODES.forEach((_, i) => {
+    const at = `run+=${0.1 + COL[i] * 0.4}`;
     tl.to(rings[i], { autoAlpha: 1, duration: 0.12 }, at)
       .to(rings[i], { autoAlpha: 0, duration: 0.15 }, `${at}+=0.38`)
       .to(dones[i], { autoAlpha: 1, scale: 1, duration: 0.25, ease: 'back.out(3)' }, `${at}+=0.38`);
   });
-  tl.call(() => edges.forEach((e) => e.classList.remove('ps-flow')), undefined, 'run+=2.15')
-    .to(edges, { stroke: C.edge, duration: 0.3 }, 'run+=2.15')
-    .to(progress, { autoAlpha: 0, duration: 0.25 }, 'run+=2.15');
+  tl.call(() => edges.forEach((e) => e.classList.remove('ps-flow')), undefined, `run+=${runFor + 0.05}`)
+    .to(edges, { stroke: C.edge, duration: 0.3 }, `run+=${runFor + 0.05}`)
+    .to(progress, { autoAlpha: 0, duration: 0.25 }, `run+=${runFor + 0.05}`);
 
   // 4. results panel: slides up, ROC draws, numbers appear
-  tl.addLabel('res', 'run+=2.2')
+  tl.addLabel('res', `run+=${runFor + 0.1}`)
     .to(results, { y: 0, duration: 0.6, ease: 'power3.out' }, 'res')
     .to(rocLine, { strokeDashoffset: 0, duration: 1, ease: 'power1.inOut' }, 'res+=0.45')
     .to(rocArea, { autoAlpha: 0.1, duration: 0.6 }, 'res+=0.9')

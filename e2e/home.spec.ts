@@ -87,7 +87,7 @@ test.describe('final CTA pipeline scene', () => {
     // the nodes are dropped one by one…
     await expect.poll(() => opacity(page, '[data-node]'), { timeout: 10_000 }).toContain(1);
     // …then all of them run and the results panel shows the metrics
-    await expect.poll(() => opacity(page, '.ps-done'), { timeout: 25_000 }).toEqual([1, 1, 1, 1, 1]);
+    await expect.poll(() => opacity(page, '.ps-done'), { timeout: 25_000 }).toEqual([1, 1, 1, 1, 1, 1, 1]);
     await expect.poll(() => opacity(page, '.ps-metric'), { timeout: 8_000 }).not.toContain(0);
     // leaving the viewport rewinds it, so the next visit plays it again
     await scrollToY(page, 0);
@@ -99,7 +99,7 @@ test.describe('final CTA pipeline scene', () => {
     test('shows the finished experiment as a still image', async ({ page }) => {
       await page.goto('/');
       await page.locator('#get-started .ps').scrollIntoViewIfNeeded();
-      expect(await opacity(page, '[data-node]')).toEqual([1, 1, 1, 1, 1]);
+      expect(await opacity(page, '[data-node]')).toEqual([1, 1, 1, 1, 1, 1, 1]);
       expect(await opacity(page, '.ps-metric')).not.toContain(0);
       await expect(page.locator('#get-started .ps')).toHaveAttribute('role', 'img');
       await expect(page.locator('#get-started .ps')).toHaveAttribute('aria-label', /ROC curve/);
