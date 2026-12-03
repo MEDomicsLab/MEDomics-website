@@ -31,13 +31,14 @@ export const en = {
       title: 'Home page',
       text: 'Jump to a section of the home page.',
     },
+    /** the small banner under the Overview menu's legend: opens the video viewer */
+    videoBanner: { label: 'Intro video', title: 'Watch MEDomics in a few minutes' },
     overviewItems: [
       { title: 'Layers', text: 'Design, development and deployment. Collaboration throughout.', anchor: 'layers' },
       { title: 'Reproducible pipelines', text: 'Produce, export and share pipelines.', anchor: 'workflow' },
       { title: 'Proofs of concept', text: 'Three clinical questions.', anchor: 'proof' },
       { title: 'Resources', text: 'Docs, videos and community.', anchor: 'resources' },
       { title: 'Ecosystem', text: 'The open-source packages.', anchor: 'ecosystem' },
-      { title: 'Intro video', text: 'MEDomics in a few minutes.', anchor: 'video' },
       { title: 'Contribute', text: 'From your first branch to a merged pull request.', anchor: 'contribute' },
       { title: 'Other pages', text: 'Platform, download, ongoing work and about.', anchor: 'explore' },
       { title: 'FAQ', text: 'Frequently asked questions.', anchor: 'faq' },
@@ -133,11 +134,9 @@ export const en = {
       'Animation of the MEDomics Learning module: Dataset and Split nodes are dragged into the Initialization box, and three Model nodes (logistic regression, XGBoost and random forest), Train model and Analysis into the Learning box. They are linked into three pipelines that share the same dataset, and run. The results panel shows pipeline 1 with an example ROC curve with an AUC of 0.91, the metrics table and the confusion matrix, with pipelines 2 and 3 collapsed below.',
   },
 
+  /** The intro video viewer, opened from the hero button and the Overview menu banner. */
   video: {
-    title: ['Meet MEDomics', 'in a few minutes'],
-    intro: 'A short introduction to the platform and what it lets interdisciplinary teams build together.',
-    frameTitle: 'medomics-intro.mp4',
-    link: 'Watch on YouTube',
+    title: 'Meet MEDomics in a few minutes',
     close: 'Close the video',
   },
 
@@ -868,7 +867,7 @@ export const en = {
       body: [
         'This website does not use cookies, analytics or tracking scripts, and it does not collect personal information.',
         'Links to GitHub, YouTube, Discord and the documentation lead to third-party services with their own privacy policies.',
-        'The intro video on the home page is embedded from YouTube. Once it loads, YouTube may set cookies under its own privacy policy.',
+        'The intro video is embedded from YouTube and loads only when you open it. YouTube may then set cookies under its own privacy policy.',
         'The MEDomics application runs on your own computer or on a server you control. Data you open in it stays in your workspace.',
       ],
     },

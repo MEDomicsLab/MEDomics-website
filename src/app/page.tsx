@@ -11,7 +11,6 @@ import { Proof } from '@/components/sections/home/Proof';
 import { ResourcesBento } from '@/components/sections/home/ResourcesBento';
 import { OpenSource } from '@/components/sections/home/OpenSource';
 import { FaqList } from '@/components/sections/home/Faq';
-import { IntroVideo } from '@/components/sections/home/IntroVideo';
 import { Contribute } from '@/components/sections/home/Contribute';
 import { Explore } from '@/components/sections/home/Explore';
 import { SocialStrip } from '@/components/sections/home/SocialStrip';
@@ -47,7 +46,6 @@ export default function Home() {
       <Proof dict={d} />
       <ResourcesBento dict={d} />
       <OpenSource dict={d} />
-      <IntroVideo dict={d} />
       <Contribute dict={d} />
       <Explore dict={d} />
       <Section id="faq" label={d.faq.title.join(' ')}>

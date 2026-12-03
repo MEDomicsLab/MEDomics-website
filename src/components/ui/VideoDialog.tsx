@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
 import { cn } from '@/lib/cn';
 import { getLenis } from '@/lib/lenis';
@@ -8,39 +8,32 @@ import { PixelFill } from './PixelFill';
 import { YouTubeEmbed } from './YouTubeEmbed';
 
 /**
- * A secondary button that opens the video in a viewer over the page. The player exists only
- * while the viewer is open (nothing loads from YouTube before the click) and starts at once.
+ * The video in a viewer over the page. The player exists only while the viewer is open (nothing
+ * loads from YouTube before that) and waits for the reader to press play. Controlled, so any
+ * trigger can open it, including one inside a menu that closes as the viewer opens.
  */
-export function VideoDialog({
-  label,
+export function VideoViewer({
+  open,
+  onOpenChange,
   title,
   close,
   src,
-  className,
 }: {
-  label: string;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
   title: string;
   close: string;
   src: string;
-  className?: string;
 }) {
-  const [open, setOpen] = useState(false);
-  const change = (v: boolean) => {
-    setOpen(v);
-    // the smooth scroll would otherwise move the page under the viewer
-    if (v) getLenis()?.stop();
-    else getLenis()?.start();
-  };
+  // the smooth scroll would otherwise move the page under the viewer
+  useEffect(() => {
+    if (!open) return;
+    getLenis()?.stop();
+    return () => getLenis()?.start();
+  }, [open]);
 
   return (
-    <Dialog.Root open={open} onOpenChange={change}>
-      <Dialog.Trigger className={cn('btn btn-secondary', className)}>
-        <PixelFill />
-        <span className="btn-label">
-          <PixelIcon name="play" size={24} />
-          {label}
-        </span>
-      </Dialog.Trigger>
+    <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-[70] bg-[color-mix(in_srgb,#000_80%,transparent)]" />
         <Dialog.Content
@@ -60,10 +53,39 @@ export function VideoDialog({
             </Dialog.Close>
           </div>
           <div className="aspect-video">
-            <YouTubeEmbed src={`${src}&autoplay=1`} title={title} eager />
+            <YouTubeEmbed src={src} title={title} eager />
           </div>
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>
+  );
+}
+
+/** A secondary button that opens the video viewer. */
+export function VideoDialog({
+  label,
+  title,
+  close,
+  src,
+  className,
+}: {
+  label: string;
+  title: string;
+  close: string;
+  src: string;
+  className?: string;
+}) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <button type="button" onClick={() => setOpen(true)} className={cn('btn btn-secondary', className)}>
+        <PixelFill />
+        <span className="btn-label">
+          <PixelIcon name="play" size={24} />
+          {label}
+        </span>
+      </button>
+      <VideoViewer open={open} onOpenChange={setOpen} title={title} close={close} src={src} />
+    </>
   );
 }

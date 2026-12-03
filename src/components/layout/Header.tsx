@@ -16,6 +16,7 @@ import { PixelIcon } from '@/components/illustrations/pixel/PixelIcon';
 import type { IconName } from '@/components/illustrations/pixel/icons';
 import { PixelMosaic } from '@/components/illustrations/PixelMosaic';
 import { PixelFill } from '@/components/ui/PixelFill';
+import { VideoViewer } from '@/components/ui/VideoDialog';
 
 function Chevron() {
   return (
@@ -117,12 +118,14 @@ function MenuIntro({
   kinds,
   seed,
   legend,
+  children,
 }: {
   title: string;
   text: string;
   kinds: Dict['nav']['kinds'];
   seed: number;
   legend: Kind[];
+  children?: React.ReactNode;
 }) {
   return (
     <div className="flex flex-col justify-between border-r border-guide p-6">
@@ -139,6 +142,7 @@ function MenuIntro({
             </li>
           ))}
         </ul>
+        {children}
       </div>
       <PixelMosaic className="mt-6 h-[4rem] w-full" seed={seed} />
     </div>
@@ -177,6 +181,31 @@ function MenuLink({ e, dict, compact = false }: { e: Entry; dict: Dict; compact?
   );
 }
 
+/**
+ * A small banner for the intro video, drawn in Figma ("Website banners" page) and exported as a PNG.
+ * It is a self-contained blue card, so it reads on the ivory, blue and navy menu backgrounds alike.
+ */
+function VideoBanner({ label, title, onOpen }: { label: string; title: string; onOpen: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onOpen}
+      aria-label={`${label}: ${title}`}
+      className="mt-6 block w-full outline-offset-2 outline-fg transition-transform duration-200 hover:-translate-y-0.5 hover:outline focus-visible:outline motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+    >
+      <img
+        src="/images/nav/intro-video-banner@2x.png"
+        srcSet="/images/nav/intro-video-banner@2x.png 2x, /images/nav/intro-video-banner@3x.png 3x"
+        alt=""
+        width={224}
+        height={96}
+        decoding="async"
+        className="block h-auto w-full"
+      />
+    </button>
+  );
+}
+
 /** Two-column list of entries separated by dashed hairlines. */
 function EntryGrid({ entries, dict }: { entries: Entry[]; dict: Dict }) {
   const rows = Math.ceil(entries.length / 2);
@@ -201,6 +230,7 @@ export function Header({ dict }: { dict: Dict }) {
   const rootRef = useRef<HTMLElement>(null);
   const [open, setOpen] = useState(false);
   const [menu, setMenu] = useState('');
+  const [video, setVideo] = useState(false);
   const [offset, setOffset] = useState(0);
   const listRef = useRef<HTMLUListElement>(null);
   // Resources sits on the right, in a menu of its own
@@ -310,7 +340,15 @@ export function Header({ dict }: { dict: Dict }) {
               </NavigationMenu.Trigger>
               <NavigationMenu.Content className="nm-content w-[52rem] max-w-[100vw]">
                 <div className="grid grid-cols-[17rem_1fr]">
-                  <MenuIntro {...n.overviewIntro} kinds={n.kinds} seed={5} legend={['section']} />
+                  <MenuIntro {...n.overviewIntro} kinds={n.kinds} seed={5} legend={['section']}>
+                    <VideoBanner
+                      {...n.videoBanner}
+                      onOpen={() => {
+                        setMenu('');
+                        setVideo(true);
+                      }}
+                    />
+                  </MenuIntro>
                   <EntryGrid entries={overview} dict={dict} />
                 </div>
               </NavigationMenu.Content>
@@ -555,6 +593,8 @@ export function Header({ dict }: { dict: Dict }) {
           </Dialog.Portal>
         </Dialog.Root>
       </div>
+      {/* outside the menu, which closes as the viewer opens */}
+      <VideoViewer open={video} onOpenChange={setVideo} title={dict.video.title} close={dict.video.close} src={links.introVideoEmbed} />
     </header>
   );
 }

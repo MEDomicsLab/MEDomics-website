@@ -38,7 +38,6 @@ export const links = {
   discord: 'https://discord.com/invite/ZbaGj8E6mP',
   youtube: 'https://www.youtube.com/@MEDomicsLab',
   overviewVideo: 'https://youtu.be/9vcAkIaAcxE',
-  introVideo: 'https://www.youtube.com/watch?v=JUTxSSsKlEc',
   introVideoEmbed: 'https://www.youtube.com/embed/JUTxSSsKlEc?si=Mx1-OZ4AQvEGqofD',
   medfl: 'https://medfl.app',
   medflRepo: 'https://github.com/MEDomicsLab/MEDfl',

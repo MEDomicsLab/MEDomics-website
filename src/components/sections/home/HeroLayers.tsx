@@ -222,7 +222,7 @@ export function HeroLayers({ dict, release }: { dict: Dict; release: { version: 
               <div>
                 <p className="text-body">{h.text}</p>
                 <div className="mt-5 flex flex-col sm:flex-row lg:mt-4">
-                  <VideoDialog label={h.video} title={dict.video.title.join(' ')} close={dict.video.close} src={links.introVideoEmbed} />
+                  <VideoDialog label={h.video} title={dict.video.title} close={dict.video.close} src={links.introVideoEmbed} />
                 </div>
               </div>
             </div>
