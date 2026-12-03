@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useState, useSyncExternalStore } from 'react';
 import * as Tabs from '@radix-ui/react-tabs';
 import type { Dict } from '@/content/types';
 import { installers, mb, formatDate, type Release } from '@/lib/release-utils';
@@ -7,11 +7,29 @@ import { Button } from '@/components/ui/Button';
 import { PixelIcon } from '@/components/illustrations/pixel/PixelIcon';
 
 type OS = 'windows' | 'linux' | 'mac';
+const OSES: OS[] = ['windows', 'linux', 'mac'];
+
+/** The visitor's desktop OS, or null (phones and tablets, unknown systems): no installer is singled out then. */
+function detectOS(): OS | null {
+  const n = navigator as Navigator & { userAgentData?: { platform?: string } };
+  const ua = n.userAgent.toLowerCase();
+  const p = (n.userAgentData?.platform ?? '').toLowerCase();
+  // iPadOS reports itself as a Mac: a touch screen gives it away
+  if (/android|iphone|ipad|ipod/.test(ua) || (ua.includes('macintosh') && n.maxTouchPoints > 1)) return null;
+  if (p.startsWith('win') || ua.includes('windows')) return 'windows';
+  if (p.startsWith('mac') || ua.includes('macintosh')) return 'mac';
+  if (p.includes('linux') || ua.includes('linux') || ua.includes('x11')) return 'linux';
+  return null;
+}
+const noSubscribe = () => () => {};
+/** Client-only value: the static HTML renders the default order, the browser then puts the visitor's OS first. */
+const useDetectedOS = () => useSyncExternalStore(noSubscribe, detectOS, () => null);
 
 /** Version picker + per-OS download cells (data from releases.json, generated at build time). */
 export function DownloadCells({ dict, locale, releases }: { dict: Dict; locale: string; releases: Release[] }) {
   const t = dict.download;
   const [tag, setTag] = useState(releases[0]?.tag ?? '');
+  const detected = useDetectedOS();
   const rel = releases.find((r) => r.tag === tag) ?? releases[0];
   if (!rel) return null;
   const ins = installers(rel);
@@ -20,9 +38,15 @@ export function DownloadCells({ dict, locale, releases }: { dict: Dict; locale: 
     const meta = t.os[os];
     const files = os === 'windows' ? [ins.windows] : os === 'linux' ? [ins.linux] : [ins.macPkg, ins.macDmg];
     const labels = os === 'mac' ? [t.os.mac.button, t.os.mac.button2] : [meta.button];
+    // the visitor's OS stands out in blue; once one is detected, the others step back (raised surface, outline buttons)
+    const mine = os === detected;
+    const muted = detected !== null && !mine;
     return (
-      <div key={os} className="flex flex-col bg-bg p-6">
-        <h2 className="text-h3">{meta.name}</h2>
+      <div key={os} className={`flex flex-col p-6 ${mine ? 'on-blue bg-bg text-fg' : muted ? 'bg-raised' : 'bg-bg'}`}>
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <h2 className="text-h3">{meta.name}</h2>
+          {mine && <span className="border border-fg px-2 py-1 font-pixel text-[0.75rem] uppercase">{t.detected}</span>}
+        </div>
         <p className="mt-2 text-[0.8125rem] text-muted">{meta.note}</p>
         <div className="mt-auto flex flex-col gap-2 pt-8">
           {files.map((f, i) =>
@@ -31,7 +55,7 @@ export function DownloadCells({ dict, locale, releases }: { dict: Dict; locale: 
                 <Button
                   href={f.url}
                   locale={locale}
-                  variant={i === 0 ? 'primary' : 'secondary'}
+                  variant={i === 0 && !muted ? 'primary' : 'secondary'}
                   icon={<PixelIcon name="download" size={12} />}
                   className="w-full"
                   download
@@ -85,7 +109,7 @@ export function DownloadCells({ dict, locale, releases }: { dict: Dict; locale: 
         </div>
       </div>
       <div className="mt-6 grid gap-px border border-fg bg-fg md:grid-cols-3" aria-live="polite">
-        {(['windows', 'linux', 'mac'] as OS[]).map(cell)}
+        {(detected ? [detected, ...OSES.filter((o) => o !== detected)] : OSES).map(cell)}
       </div>
     </div>
   );
@@ -93,7 +117,7 @@ export function DownloadCells({ dict, locale, releases }: { dict: Dict; locale: 
 
 export function InstallTabs({ dict }: { dict: Dict }) {
   const t = dict.download;
-  const oses: OS[] = ['windows', 'linux', 'mac'];
+  const oses = OSES;
   return (
     <Tabs.Root defaultValue="windows">
       <Tabs.List className="flex border-b border-fg" aria-label={t.stepsTitle}>

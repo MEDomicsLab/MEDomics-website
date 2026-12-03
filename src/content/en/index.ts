@@ -585,6 +585,7 @@ export const en = {
       mac: { name: 'macOS', note: 'Two steps: environment, then app', button: 'Step 1 · .pkg', button2: 'Step 2 · .dmg' },
     },
     unavailable: 'Not available for this version',
+    detected: 'Your system',
     allReleases: 'All releases on GitHub',
     reqTitle: 'System requirements',
     reqHead: ['', 'Minimum', 'Recommended'],

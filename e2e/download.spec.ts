@@ -25,6 +25,22 @@ test('the version picker lists every release and swaps the links', async ({ page
   await expect(page.locator(`a[href="${installers(older!).windows!.url}"]`)).toBeVisible();
 });
 
+test.describe('the visitor’s OS', () => {
+  test.use({
+    userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36',
+  });
+
+  test('comes first and stands out; the other installers step back', async ({ page }) => {
+    await page.goto('/en/download/');
+    const cells = page.locator('#installers [aria-live] > div');
+    await expect(cells.first().locator('h2')).toHaveText('macOS');
+    await expect(cells.first()).toHaveClass(/on-blue/);
+    await expect(cells.first()).toContainText('Your system');
+    await expect(cells.nth(1)).toHaveClass(/bg-raised/);
+    await expect(cells.nth(2)).toHaveClass(/bg-raised/);
+  });
+});
+
 test('the release card on the home page names the latest version', async ({ page }) => {
   const { latest } = releases();
   await page.goto('/en/');
