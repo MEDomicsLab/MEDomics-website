@@ -8,6 +8,7 @@ import * as Accordion from '@radix-ui/react-accordion';
 import type { Dict } from '@/content/types';
 import { links } from '@/content/links';
 import { href } from '@/lib/url';
+import { scrollToY } from '@/lib/lenis';
 import { LogoMark } from '@/components/illustrations/LogoMark';
 import { GitHubMark } from '@/components/illustrations/GitHubMark';
 import { PixelIcon } from '@/components/illustrations/pixel/PixelIcon';
@@ -270,6 +271,12 @@ export function Header({ dict }: { dict: Dict }) {
         <Link
           href={href()}
           aria-label={n.home}
+          // already home: Next would do nothing, so glide back to the top instead
+          onClick={(e) => {
+            if (!on('') || e.metaKey || e.ctrlKey || e.shiftKey) return;
+            e.preventDefault();
+            scrollToY(0);
+          }}
           className="nav-cell flex h-full items-center border-r border-guide px-[1.1rem] lg:pr-[1.4rem]"
         >
           <Brand />
