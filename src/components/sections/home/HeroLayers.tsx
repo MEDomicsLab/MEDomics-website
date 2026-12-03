@@ -316,7 +316,7 @@ export function HeroLayers({ dict, release }: { dict: Dict; release: { version: 
                       aria-label={h.scrollLabel}
                       className="hl-scroll group flex flex-col items-center gap-3 p-2 outline-offset-2 outline-fg focus-visible:outline"
                     >
-                      <span className="lines font-pixel text-[0.8125rem] uppercase tracking-wider">{h.scroll}</span>
+                      <span className="hl-scroll-label lines font-pixel text-[0.8125rem] uppercase tracking-wider">{h.scroll}</span>
                       <span className="flex flex-col items-center gap-[3px]" aria-hidden>
                         {[0, 1, 2].map((i) => (
                           <span key={i} className="hl-scroll-chev block" style={{ '--i': i } as React.CSSProperties}>

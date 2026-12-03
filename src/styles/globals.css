@@ -658,6 +658,21 @@ html:not([data-preloader='on']) .preloader {
   animation: scroll-cue 2.4s steps(1, end) infinite;
   animation-delay: calc(1.4s + var(--i, 0) * 0.2s);
 }
+/* the "SCROLL" label breathes: it rises and settles a few pixels, slowly and eased (transform only:
+   no layout shift, no change in strength), one breath per chevron cycle so the two keep time */
+.hl-scroll-label {
+  display: inline-block;
+  animation: scroll-breathe 2.4s ease-in-out 1.4s infinite;
+}
+@keyframes scroll-breathe {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
 @keyframes scroll-cue {
   0% {
     opacity: 0.25;
@@ -708,6 +723,7 @@ html:not([data-preloader='on']) .preloader {
 @media (prefers-reduced-motion: reduce) {
   .nudge,
   .hl-scroll-chev,
+  .hl-scroll-label,
   .page-appear,
   .sheet-row {
     animation: none !important;
