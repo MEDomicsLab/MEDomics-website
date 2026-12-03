@@ -1,7 +1,8 @@
-// Next 16 static export writes segment-prefetch payloads as nested folders
-// (en/about/__next.$d$locale/about/__PAGE__.txt) while the client router requests the
-// flattened name (en/about/__next.$d$locale.about.__PAGE__.txt). Static hosts have no
-// rewrites, so we write the flattened aliases next to the nested originals.
+// Next 16 static export can write segment-prefetch payloads as nested folders
+// (route/__next.<segment>/<child>/__PAGE__.txt) while the client router requests the
+// flattened name (route/__next.<segment>.<child>.__PAGE__.txt). Static hosts have no
+// rewrites, so we write the flattened aliases next to the nested originals (none when
+// nothing is nested).
 import { readdirSync, statSync, copyFileSync, existsSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';

@@ -4,7 +4,7 @@ import type { Dict } from '@/content/types';
 import type { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { FULL_MOTION } from '@/lib/motion';
 import { scrollToY, getLenis, setAnchor } from '@/lib/lenis';
-import { fill } from '@/lib/i18n';
+import { fill } from '@/lib/fill';
 import { dissolve, resetDissolve } from '@/lib/dissolve';
 import { RollingText } from '@/components/motion/RollingText';
 import { MaskLines, MaskWords, indexLines } from '@/components/motion/Masks';
@@ -65,11 +65,9 @@ const landAt = (i: number) => (SCRUB ? openAt(i) + OPEN + 0.02 : stepAt(i) + 0.2
  */
 export function HeroLayers({
   dict,
-  locale,
   release,
 }: {
   dict: Dict;
-  locale: string;
   release: { version: string; date: string; url: string };
 }) {
   const h = dict.hero;
@@ -277,7 +275,7 @@ export function HeroLayers({
       };
       // #layers lands on layer 1, where the layers show (the section's own top is the hero)
       setAnchor('layers', () => trigger.start + (landAt(0) / total) * (trigger.end - trigger.start));
-      // the pin spacer now exists: a #hash landing (e.g. /en/#faq) can realign to its target
+      // the pin spacer now exists: a #hash landing (e.g. /#faq) can realign to its target
       window.dispatchEvent(new Event('md:pinned'));
 
       const offLenis = getLenis()?.on('scroll', ScrollTrigger.update);
@@ -347,7 +345,7 @@ export function HeroLayers({
               <div className="lg:pt-2 lg:pl-6">
                 <p className="text-body">{h.text}</p>
                 <div className="mt-6 lg:hidden">
-                  <Button href="download" locale={locale} className="w-full">
+                  <Button href="download" className="w-full">
                     {h.cta}
                   </Button>
                 </div>
@@ -379,7 +377,7 @@ export function HeroLayers({
                         <li aria-hidden>·</li>
                         <li>macOS</li>
                       </ul>
-                      <TertiaryLink href={release.url} locale={locale} className="mt-4">
+                      <TertiaryLink href={release.url} className="mt-4">
                         {h.releaseLink}
                       </TertiaryLink>
                     </div>
@@ -394,10 +392,10 @@ export function HeroLayers({
                   </div>
                 </div>
                 <div className="hl-dz-btns relative hidden justify-end gap-2 p-6 lg:flex">
-                  <Button href={links.youtube} locale={locale} variant="secondary">
+                  <Button href={links.youtube} variant="secondary">
                     {h.secondary}
                   </Button>
-                  <Button href="download" locale={locale} icon={<PixelIcon name="download" size={12} />}>
+                  <Button href="download" icon={<PixelIcon name="download" size={12} />}>
                     {h.cta}
                   </Button>
                   <canvas aria-hidden className="dz-canvas text-bg" />
@@ -473,10 +471,10 @@ export function HeroLayers({
                                 ))}
                               </ul>
                               <div className="layer-btns mt-6 flex flex-col gap-2 sm:flex-row">
-                                <Button href={s.primary.href} locale={locale}>
+                                <Button href={s.primary.href}>
                                   {s.primary.label}
                                 </Button>
-                                <Button href={s.secondary.href} locale={locale} variant="secondary">
+                                <Button href={s.secondary.href} variant="secondary">
                                   {s.secondary.label}
                                 </Button>
                               </div>

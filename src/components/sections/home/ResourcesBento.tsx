@@ -6,7 +6,7 @@ import { RhombusTile } from '@/components/illustrations/RhombusTile';
 
 const ART = { red: 'play', green: 'table', blue: 'network', orange: 'form', discord: 'network' } as const;
 
-export function ResourcesBento({ dict, locale }: { dict: Dict; locale: string }) {
+export function ResourcesBento({ dict }: { dict: Dict }) {
   const r = dict.resources;
   return (
     <Section id="resources" label={r.title.join(' ')}>
@@ -39,7 +39,7 @@ export function ResourcesBento({ dict, locale }: { dict: Dict; locale: string })
           </div>
         </div>
         <div className="mt-6 flex justify-end">
-          <TertiaryLink href={links.docs} locale={locale}>
+          <TertiaryLink href={links.docs}>
             {r.all}
           </TertiaryLink>
         </div>

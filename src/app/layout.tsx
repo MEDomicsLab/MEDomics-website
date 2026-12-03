@@ -4,34 +4,25 @@ import { Analytics } from '@vercel/analytics/next';
 import 'lenis/dist/lenis.css';
 import '@/styles/globals.css';
 import { fontVars } from '@/lib/fonts';
-import { getDict, locales } from '@/lib/i18n';
+import { en } from '@/content/en';
 import { SITE_URL } from '@/lib/site';
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
 import { SmoothScroll } from '@/components/motion/SmoothScroll';
 import { Preloader } from '@/components/layout/Preloader';
 
-export const dynamicParams = false;
-export function generateStaticParams() {
-  return locales.map((locale) => ({ locale }));
-}
-
-export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
-  const { locale } = await params;
-  const d = getDict(locale);
-  return {
-    metadataBase: new URL(SITE_URL),
-    title: d.meta.title,
-    description: d.meta.description,
-    icons: {
-      icon: [
-        { url: '/favicon.svg', type: 'image/svg+xml' },
-        { url: '/favicon-32.png', sizes: '32x32' },
-      ],
-      apple: '/apple-touch-icon.png',
-    },
-  };
-}
+export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
+  title: en.meta.title,
+  description: en.meta.description,
+  icons: {
+    icon: [
+      { url: '/favicon.svg', type: 'image/svg+xml' },
+      { url: '/favicon-32.png', sizes: '32x32' },
+    ],
+    apple: '/apple-touch-icon.png',
+  },
+};
 
 export const viewport: Viewport = {
   themeColor: [
@@ -46,13 +37,12 @@ export const viewport: Viewport = {
  * Runs before paint: picks the theme (saved choice, else the system setting) and decides whether
  * the first-visit preloader plays (home page only, once per session, never with reduced motion).
  */
-const PRELOADER_GATE = `(function(){var d=document.documentElement,t;try{t=localStorage.getItem('md-theme')}catch(e){}d.setAttribute('data-theme',t==='dark'||t==='light'?t:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');try{var home=/^\\/(en|fr)\\/?$/.test(location.pathname);var seen=sessionStorage.getItem('md-pre');var rm=matchMedia('(prefers-reduced-motion: reduce)').matches;d.setAttribute('data-preloader',(home&&!seen&&!rm)?'on':'off');}catch(e){}})();`;
+const PRELOADER_GATE = `(function(){var d=document.documentElement,t;try{t=localStorage.getItem('md-theme')}catch(e){}d.setAttribute('data-theme',t==='dark'||t==='light'?t:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');try{var home=location.pathname==='/';var seen=sessionStorage.getItem('md-pre');var rm=matchMedia('(prefers-reduced-motion: reduce)').matches;d.setAttribute('data-preloader',(home&&!seen&&!rm)?'on':'off');}catch(e){}})();`;
 
-export default async function LocaleLayout({ children, params }: { children: ReactNode; params: Promise<{ locale: string }> }) {
-  const { locale } = await params;
-  const dict = getDict(locale);
+export default function RootLayout({ children }: { children: ReactNode }) {
+  const dict = en;
   return (
-    <html lang={locale} className={fontVars} suppressHydrationWarning>
+    <html lang="en" className={fontVars} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: PRELOADER_GATE }} />
       </head>
@@ -61,11 +51,11 @@ export default async function LocaleLayout({ children, params }: { children: Rea
       <body suppressHydrationWarning>
         <SmoothScroll />
         <Preloader />
-        <Header dict={dict} locale={locale} />
+        <Header dict={dict} />
         <main id="main" tabIndex={-1} className="outline-none">
           {children}
         </main>
-        <Footer dict={dict} locale={locale} />
+        <Footer dict={dict} />
         {process.env.VERCEL === '1' && <Analytics />}
       </body>
     </html>

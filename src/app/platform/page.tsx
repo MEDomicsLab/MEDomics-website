@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { getDict } from '@/lib/i18n';
+import { en } from '@/content/en';
 import { pageMeta } from '@/lib/site';
 import { Section, SplitHeader, Lines } from '@/components/layout/Section';
 import { TertiaryLink, Button } from '@/components/ui/Button';
@@ -17,15 +17,10 @@ const SHOTS = {
 } as const;
 const FALLBACK: Record<string, Face> = { deployment: 'form', collaborate: 'network' };
 
-export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
-  const { locale } = await params;
-  const m = getDict(locale).platform.meta;
-  return pageMeta(locale, 'platform', m);
-}
+export const metadata: Metadata = pageMeta('platform', en.platform.meta);
 
-export default async function PlatformPage({ params }: { params: Promise<{ locale: string }> }) {
-  const { locale } = await params;
-  const d = getDict(locale);
+export default function PlatformPage() {
+  const d = en;
   const p = d.platform;
 
   return (
@@ -81,7 +76,7 @@ export default async function PlatformPage({ params }: { params: Promise<{ local
                     </li>
                   ))}
                 </ul>
-                <TertiaryLink href={layer.doc} locale={locale} className="mt-6">
+                <TertiaryLink href={layer.doc} className="mt-6">
                   {d.common.readGuide}
                 </TertiaryLink>
               </div>
@@ -146,12 +141,12 @@ export default async function PlatformPage({ params }: { params: Promise<{ local
           </ul>
           <p className="mt-8 border border-dashed border-guide p-4 text-[0.8125rem] text-muted">
             {p.comingBack.text}{' '}
-            <SmartLink href="ongoing" locale={locale} className="text-fg underline decoration-1 underline-offset-4 hover:decoration-2">
+            <SmartLink href="ongoing" className="text-fg underline decoration-1 underline-offset-4 hover:decoration-2">
               {p.comingBack.link}
             </SmartLink>
           </p>
           <div className="mt-10">
-            <Button href="download" locale={locale} icon={<PixelIcon name="download" size={12} />}>
+            <Button href="download" icon={<PixelIcon name="download" size={12} />}>
               {d.nav.download}
             </Button>
           </div>

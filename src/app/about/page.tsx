@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { getDict } from '@/lib/i18n';
+import { en } from '@/content/en';
 import { pageMeta } from '@/lib/site';
 import { links } from '@/content/links';
 import { Section, SplitHeader, Lines } from '@/components/layout/Section';
@@ -7,14 +7,10 @@ import { Button } from '@/components/ui/Button';
 import { Shot } from '@/components/ui/Shot';
 import { GitHubMark } from '@/components/illustrations/GitHubMark';
 
-export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
-  const { locale } = await params;
-  return pageMeta(locale, 'about', getDict(locale).about.meta);
-}
+export const metadata: Metadata = pageMeta('about', en.about.meta);
 
-export default async function AboutPage({ params }: { params: Promise<{ locale: string }> }) {
-  const { locale } = await params;
-  const d = getDict(locale);
+export default function AboutPage() {
+  const d = en;
   const a = d.about;
   return (
     <>
@@ -40,7 +36,7 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
             <h2 className="mt-12 text-h3">{a.labTitle}</h2>
             <p className="mt-4">{a.labText}</p>
             <div className="mt-6">
-              <Button href={links.lab} locale={locale} variant="secondary">
+              <Button href={links.lab} variant="secondary">
                 {a.labCta} ↗
               </Button>
             </div>
@@ -83,7 +79,7 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
             ))}
           </ul>
           <div className="mt-10">
-            <Button href={links.collaboration} locale={locale} icon={<GitHubMark size={13} />}>
+            <Button href={links.collaboration} icon={<GitHubMark size={13} />}>
               {a.contribute}
             </Button>
           </div>

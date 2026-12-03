@@ -26,7 +26,7 @@ const noSubscribe = () => () => {};
 const useDetectedOS = () => useSyncExternalStore(noSubscribe, detectOS, () => null);
 
 /** Version picker + per-OS download cells (data from releases.json, generated at build time). */
-export function DownloadCells({ dict, locale, releases }: { dict: Dict; locale: string; releases: Release[] }) {
+export function DownloadCells({ dict, releases }: { dict: Dict; releases: Release[] }) {
   const t = dict.download;
   const [tag, setTag] = useState(releases[0]?.tag ?? '');
   const detected = useDetectedOS();
@@ -54,7 +54,7 @@ export function DownloadCells({ dict, locale, releases }: { dict: Dict; locale: 
               <div key={f.name} className="flex flex-col gap-1">
                 <Button
                   href={f.url}
-                  locale={locale}
+                 
                   variant={i === 0 && !muted ? 'primary' : 'secondary'}
                   icon={<PixelIcon name="download" size={12} />}
                   className="w-full"
@@ -93,7 +93,7 @@ export function DownloadCells({ dict, locale, releases }: { dict: Dict; locale: 
             {releases.map((r, i) => (
               <option key={r.tag} value={r.tag}>
                 {r.tag}
-                {i === 0 ? ` (${t.latestTag})` : ''} · {formatDate(r.date, locale)}
+                {i === 0 ? ` (${t.latestTag})` : ''} · {formatDate(r.date)}
               </option>
             ))}
           </select>

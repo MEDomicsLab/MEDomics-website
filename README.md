@@ -63,18 +63,7 @@
 | Screenshots                           | [`src/content/images.json`](src/content/images.json) + `public/images/` | **Generated** by `npm run images` from the original captures (AVIF + WebP, title bars cropped, personal paths masked)          |
 | Particle-fan labels                   | [`src/content/fans.ts`](src/content/fans.ts)                            | Only shipped inputs are solid; disabled modules appear as faint "ghosts"                                                       |
 
-To add a page: create `src/app/[locale]/<page>/page.tsx` (copy an existing one for `generateMetadata`), add its copy to `src/content/en/index.ts`, add it to `src/app/sitemap.ts`, and add it to `ROUTES` in `e2e/helpers.ts` so smoke, SEO, accessibility and layout tests cover it.
-
-</details>
-
-<details>
-<summary><strong><img src="docs/assets/icons/network.svg" width="18" alt="" align="absmiddle" />&nbsp;&nbsp;Adding French (Release 2)</strong></summary>
-
-<br>
-
-1. Create `src/content/fr/index.ts` exporting `fr` typed as `Dict` (`src/content/types.ts`).
-2. Register it in `src/lib/i18n.ts`: add `'fr'` to `locales` and `fr` to `dicts`.
-3. Add the `fr` alternates in `src/lib/site.ts`, a language toggle in the header, and replace the `/` → `/en/` redirect in `vercel.json` with a language pick.
+To add a page: create `src/app/<page>/page.tsx` (copy an existing one for its `metadata`), add its copy to `src/content/en/index.ts`, add it to `src/app/sitemap.ts`, and add it to `ROUTES` in `e2e/helpers.ts` so smoke, SEO, accessibility and layout tests cover it.
 
 </details>
 
@@ -85,12 +74,12 @@ git clone https://github.com/MEDomicsLab/MEDomics-website.git
 cd MEDomics-website
 node --version            # Node 24 (see .nvmrc); Next.js 16 needs ≥ 20.9
 npm ci
-npm run dev               # http://localhost:3000/en/
+npm run dev               # http://localhost:3000/
 npm run build             # fetch releases → static export in out/
 npm run serve             # serve out/ like Vercel does: http://localhost:4173/
 ```
 
-On Windows Git Bash, prefix route arguments with `MSYS_NO_PATHCONV=1` so `/en/` is not rewritten into a Windows path.
+On Windows Git Bash, prefix route arguments with `MSYS_NO_PATHCONV=1` so `/about/` is not rewritten into a Windows path.
 
 <details>
 <summary><strong><img src="docs/assets/icons/shield.svg" width="18" alt="" align="absmiddle" />&nbsp;&nbsp;Quality gates</strong></summary>
@@ -120,13 +109,13 @@ npm run test:e2e:install  # once: the Chromium build Playwright needs
 npm run test:scripts      # node:test unit tests of scripts/lib (releases parsing, link resolution)
 npm run test:e2e          # the full Playwright suite against the production build (run `npm run build` first)
 npm run test:a11y         # axe-core only (WCAG 2.2 A/AA, colour contrast included)
-npm run test:seo          # metadata, canonical/hreflang, JSON-LD, sitemap, robots, no-JS rendering
+npm run test:seo          # metadata, canonical URLs, JSON-LD, sitemap, robots, no-JS rendering
 ```
 
 | Spec         | What it guarantees                                                                                                                                                                                                |
 | ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `smoke`      | Every page returns 200 with no console errors or failed requests; `/` → `/en/`; trailing-slash redirects; branded `noindex` 404                                                                                   |
-| `seo`        | One unique title and description per page, canonical + hreflang, reachable OG image, JSON-LD version = latest release, sitemap = exactly the pages, readable without JavaScript                                   |
+| `smoke`      | Every page returns 200 with no console errors or failed requests; old `/en/…` URLs → `/…`; trailing-slash redirects; branded `noindex` 404                                                                                   |
+| `seo`        | One unique title and description per page, canonical URL, reachable OG image, JSON-LD version = latest release, sitemap = exactly the pages, readable without JavaScript                                   |
 | `a11y`       | No serious or critical axe violation on any page, desktop and phone                                                                                                                                               |
 | `navigation` | Mega-menu, Escape and focus return, header palette over blue sections, skip link, phone sheet, new pages open at the top                                                                                          |
 | `home`       | The pinned hero steps through the four layers **and reverses**, layer headings jump back, the pipeline scene plays, finishes and rewinds, tree pixels and particle fans move, reduced-motion fallbacks are static |
@@ -147,7 +136,7 @@ npm run images                        # re-process the original captures into pu
 node scripts/make-og.mjs              # re-render public/og/og-default.png
 node scripts/make-cursors.mjs         # re-render public/cursors/*.svg
 node scripts/make-readme-icons.mjs    # re-render docs/assets/icons/*.svg from the pixel bitmaps
-npm run capture -- /en/ captures      # scroll-step screenshots, desktop + phone
+npm run capture -- /about/ captures      # scroll-step screenshots, desktop + phone
 ```
 
 </details>
@@ -166,7 +155,7 @@ Jobs in **bold** are required status checks on `main` ([ruleset](.github/ruleset
 
 ## <a id="deployment"></a><img src="docs/assets/icons/rocket.svg" width="32" alt="" /> Deployment
 
-The site is a static export (`next build` with `output: 'export'`) hosted on **Vercel**, configured by [`vercel.json`](vercel.json): `npm ci`, `npm run build`, output `out/`, trailing slashes, the `/` → `/en/` redirect, security headers and long-term caching for hashed assets.
+The site is a static export (`next build` with `output: 'export'`) hosted on **Vercel**, configured by [`vercel.json`](vercel.json): `npm ci`, `npm run build`, output `out/`, trailing slashes, permanent redirects from the old `/en/…` URLs, security headers and long-term caching for hashed assets.
 
 - Every push to `main` deploys to production; every pull request gets a preview URL from Vercel.
 - The build fetches the latest MEDomics releases. With the `VERCEL_DEPLOY_HOOK_URL` secret set, a weekly workflow redeploys so new releases appear without a commit.
@@ -178,9 +167,8 @@ The site is a static export (`next build` with `output: 'export'`) hosted on **V
 <br>
 
 ```text
-src/app/[locale]/        root layout (per-locale <html lang>), page template, pages
+src/app/                root layout, page template, pages
 src/app/global-not-found.tsx   branded 404 (exported as out/404.html)
-src/app/(redirect)/      "/" fallback page (Vercel redirects "/" before it is reached)
 src/components/
   layout/      Header (cells, mega-menus, nav swap, phone sheet), Footer, Preloader, Section, UpdateToast
   motion/      SmoothScroll (Lenis), RollingText, Reveals, DrawBox, Masks, TreePulses
@@ -189,7 +177,7 @@ src/components/
   sections/    home/ (HeroLayers, Workflow, Proof, ResourcesBento, OpenSource, Faq, FinalCta, PipelineScene), download/, platform/, LegalPage
   ui/          Button (+ PixelFill), SmartLink, Shot (picture) + WindowFrame
 src/content/   en/ (all copy), links.ts, releases.json (+ _schemas/), images.json, fans.ts
-src/lib/       i18n, site (SEO), releases, iso projection, seeded RNG, motion gates, dissolve, lenis, gsap (lazy)
+src/lib/       url, fill, site (SEO), releases, iso projection, seeded RNG, motion gates, dissolve, lenis, gsap (lazy)
 scripts/       build helpers, check/ (custom quality gates), lib/ (+ __tests__/), serve.mjs
 e2e/           Playwright specs
 docs/          README assets, repository setup
@@ -202,8 +190,8 @@ docs/          README assets, repository setup
 
 <br>
 
-- `scripts/postexport.mjs` writes flattened copies of the segment-prefetch files (`__next.$d$locale.about.__PAGE__.txt`), because static hosts cannot rewrite them. Without them, client-side prefetches return 404.
-- The 404 page uses `experimental.globalNotFound`, because the root layout sits under `[locale]`.
+- `scripts/postexport.mjs` writes flattened copies of the segment-prefetch files (`__next.<segment>.<child>.__PAGE__.txt`), because static hosts cannot rewrite them. Without them, client-side prefetches return 404.
+- The 404 page uses `experimental.globalNotFound`, so it renders as its own page, without the site header and footer.
 - `template.tsx` fades pages in with **opacity only**: a transform there would break the `position: fixed` pin of the hero.
 
 </details>
@@ -218,7 +206,7 @@ docs/          README assets, repository setup
 - The Privacy and Terms pages are **draft text** until the team's own texts are provided.
 - Partner logos for the About page (files and permission).
 - Missing screenshots: Evaluation/SHAP dashboard, MEDfl canvas, Application form, Superset.
-- Release 2: `/proofs-of-concept`, `/resources`, French.
+- Release 2: `/proofs-of-concept`, `/resources`.
 
 </details>
 
@@ -235,7 +223,7 @@ The design of this website is **recreated from [nualt.fr](https://nualt.fr/)**. 
 | The browser window with a repository tree, the numbered FAQ boxes and the isometric line-drawing style                                           | The MEDomics-specific scenes: the Learning-module pipeline animation, the brain and other step icons |
 | Spacing, type sizes and animation timings, measured from the site                                                                                |                                                                                                      |
 
-MEDomics and MEDomicsLab are not affiliated with nualt.fr, and this recreation does not imply its endorsement. The same credit appears on the website's [About page](https://medomics.app/en/about/#design-credit).
+MEDomics and MEDomicsLab are not affiliated with nualt.fr, and this recreation does not imply its endorsement. The same credit appears on the website's [About page](https://medomics.app/about/#design-credit).
 
 ## <a id="license"></a><img src="docs/assets/icons/scale.svg" width="32" alt="" /> License
 

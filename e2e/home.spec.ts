@@ -20,7 +20,7 @@ const states = (page: Page) => page.locator('.layer-item').evaluateAll((items) =
 
 test.describe('pinned hero → three layers scene (desktop, full motion)', () => {
   test('each scroll step opens the next layer, and scrolling back reverses every step', async ({ page }) => {
-    await page.goto('/en/');
+    await page.goto('/');
     await settle(page);
     await expect(page.locator('.hl')).toHaveClass(/is-pinned/);
     const start = await pinStart(page);
@@ -48,7 +48,7 @@ test.describe('pinned hero → three layers scene (desktop, full motion)', () =>
   });
 
   test('layers follow the scroll: halfway through a change, both neighbours are partly open', async ({ page }) => {
-    await page.goto('/en/');
+    await page.goto('/');
     await settle(page);
     await expect(page.locator('.hl')).toHaveClass(/is-scrub/);
     const start = await pinStart(page);
@@ -67,7 +67,7 @@ test.describe('pinned hero → three layers scene (desktop, full motion)', () =>
   });
 
   test('the heading of an earlier layer scrolls back to its step', async ({ page }) => {
-    await page.goto('/en/');
+    await page.goto('/');
     await settle(page);
     await expect(page.locator('.hl')).toHaveClass(/is-pinned/);
     await scrollToY(page, (await pinStart(page)) + landAt(2) * (await page.evaluate(() => window.innerHeight)));
@@ -83,7 +83,7 @@ test.describe('without the pin (reduced motion)', () => {
   test.use({ reducedMotion: 'reduce' });
 
   test('every layer is reachable as a plain accordion', async ({ page }) => {
-    await page.goto('/en/');
+    await page.goto('/');
     await expect(page.locator('.hl')).not.toHaveClass(/is-pinned/);
     const items = page.locator('.layer-item');
     await expect(items).toHaveCount(4);
@@ -103,7 +103,7 @@ const opacity = (page: Page, selector: string) =>
 test.describe('final CTA pipeline scene', () => {
   test('plays when it scrolls into view, ends on the results, and rewinds when it leaves', async ({ page }) => {
     test.setTimeout(60_000);
-    await page.goto('/en/');
+    await page.goto('/');
     await settle(page);
     await page.locator('#get-started .ps').scrollIntoViewIfNeeded();
     // the nodes are dropped one by one…
@@ -119,7 +119,7 @@ test.describe('final CTA pipeline scene', () => {
   test.describe('with reduced motion', () => {
     test.use({ reducedMotion: 'reduce' });
     test('shows the finished experiment as a still image', async ({ page }) => {
-      await page.goto('/en/');
+      await page.goto('/');
       await page.locator('#get-started .ps').scrollIntoViewIfNeeded();
       expect(await opacity(page, '[data-node]')).toEqual([1, 1, 1, 1, 1]);
       expect(await opacity(page, '.ps-metric')).not.toContain(0);
@@ -131,7 +131,7 @@ test.describe('final CTA pipeline scene', () => {
 
 test.describe('ambient animations', () => {
   test('the ecosystem tree carries pixels that move along its branches', async ({ page }) => {
-    await page.goto('/en/');
+    await page.goto('/');
     await settle(page);
     await page.locator('#ecosystem [data-branch]').first().scrollIntoViewIfNeeded();
     const positions = () =>
@@ -144,7 +144,7 @@ test.describe('ambient animations', () => {
   });
 
   test('the workflow particle fans animate', async ({ page }) => {
-    await page.goto('/en/');
+    await page.goto('/');
     await settle(page);
     const canvas = page.locator('#workflow canvas');
     await canvas.scrollIntoViewIfNeeded();
@@ -156,7 +156,7 @@ test.describe('ambient animations', () => {
   test.describe('with reduced motion', () => {
     test.use({ reducedMotion: 'reduce' });
     test('the tree has no moving pixels and the fans hold still', async ({ page }) => {
-      await page.goto('/en/');
+      await page.goto('/');
       await settle(page);
       await page.locator('#ecosystem').scrollIntoViewIfNeeded();
       await expect(page.locator('.tree-pulse')).toHaveCount(0);
@@ -172,21 +172,21 @@ test.describe('ambient animations', () => {
 test('the final CTA board and the footer strip carry logo-coloured pixels; the 404 board stays plain', async ({ page }) => {
   const coloured = (selector: string) =>
     page.locator(selector).evaluateAll((els) => els.filter((e) => e.getAttribute('fill')?.startsWith('var(--acc-')).length);
-  await page.goto('/en/');
+  await page.goto('/');
   const board = await coloured('#get-started svg rect');
   const footer = await coloured('footer svg rect');
   const total = await page.locator('#get-started svg rect').count();
   expect(board).toBeGreaterThan(0);
   expect(board / total).toBeLessThan(0.25); // accents, not a new main colour
   expect(footer).toBeGreaterThan(0);
-  await page.goto('/en/this-page-does-not-exist/');
+  await page.goto('/this-page-does-not-exist/');
   expect(await coloured('svg rect')).toBe(0);
 });
 
 test.describe('hero falling blocks', () => {
   test.use({ reducedMotion: 'reduce' });
   test('a few blocks take a logo colour', async ({ page }) => {
-    await page.goto('/en/');
+    await page.goto('/');
     const canvas = page.locator('.hl-board canvas');
     await expect(canvas).toBeVisible();
     const logoPixels = () =>

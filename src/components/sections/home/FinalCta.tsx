@@ -1,6 +1,6 @@
 import type { Dict } from '@/content/types';
 import { links } from '@/content/links';
-import { fill } from '@/lib/i18n';
+import { fill } from '@/lib/fill';
 import { Section } from '@/components/layout/Section';
 import { RollingText } from '@/components/motion/RollingText';
 import { Button } from '@/components/ui/Button';
@@ -9,7 +9,7 @@ import { PixelIcon } from '@/components/illustrations/pixel/PixelIcon';
 import { PixelBoardStrip } from '@/components/illustrations/PixelBoardStrip';
 import { PipelineScene } from './PipelineScene';
 
-export function FinalCta({ dict, locale, version }: { dict: Dict; locale: string; version: string }) {
+export function FinalCta({ dict, version }: { dict: Dict; version: string }) {
   const f = dict.finalCta;
   const social = [
     { label: f.social.github, href: links.github, icon: 'github' as const },
@@ -23,10 +23,10 @@ export function FinalCta({ dict, locale, version }: { dict: Dict; locale: string
         <div>
           <RollingText lines={f.title} as="h2" trigger="view" className="text-display" />
           <div className="mt-8 flex flex-col gap-2 sm:flex-row">
-            <Button href="download" locale={locale} icon={<PixelIcon name="download" size={12} />}>
+            <Button href="download" icon={<PixelIcon name="download" size={12} />}>
               {fill(f.primary, { version })}
             </Button>
-            <Button href={links.docs} locale={locale} variant="secondary">
+            <Button href={links.docs} variant="secondary">
               {f.secondary}
             </Button>
           </div>

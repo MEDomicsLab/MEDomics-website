@@ -1,6 +1,6 @@
 // Visual review: serves out/ and captures scroll-step screenshots (desktop 1440×900, mobile 390×844),
 // the same method used to analyse the design reference.
-// Usage: node scripts/capture.mjs [route=/en/] [outDir=captures] [--reduced] [--steps=N]
+// Usage: node scripts/capture.mjs [route=/] [outDir=captures] [--reduced] [--steps=N]
 import { createServer } from 'node:http';
 import { readFile, stat, mkdir } from 'node:fs/promises';
 import { extname, join } from 'node:path';
@@ -10,7 +10,7 @@ import { chromium } from '@playwright/test';
 const ROOT = fileURLToPath(new URL('../out', import.meta.url));
 const args = process.argv.slice(2).filter((a) => !a.startsWith('--'));
 const flags = process.argv.slice(2).filter((a) => a.startsWith('--'));
-const route = args[0] || '/en/';
+const route = args[0] || '/';
 const outDir = args[1] || fileURLToPath(new URL('../captures', import.meta.url));
 const reduced = flags.includes('--reduced');
 const maxSteps = Number((flags.find((f) => f.startsWith('--steps=')) || '--steps=80').split('=')[1]);

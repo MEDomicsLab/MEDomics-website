@@ -12,7 +12,7 @@ const inline = 'underline decoration-1 underline-offset-4 hover:decoration-2';
  * The proofs of concept, kept brief: one compact row of three cards (small type, a link to
  * each walkthrough) and a blue call to try them, instead of the large feature layout of V1.
  */
-export function Proof({ dict, locale }: { dict: Dict; locale: string }) {
+export function Proof({ dict }: { dict: Dict }) {
   const p = dict.proof;
   return (
     <Section id="proof" label={p.title.join(' ')}>
@@ -21,7 +21,7 @@ export function Proof({ dict, locale }: { dict: Dict; locale: string }) {
         intro={
           <>
             {p.intro.before}
-            <SmartLink href={links.pocs} locale={locale} className={inline}>
+            <SmartLink href={links.pocs} className={inline}>
               {p.intro.link}
             </SmartLink>
             {p.intro.after}
@@ -42,13 +42,13 @@ export function Proof({ dict, locale }: { dict: Dict; locale: string }) {
                   typeof t === 'string' ? (
                     t
                   ) : (
-                    <SmartLink key={i} href={t.href} locale={locale} className={`${inline} text-fg`}>
+                    <SmartLink key={i} href={t.href} className={`${inline} text-fg`}>
                       {t.link}
                     </SmartLink>
                   ),
                 )}
               </p>
-              <TertiaryLink href={it.href} locale={locale} className="mt-auto pt-5 text-[0.8125rem]">
+              <TertiaryLink href={it.href} className="mt-auto pt-5 text-[0.8125rem]">
                 {it.link}
               </TertiaryLink>
             </article>
@@ -58,10 +58,10 @@ export function Proof({ dict, locale }: { dict: Dict; locale: string }) {
             <p className="text-h3">{p.cta.title}</p>
             <p className="text-[0.875rem] leading-[1.55]">{p.cta.text}</p>
             <div className="mt-auto flex flex-col gap-2">
-              <Button href={links.pocs} locale={locale} className="btn-navy" icon={<PixelIcon name="book" size={24} />}>
+              <Button href={links.pocs} className="btn-navy" icon={<PixelIcon name="book" size={24} />}>
                 {p.cta.button}
               </Button>
-              <Button href="download" locale={locale} variant="secondary">
+              <Button href="download" variant="secondary">
                 {p.cta.secondary}
               </Button>
             </div>

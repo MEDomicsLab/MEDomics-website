@@ -7,13 +7,7 @@ import * as Dialog from '@radix-ui/react-dialog';
 import * as Accordion from '@radix-ui/react-accordion';
 import type { Dict } from '@/content/types';
 import { links } from '@/content/links';
-import { href, locales } from '@/lib/i18n';
-
-/** Languages in the switch. A language becomes a link once it is in `locales` (i18n.ts); until then it shows as coming soon. */
-const LANGS = [
-  { code: 'en', name: 'English', soon: 'coming soon' },
-  { code: 'fr', name: 'Français', soon: 'bientôt disponible' },
-];
+import { href } from '@/lib/url';
 import { LogoMark } from '@/components/illustrations/LogoMark';
 import { GitHubMark } from '@/components/illustrations/GitHubMark';
 import { PixelIcon } from '@/components/illustrations/pixel/PixelIcon';
@@ -198,7 +192,7 @@ function EntryGrid({ entries, dict }: { entries: Entry[]; dict: Dict }) {
   );
 }
 
-export function Header({ dict, locale }: { dict: Dict; locale: string }) {
+export function Header({ dict }: { dict: Dict }) {
   const n = dict.nav;
   const pathname = usePathname();
   const ref = useRef<HTMLElement>(null);
@@ -228,28 +222,28 @@ export function Header({ dict, locale }: { dict: Dict; locale: string }) {
     setOffset(Math.max(-left, Math.min(trigger.offsetLeft, window.innerWidth - left - width)));
   };
 
-  const on = (path: string) => pathname.replace(/\/$/, '') === href(locale, path).replace(/\/$/, '');
+  const on = (path: string) => pathname.replace(/\/$/, '') === href(path).replace(/\/$/, '');
 
   /* Every destination, once: the desktop menus and the phone sheet are both built from these. */
   const overview: Entry[] = n.overviewItems.map((it) => ({
     kind: 'section',
     title: it.title,
     text: it.text,
-    to: href(locale, `#${it.anchor}`),
+    to: href(`#${it.anchor}`),
   }));
   const platform: Entry[] = [
     {
       kind: 'page',
       title: n.platformPage.title,
       text: n.platformPage.text,
-      to: href(locale, `platform#${n.platformPage.anchor}`),
+      to: href(`platform#${n.platformPage.anchor}`),
       current: on('platform'),
     },
     ...n.platformItems.map((it) => ({
       kind: 'section' as const,
       title: it.title,
       text: it.text,
-      to: href(locale, `platform#${it.anchor}`),
+      to: href(`platform#${it.anchor}`),
     })),
   ];
   const resources: Entry[] = n.resourcesItems.map((it) => ({
@@ -260,8 +254,8 @@ export function Header({ dict, locale }: { dict: Dict; locale: string }) {
     icon: it.icon,
   }));
   const pages = n.morePages.map((pg) => ({
-    page: { kind: 'page' as const, title: pg.title, to: href(locale, pg.path), current: on(pg.path) },
-    sections: pg.sections.map((sec) => ({ kind: 'section' as const, title: sec.title, to: href(locale, `${pg.path}#${sec.anchor}`) })),
+    page: { kind: 'page' as const, title: pg.title, to: href(pg.path), current: on(pg.path) },
+    sections: pg.sections.map((sec) => ({ kind: 'section' as const, title: sec.title, to: href(`${pg.path}#${sec.anchor}`) })),
   }));
 
   // rem: the header grows with the fluid root size like the rest of the page
@@ -274,7 +268,7 @@ export function Header({ dict, locale }: { dict: Dict; locale: string }) {
       </a>
       <div className="flex h-full">
         <Link
-          href={href(locale)}
+          href={href()}
           aria-label={n.home}
           className="nav-cell flex h-full items-center border-r border-guide px-[1.1rem] lg:pr-[1.4rem]"
         >
@@ -316,7 +310,7 @@ export function Header({ dict, locale }: { dict: Dict; locale: string }) {
 
             <NavigationMenu.Item>
               <NavigationMenu.Link asChild>
-                <Link href={href(locale, '#ecosystem')} className={`${cell} group`}>
+                <Link href={href('#ecosystem')} className={`${cell} group`}>
                   <span className="lines">{n.ecosystem}</span>
                 </Link>
               </NavigationMenu.Link>
@@ -376,45 +370,6 @@ export function Header({ dict, locale }: { dict: Dict; locale: string }) {
 
         <div className="flex-1" />
 
-        <div
-          role="group"
-          aria-label={n.language}
-          className="nav-cell flex h-full items-center gap-[0.65rem] border-l border-guide px-[1rem] font-pixel text-[0.8125rem] uppercase"
-        >
-          {LANGS.map((l) =>
-            l.code === locale ? (
-              <span key={l.code} lang={l.code} aria-current="true" className="underline decoration-1 underline-offset-[5px]">
-                {l.code}
-                <span className="sr-only"> ({l.name})</span>
-              </span>
-            ) : (locales as readonly string[]).includes(l.code) ? (
-              <Link
-                key={l.code}
-                href={pathname.replace(/^\/[a-z]{2}(?=\/|$)/, `/${l.code}`)}
-                lang={l.code}
-                hrefLang={l.code}
-                className="text-muted hover:text-fg"
-              >
-                {l.code}
-                <span className="sr-only"> ({l.name})</span>
-              </Link>
-            ) : (
-              <span
-                key={l.code}
-                lang={l.code}
-                aria-disabled="true"
-                title={`${l.name}: ${l.soon}`}
-                className="cursor-not-allowed text-muted"
-              >
-                {l.code}
-                <span className="sr-only">
-                  {' '}
-                  ({l.name}, {l.soon})
-                </span>
-              </span>
-            ),
-          )}
-        </div>
 
         <button
           type="button"
@@ -448,7 +403,7 @@ export function Header({ dict, locale }: { dict: Dict; locale: string }) {
           <span className="sr-only"> {dict.common.external}</span>
         </a>
         <Link
-          href={href(locale, 'download')}
+          href={href('download')}
           className="btn nav-cta hidden h-full min-h-0 border-0 border-l px-[1.6rem] sm:inline-flex max-[23rem]:hidden!"
           aria-current={on('download') ? 'page' : undefined}
         >
@@ -531,7 +486,7 @@ export function Header({ dict, locale }: { dict: Dict; locale: string }) {
                   ))}
                 </Accordion.Root>
                 {[
-                  { label: n.ecosystem, to: href(locale, '#ecosystem'), kind: 'section' as const },
+                  { label: n.ecosystem, to: href('#ecosystem'), kind: 'section' as const },
                   { label: n.contribute, to: links.collaboration, kind: 'external' as const },
                   { label: n.github, to: links.github, kind: 'external' as const },
                 ].map((r, i) => (
@@ -550,7 +505,7 @@ export function Header({ dict, locale }: { dict: Dict; locale: string }) {
                   </a>
                 ))}
                 <div className="mt-auto p-5 sheet-row" style={{ '--i': 6 + pages.length } as CSSProperties}>
-                  <Link href={href(locale, 'download')} className="btn w-full">
+                  <Link href={href('download')} className="btn w-full">
                     <span className="btn-label">{n.download}</span>
                   </Link>
                 </div>

@@ -57,7 +57,7 @@ jobs:
 
       - name: Build output sanity
         run: |
-          for f in out/index.html out/en/index.html out/404.html out/sitemap.xml out/robots.txt; do
+          for f in out/index.html out/download/index.html out/404.html out/sitemap.xml out/robots.txt; do
             test -f "$f" || { echo "::error::$f is missing from the export"; exit 1; }
           done
           echo "HTML pages: $(find out -name '*.html' | wc -l)"

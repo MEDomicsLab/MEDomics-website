@@ -11,7 +11,7 @@ export const en = {
     siteName: 'MEDomics',
     title: 'MEDomics: open-source platform for medical data modeling',
     description:
-      'MEDomics is an open-source platform that helps interdisciplinary medical AI research teams work better together, from the design to the development and the deployment of machine learning with tabular data.',
+      'MEDomics is an open-source platform that helps interdisciplinary medical AI research teams work better together, from the design to the development and the deployment of machine learning with tabular data',
   },
 
   nav: {
@@ -32,9 +32,9 @@ export const en = {
       text: 'Jump to a section of the home page.',
     },
     overviewItems: [
-      { title: 'Layers', text: 'Design, development and deployment.', anchor: 'layers' },
+      { title: 'Layers', text: 'Design, development and deployment. Collaboration throughout.', anchor: 'layers' },
       { title: 'Reproducible pipelines', text: 'Produce, export and share pipelines.', anchor: 'workflow' },
-      { title: 'Clinical questions', text: 'Three proofs of concept.', anchor: 'proof' },
+      { title: 'Proofs of concept', text: 'Three clinical questions.', anchor: 'proof' },
       { title: 'Resources', text: 'Docs, videos and community.', anchor: 'resources' },
       { title: 'Ecosystem', text: 'The open-source packages.', anchor: 'ecosystem' },
       { title: 'FAQ', text: 'Frequently asked questions.', anchor: 'faq' },
@@ -110,12 +110,11 @@ export const en = {
     github: 'GitHub',
     menu: 'Open menu',
     close: 'Close menu',
-    language: 'Language',
     theme: 'Toggle dark mode',
   },
 
   hero: {
-    title: ['A Collaborative Platform', 'for Medical Data Modeling.'],
+    title: ['A Collaborative Platform', 'for Medical Data Modeling'],
     text: 'MEDomics is an open-source platform. Its mission is to help interdisciplinary medical AI research teams to better work together.',
     releaseLabel: 'Latest release',
     releaseTitle: 'MEDomics {version}',
@@ -126,7 +125,7 @@ export const en = {
   },
 
   layers: {
-    title: ['One workspace, from the design', 'to the development and the deployment', 'of machine learning (ML)', 'with tabular data.'],
+    title: ['One workspace, from the design', 'to the development and the deployment', 'of machine learning (ML)', 'with tabular data'],
     intro:
       'MEDomics arranges the life of a clinical model into layers. Each one builds on the last, inside a single workspace that keeps datasets, experiments and models side by side.',
     /** `text` is an optional lead sentence; each module is shown as "Name: what it does". */
@@ -179,7 +178,7 @@ export const en = {
   },
 
   workflow: {
-    title: ['Produce and share', 'reproducible pipelines.'],
+    title: ['Produce and share', 'reproducible pipelines'],
     intro:
       'Graphical ML pipelines created in MEDomics can be saved and exported. Collaborators can then import back these pipelines in MEDomics.',
     inputsLabel: 'Inputs',
@@ -193,7 +192,7 @@ export const en = {
   },
 
   proof: {
-    title: ['Tested on diverse', 'clinical questions.'],
+    title: ['Tested on diverse', 'clinical questions'],
     /** The intro carries a link on its middle part ("proofs of concept"). */
     intro: {
       before: 'The documentation proposes three reproducible ',
@@ -223,7 +222,7 @@ export const en = {
         text: [
           'A Random Forest baseline predicts the risk of death within one year of a hospital admission, on a public synthetic dataset, from tagging variables in the Input module to applying the model.',
         ],
-        link: 'Read the walkthrough',
+        link: 'Go to the HOMR demo',
         href: links.pocSynthetic,
       },
       {
@@ -234,7 +233,7 @@ export const en = {
         text: [
           'A model trained on MIMIC-IV was tested internally, on aggregated eICU data and hospital by hospital, then compared with a federated model trained across nine eICU hospitals.',
         ],
-        link: 'Read the walkthrough',
+        link: 'Go to the ICU demo',
         href: links.pocEndToEnd,
       },
     ],
@@ -264,7 +263,7 @@ export const en = {
   },
 
   openSource: {
-    title: ['The MEDomics', 'ecosystem.'],
+    title: ['The MEDomics', 'ecosystem'],
     intro:
       'MEDomics is open-source and released under the GPL-3.0 license. Its building blocks are comprised of standalone open-source packages that can also be used on their own.',
     root: 'medomics/',
@@ -301,7 +300,7 @@ export const en = {
   },
 
   faq: {
-    title: ['Frequently asked', 'questions.'],
+    title: ['Frequently asked', 'questions'],
     intro: 'Can’t find what you need? Ask the community on Discord or open an issue on GitHub.',
     categories: [
       {
@@ -373,7 +372,7 @@ export const en = {
   },
 
   finalCta: {
-    title: ['Build your first', 'clinical model', 'today.'],
+    title: ['Build your first', 'clinical model', 'today'],
     primary: 'Download {version}',
     secondary: 'Read the docs',
     sceneTitle: 'Learning module · experiment',

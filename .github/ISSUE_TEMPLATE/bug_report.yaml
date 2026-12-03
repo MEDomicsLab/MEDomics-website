@@ -24,7 +24,7 @@ body:
     attributes:
       label: 'Affected page'
       description: The full URL or route.
-      placeholder: 'https://medomics.app/en/download/'
+      placeholder: 'https://medomics.app/download/'
     validations:
       required: true
   - type: textarea

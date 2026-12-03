@@ -1,18 +1,16 @@
 import type { Metadata } from 'next';
-import { getDict } from './i18n';
+import { en } from '@/content/en';
 
 export const SITE_URL = 'https://medomics.app';
 
-/** Per-page metadata with canonical + hreflang alternates. */
-export function pageMeta(locale: string, path: string, m: { title?: string; description: string }): Metadata {
-  const d = getDict(locale);
-  const p = path ? `${path.replace(/^\/|\/$/g, '')}/` : '';
-  const url = `/${locale}/${p}`;
-  const title = m.title ? `${m.title} · MEDomics` : d.meta.title;
+/** Per-page metadata with its canonical URL. */
+export function pageMeta(path: string, m: { title?: string; description: string }): Metadata {
+  const url = `/${path ? `${path.replace(/^\/|\/$/g, '')}/` : ''}`;
+  const title = m.title ? `${m.title} · MEDomics` : en.meta.title;
   return {
     title,
     description: m.description,
-    alternates: { canonical: url, languages: { en: `/en/${p}`, 'x-default': `/en/${p}` } },
+    alternates: { canonical: url },
     openGraph: {
       title,
       description: m.description,

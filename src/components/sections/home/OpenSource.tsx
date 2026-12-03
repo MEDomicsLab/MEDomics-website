@@ -9,7 +9,7 @@ import { TreePulses } from '@/components/motion/TreePulses';
 import { LogoMark } from '@/components/illustrations/LogoMark';
 
 /** Ecosystem tree inside a browser-window mock, on blue. */
-export function OpenSource({ dict, locale }: { dict: Dict; locale: string }) {
+export function OpenSource({ dict }: { dict: Dict }) {
   const o = dict.openSource;
   return (
     <Section tone="blue" id="ecosystem" label={o.title.join(' ')}>
@@ -51,11 +51,11 @@ export function OpenSource({ dict, locale }: { dict: Dict; locale: string }) {
                     <div className="flex flex-col gap-4 border border-fg p-4 sm:flex-row sm:items-center sm:justify-between lg:p-5">
                       <p className="text-body">{it.text}</p>
                       <div className="flex flex-none gap-2">
-                        <Button href={it.primary.href} locale={locale} icon={<GitHubMark size={13} />}>
+                        <Button href={it.primary.href} icon={<GitHubMark size={13} />}>
                           {it.primary.label}
                         </Button>
                         {it.secondary && (
-                          <Button href={it.secondary.href} locale={locale} variant="secondary">
+                          <Button href={it.secondary.href} variant="secondary">
                             {it.secondary.label}
                           </Button>
                         )}

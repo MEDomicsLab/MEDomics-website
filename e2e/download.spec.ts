@@ -5,7 +5,7 @@ import { releases } from './helpers';
 test('the download cells point to the latest release’s installers', async ({ page }) => {
   const { latest } = releases();
   const ins = installers(latest);
-  await page.goto('/en/download/');
+  await page.goto('/download/');
   await expect(page.locator('#version')).toHaveValue(latest.tag);
   for (const file of [ins.windows, ins.linux, ins.macPkg, ins.macDmg].filter(Boolean)) {
     const link = page.locator(`a[href="${file!.url}"]`);
@@ -17,7 +17,7 @@ test('the download cells point to the latest release’s installers', async ({ p
 
 test('the version picker lists every release and swaps the links', async ({ page }) => {
   const { app } = releases();
-  await page.goto('/en/download/');
+  await page.goto('/download/');
   await expect(page.locator('#version option')).toHaveCount(app.length);
   const older = app.find((r, i) => i > 0 && installers(r).windows);
   test.skip(!older, 'no older release with a Windows installer');
@@ -31,7 +31,7 @@ test.describe('the visitor’s OS', () => {
   });
 
   test('comes first and stands out; the other installers step back', async ({ page }) => {
-    await page.goto('/en/download/');
+    await page.goto('/download/');
     const cells = page.locator('#installers [aria-live] > div');
     await expect(cells.first().locator('h2')).toHaveText('macOS');
     await expect(cells.first()).toHaveClass(/on-blue/);
@@ -43,6 +43,6 @@ test.describe('the visitor’s OS', () => {
 
 test('the release card on the home page names the latest version', async ({ page }) => {
   const { latest } = releases();
-  await page.goto('/en/');
+  await page.goto('/');
   await expect(page.locator('.hl-dz-card')).toContainText(latest.tag.replace(/^v/, ''));
 });

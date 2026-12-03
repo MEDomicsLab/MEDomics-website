@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Serves the static export (out/) the way Vercel does with vercel.json:
- * its redirects, `trailingSlash: true` (/en/about → /en/about/), index.html for folders,
+ * its redirects (exact paths, or a `/:path*` tail), `trailingSlash: true` (/about → /about/), index.html for folders,
  * and out/404.html with a 404 status for anything else.
  * Used by `npm run serve` and by Playwright (playwright.config.ts → webServer).
  *
@@ -30,6 +30,19 @@ const TYPES = {
   '.woff2': 'font/woff2',
 };
 
+/** vercel.json redirects: an exact source, or `/prefix/:path*` carried over to the destination's `/:path*`. */
+function redirectFor(path) {
+  for (const r of VERCEL.redirects ?? []) {
+    if (r.source === path) return { location: r.destination, permanent: r.permanent };
+    if (!r.source.endsWith('/:path*')) continue;
+    const prefix = r.source.slice(0, -'/:path*'.length);
+    if (path !== prefix && !path.startsWith(prefix + '/')) continue;
+    const rest = path.slice(prefix.length) || '/';
+    return { location: r.destination.replace(/\/:path\*$/, '') + rest, permanent: r.permanent };
+  }
+  return null;
+}
+
 const isFile = async (p) => (await stat(p).catch(() => null))?.isFile() ?? false;
 
 const server = createServer(async (req, res) => {
@@ -41,9 +54,9 @@ const server = createServer(async (req, res) => {
     res.writeHead(400).end('Bad request');
     return;
   }
-  const redirect = VERCEL.redirects?.find((r) => r.source === path);
-  if (redirect) {
-    res.writeHead(redirect.permanent ? 308 : 307, { location: redirect.destination + url.search }).end();
+  const moved = redirectFor(path);
+  if (moved) {
+    res.writeHead(moved.permanent ? 308 : 307, { location: moved.location + url.search }).end();
     return;
   }
   const file = normalize(join(ROOT, path));

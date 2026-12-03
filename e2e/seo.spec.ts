@@ -12,14 +12,13 @@ async function metadata(request: import('@playwright/test').APIRequestContext, p
     titles: all(/<title>([^<]*)<\/title>/g),
     descriptions: all(/<meta name="description" content="([^"]*)"/g),
     canonicals: all(/<link rel="canonical" href="([^"]*)"/g),
-    alternates: [...html.matchAll(/<link rel="alternate" hrefLang="([^"]+)" href="([^"]+)"/g)].map((m) => [m[1], m[2]]),
     ogImage: html.match(/<meta property="og:image" content="([^"]*)"/)?.[1],
     jsonLd: all(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g).map((s) => JSON.parse(s)),
     h1: all(/<h1[^>]*>([\s\S]*?)<\/h1>/g),
   };
 }
 
-test('every page ships unique metadata, a canonical URL and hreflang alternates', async ({ request }) => {
+test('every page ships unique metadata and a canonical URL', async ({ request }) => {
   const titles = new Set<string>();
   const descriptions = new Set<string>();
   for (const path of ROUTES) {
@@ -35,12 +34,6 @@ test('every page ships unique metadata, a canonical URL and hreflang alternates'
     descriptions.add(m.descriptions[0]);
 
     expect(m.canonicals, path).toEqual([`${SITE_URL}${path}`]);
-    expect(m.alternates, path).toEqual(
-      expect.arrayContaining([
-        ['en', `${SITE_URL}${path}`],
-        ['x-default', `${SITE_URL}${path}`],
-      ]),
-    );
     expect(m.h1, `${path} needs exactly one h1`).toHaveLength(1);
     expect(m.ogImage, path).toBeTruthy();
     const image = await request.head(new URL(m.ogImage!).pathname);
@@ -50,11 +43,11 @@ test('every page ships unique metadata, a canonical URL and hreflang alternates'
 
 test('the home page describes the software with JSON-LD that matches the latest release', async ({ request }) => {
   const { latest } = releases();
-  const m = await metadata(request, '/en/');
+  const m = await metadata(request, '/');
   const app = m.jsonLd.find((d) => d['@type'] === 'SoftwareApplication');
   expect(app).toBeTruthy();
   expect(app.softwareVersion).toBe(latest.tag.replace(/^v/, ''));
-  expect(app.url).toBe(`${SITE_URL}/en/`);
+  expect(app.url).toBe(`${SITE_URL}/`);
   expect(app.downloadUrl.length).toBeGreaterThan(0);
   for (const url of app.downloadUrl) expect(latest.assets.map((a) => a.url)).toContain(url);
 });

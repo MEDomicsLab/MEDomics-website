@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { getDict } from '@/lib/i18n';
+import { en } from '@/content/en';
 import { pageMeta } from '@/lib/site';
 import { serverRelease, clientRelease, mb } from '@/lib/releases';
 import { links } from '@/content/links';
@@ -9,15 +9,11 @@ import { PixelIcon } from '@/components/illustrations/pixel/PixelIcon';
 import type { IconName } from '@/components/illustrations/pixel/icons';
 import { HospitalNet } from '@/components/illustrations/iso/Iso';
 
-export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
-  const { locale } = await params;
-  return pageMeta(locale, 'ongoing', getDict(locale).ongoing.meta);
-}
+export const metadata: Metadata = pageMeta('ongoing', en.ongoing.meta);
 
 /** Work in progress: Remote MEDomics (moved from Download), features on their way, and the public project board. */
-export default async function OngoingPage({ params }: { params: Promise<{ locale: string }> }) {
-  const { locale } = await params;
-  const d = getDict(locale);
+export default function OngoingPage() {
+  const d = en;
   const o = d.ongoing;
   const pkgs = [
     { label: o.remote.server, rel: serverRelease },
@@ -29,7 +25,7 @@ export default async function OngoingPage({ params }: { params: Promise<{ locale
       <Section>
         <SplitHeader as="h1" title={<Lines lines={o.title} />} intro={o.intro}>
           <div className="mt-6">
-            <Button href={links.projectBoard} locale={locale} variant="secondary" icon={<PixelIcon name="nodes" size={24} />}>
+            <Button href={links.projectBoard} variant="secondary" icon={<PixelIcon name="nodes" size={24} />}>
               {o.boardCta} ↗
             </Button>
           </div>
@@ -61,7 +57,7 @@ export default async function OngoingPage({ params }: { params: Promise<{ locale
               ))}
             </ul>
             <div className="mt-8">
-              <Button href={links.remoteConnect} locale={locale} variant="secondary" icon={<PixelIcon name="book" size={24} />}>
+              <Button href={links.remoteConnect} variant="secondary" icon={<PixelIcon name="book" size={24} />}>
                 {o.remote.guide}
               </Button>
             </div>
@@ -85,7 +81,7 @@ export default async function OngoingPage({ params }: { params: Promise<{ locale
                   <span className="border border-fg px-2 py-1 font-pixel text-[0.75rem] uppercase">{it.badge}</span>
                 </div>
                 <p className="mt-4 text-body">{it.text}</p>
-                <TertiaryLink href={it.link.href} locale={locale} className="mt-auto pt-6">
+                <TertiaryLink href={it.link.href} className="mt-auto pt-6">
                   {it.link.label}
                 </TertiaryLink>
               </li>
@@ -101,10 +97,10 @@ export default async function OngoingPage({ params }: { params: Promise<{ locale
             <p className="mt-5 max-w-[var(--container-reading)]">{o.board.text}</p>
           </div>
           <div className="flex flex-wrap gap-2 lg:col-span-5 lg:justify-end">
-            <Button href={links.projectBoard} locale={locale} icon={<PixelIcon name="nodes" size={24} />}>
+            <Button href={links.projectBoard} icon={<PixelIcon name="nodes" size={24} />}>
               {o.boardCta} ↗
             </Button>
-            <Button href={links.collaboration} locale={locale} variant="secondary">
+            <Button href={links.collaboration} variant="secondary">
               {o.board.contribute} ↗
             </Button>
           </div>

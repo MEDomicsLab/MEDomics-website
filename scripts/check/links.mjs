@@ -28,7 +28,7 @@ function* htmlFiles(dir) {
   }
 }
 
-/** URL path a file is served at: out/en/about/index.html → /en/about/ */
+/** URL path a file is served at: out/about/index.html → /about/ */
 const urlPathOf = (file) =>
   '/' +
   relative(OUT, file)

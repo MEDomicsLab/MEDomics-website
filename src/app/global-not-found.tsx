@@ -20,7 +20,7 @@ export default function GlobalNotFound() {
         <main data-tone="blue" className="on-blue relative flex min-h-screen flex-col bg-bg text-fg">
           <div className="container-x flex items-center gap-2 border-b border-guide py-3">
             <LogoMark mono size={22} />
-            <Link href="/en/" className="font-heading text-[1.0625rem]">
+            <Link href="/" className="font-heading text-[1.0625rem]">
               MEDomics
             </Link>
           </div>
@@ -35,7 +35,7 @@ export default function GlobalNotFound() {
             </h1>
             <p className="mt-6 max-w-[28.75rem]">{t.text}</p>
             <div className="mt-8">
-              <Link href="/en/" className="btn btn-secondary">
+              <Link href="/" className="btn btn-secondary">
                 <span className="btn-label">{t.home}</span>
               </Link>
             </div>
