@@ -39,9 +39,7 @@ export function ResourcesBento({ dict }: { dict: Dict }) {
           </div>
         </div>
         <div className="mt-6 flex justify-end">
-          <TertiaryLink href={links.docs}>
-            {r.all}
-          </TertiaryLink>
+          <TertiaryLink href={links.docs}>{r.all}</TertiaryLink>
         </div>
       </div>
     </Section>

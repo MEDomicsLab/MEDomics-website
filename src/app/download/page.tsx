@@ -20,9 +20,7 @@ export default function DownloadPage() {
         <div className="container-x mt-12">
           <DownloadCells dict={d} releases={appReleases} />
           <div className="mt-6 flex justify-end">
-            <TertiaryLink href={links.releases}>
-              {t.allReleases}
-            </TertiaryLink>
+            <TertiaryLink href={links.releases}>{t.allReleases}</TertiaryLink>
           </div>
         </div>
       </Section>

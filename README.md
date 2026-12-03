@@ -114,8 +114,8 @@ npm run test:seo          # metadata, canonical URLs, JSON-LD, sitemap, robots, 
 
 | Spec         | What it guarantees                                                                                                                                                                                                |
 | ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `smoke`      | Every page returns 200 with no console errors or failed requests; old `/en/…` URLs → `/…`; trailing-slash redirects; branded `noindex` 404                                                                                   |
-| `seo`        | One unique title and description per page, canonical URL, reachable OG image, JSON-LD version = latest release, sitemap = exactly the pages, readable without JavaScript                                   |
+| `smoke`      | Every page returns 200 with no console errors or failed requests; old `/en/…` URLs → `/…`; trailing-slash redirects; branded `noindex` 404                                                                        |
+| `seo`        | One unique title and description per page, canonical URL, reachable OG image, JSON-LD version = latest release, sitemap = exactly the pages, readable without JavaScript                                          |
 | `a11y`       | No serious or critical axe violation on any page, desktop and phone                                                                                                                                               |
 | `navigation` | Mega-menu, Escape and focus return, header palette over blue sections, skip link, phone sheet, new pages open at the top                                                                                          |
 | `home`       | The pinned hero steps through the four layers **and reverses**, layer headings jump back, the pipeline scene plays, finishes and rewinds, tree pixels and particle fans move, reduced-motion fallbacks are static |

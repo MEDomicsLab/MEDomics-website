@@ -63,13 +63,7 @@ const landAt = (i: number) => (SCRUB ? openAt(i) + OPEN + 0.02 : stepAt(i) + 0.2
  * ScrollTrigger (see the scroll budget above). Everywhere else it degrades to two plain
  * stacked sections with a click-driven accordion.
  */
-export function HeroLayers({
-  dict,
-  release,
-}: {
-  dict: Dict;
-  release: { version: string; date: string; url: string };
-}) {
+export function HeroLayers({ dict, release }: { dict: Dict; release: { version: string; date: string; url: string } }) {
   const h = dict.hero;
   const l = dict.layers;
   const root = useRef<HTMLDivElement>(null);
@@ -471,9 +465,7 @@ export function HeroLayers({
                                 ))}
                               </ul>
                               <div className="layer-btns mt-6 flex flex-col gap-2 sm:flex-row">
-                                <Button href={s.primary.href}>
-                                  {s.primary.label}
-                                </Button>
+                                <Button href={s.primary.href}>{s.primary.label}</Button>
                                 <Button href={s.secondary.href} variant="secondary">
                                   {s.secondary.label}
                                 </Button>

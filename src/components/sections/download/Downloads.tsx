@@ -54,7 +54,6 @@ export function DownloadCells({ dict, releases }: { dict: Dict; releases: Releas
               <div key={f.name} className="flex flex-col gap-1">
                 <Button
                   href={f.url}
-                 
                   variant={i === 0 && !muted ? 'primary' : 'secondary'}
                   icon={<PixelIcon name="download" size={12} />}
                   className="w-full"

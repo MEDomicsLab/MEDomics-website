@@ -47,9 +47,7 @@ export function UpdateToast({ dict, version, date }: { dict: Dict; version: stri
         <p className="mt-2 text-[0.9375rem] leading-6">{t.text}</p>
       </div>
       <div className="flex gap-2 border-t border-fg bg-raised p-4">
-        <Button href="download">
-          {t.primary}
-        </Button>
+        <Button href="download">{t.primary}</Button>
         <button type="button" onClick={close} className="btn btn-secondary">
           <span className="btn-label">{t.secondary}</span>
         </button>

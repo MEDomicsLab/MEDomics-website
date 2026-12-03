@@ -125,7 +125,6 @@ test.describe('desktop header', () => {
     await expect(html).not.toHaveAttribute('data-nav-on-blue', '');
   });
 
-
   test('the skip link is the first focusable element and targets the main content', async ({ page }) => {
     await page.goto('/');
     await page.keyboard.press('Tab');

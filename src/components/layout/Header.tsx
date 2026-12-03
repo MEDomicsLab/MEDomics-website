@@ -370,7 +370,6 @@ export function Header({ dict }: { dict: Dict }) {
 
         <div className="flex-1" />
 
-
         <button
           type="button"
           onClick={toggleTheme}

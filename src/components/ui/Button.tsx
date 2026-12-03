@@ -23,7 +23,6 @@ export function Button({
   return (
     <SmartLink
       href={href}
-     
       className={cn('btn', variant === 'secondary' && 'btn-secondary', className)}
       {...(download ? { download: '' } : {})}
     >

@@ -39,11 +39,7 @@ export default function Home() {
 
   return (
     <>
-      <HeroLayers
-        dict={d}
-       
-        release={{ version: v, date: latest ? formatDate(latest.date) : '', url: latest?.url ?? links.releases }}
-      />
+      <HeroLayers dict={d} release={{ version: v, date: latest ? formatDate(latest.date) : '', url: latest?.url ?? links.releases }} />
       <Workflow dict={d} />
       <Proof dict={d} />
       <ResourcesBento dict={d} />
