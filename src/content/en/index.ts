@@ -655,6 +655,13 @@ export const en = {
     progressIntro: 'Features that exist in code or as standalone packages, and are on their way into the platform.',
     progress: [
       {
+        name: 'Input module',
+        badge: 'Temporarily disabled',
+        text: 'Prepares tabular data for machine learning: merging, cleaning, encoding, subsets and holdout sets, tagging and feature reduction. It is temporarily disabled while work continues to ensure its stability, and will be accessible again in a future release.',
+        link: { label: 'Read the guide', href: links.inputModule },
+        icon: 'disk',
+      },
+      {
         name: 'MEDprofiles',
         badge: 'Temporarily disabled',
         text: 'Builds patient profiles from a master table of extracted data and shows them over time in the MEDprofiles Viewer, by class and date. It is disabled while it passes stability checks, and will return in a future release.',

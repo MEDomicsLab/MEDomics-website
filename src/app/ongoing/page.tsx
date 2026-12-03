@@ -74,7 +74,7 @@ export default function OngoingPage() {
         <div className="container-x mt-12">
           <ul className="grid gap-px border border-fg bg-fg lg:grid-cols-2">
             {o.progress.map((it) => (
-              <li key={it.name} className="reveal flex flex-col bg-bg p-6 lg:p-8">
+              <li key={it.name} className="reveal flex flex-col bg-bg p-6 lg:p-8 lg:last:odd:col-span-2">
                 <div className="flex flex-wrap items-center gap-3">
                   <PixelIcon name={it.icon as IconName} size={24} />
                   <h3 className="text-h3">{it.name}</h3>
