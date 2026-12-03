@@ -38,6 +38,8 @@ export const en = {
       { title: 'Resources', text: 'Docs, videos and community.', anchor: 'resources' },
       { title: 'Ecosystem', text: 'The open-source packages.', anchor: 'ecosystem' },
       { title: 'Intro video', text: 'MEDomics in a few minutes.', anchor: 'video' },
+      { title: 'Contribute', text: 'From your first branch to a merged pull request.', anchor: 'contribute' },
+      { title: 'Other pages', text: 'Platform, download, ongoing work and about.', anchor: 'explore' },
       { title: 'FAQ', text: 'Frequently asked questions.', anchor: 'faq' },
     ],
     platform: 'Platform',
@@ -72,7 +74,7 @@ export const en = {
     more: 'More',
     moreIntro: {
       title: 'Other pages',
-      text: 'Installers, work in progress and the people behind MEDomics.',
+      text: 'Installers and work in progress.',
     },
     morePages: [
       {
@@ -104,7 +106,7 @@ export const en = {
       },
     ],
     ecosystem: 'Ecosystem',
-    contribute: 'Contribute',
+    docs: 'Documentation',
     about: 'About',
     download: 'Download',
     github: 'GitHub',
@@ -309,6 +311,96 @@ export const en = {
         primary: { label: 'GitHub', href: links.med3pa },
         secondary: null,
         icon: 'shield',
+      },
+    ],
+  },
+
+  /** Summarized, in our own words, from the documentation's Contributing page (links.collaboration). */
+  contributing: {
+    title: ['Contribute', 'to MEDomics'],
+    intro:
+      'MEDomics is built in the open. Fixes, features and documentation all reach the platform the same way: a reviewed pull request into the develop branch on GitHub.',
+    pathsLabel: 'Two ways in',
+    paths: [
+      {
+        icon: 'cube',
+        title: 'Members of the MEDomicsLab organization',
+        text: 'Clone the repository on its develop branch, create your own branch from it, and open a pull request back into develop.',
+        code: 'git clone -b develop https://github.com/MEDomicsLab/MEDomics.git',
+      },
+      {
+        icon: 'github',
+        title: 'External contributors',
+        text: 'Fork the repository, add the official one as an upstream remote, and work on a feature branch kept in sync with develop.',
+        code: 'git checkout -b feature/your-feature-name',
+      },
+    ],
+    stepsLabel: 'From setup to merge',
+    steps: [
+      {
+        title: 'Learn the architecture',
+        text: 'A map of the files, modules, databases and the link between front end and back end shows where things live.',
+      },
+      {
+        title: 'Set up your machine',
+        text: 'MongoDB Community Edition and its database tools, Node.js LTS through nvm, and Go for the back-end server.',
+      },
+      { title: 'Branch from develop', text: 'Pull the latest develop, then make your changes on a branch of your own.' },
+      {
+        title: 'Commit small',
+        text: 'Short, descriptive commits, each with a prefix: feat:, fix:, docs:, refactor: or test:.',
+      },
+      {
+        title: 'Open a pull request',
+        text: 'Into develop. The code builds and runs without console errors, tests pass, and the description says what changed and why.',
+      },
+      {
+        title: 'Review and merge',
+        text: 'Answer the reviewers on the same branch. Once merged, update your develop and delete the branch.',
+      },
+    ],
+    primary: 'Read the contributing guide',
+    standards: 'Coding standards',
+    issues: 'Open issues',
+  },
+
+  explore: {
+    title: ['More to discover', 'beyond this page'],
+    intro:
+      'The home page is only the start. Four more pages go deeper: the platform module by module, the installers, what the team is building next, and the people behind MEDomics.',
+    visit: 'Visit the page',
+    pages: [
+      {
+        path: 'platform',
+        title: 'Platform',
+        text: 'Every module, layer by layer: data preparation, visual machine learning, evaluation, federated learning and deployment.',
+        highlights: ['Design, development and deployment layers', 'Guardrails on the canvas', 'File types and built-in tools'],
+        tone: 'blue',
+        face: 'canvas',
+      },
+      {
+        path: 'download',
+        title: 'Download',
+        text: 'Installers for Windows, Ubuntu and macOS, with system requirements and step-by-step installation.',
+        highlights: ['Installers for your system', 'System requirements', 'Install and uninstall'],
+        tone: 'green',
+        face: 'table',
+      },
+      {
+        path: 'ongoing',
+        title: 'Ongoing developments',
+        text: 'What the team is building next, from Remote MEDomics to the modules in progress, and the public project board.',
+        highlights: ['Remote MEDomics', 'Modules in progress', 'Public project board'],
+        tone: 'orange',
+        face: 'network',
+      },
+      {
+        path: 'about',
+        title: 'About',
+        text: 'The history of MEDomics, the team and partners who build and support it, and the open-source tools it relies on.',
+        highlights: ['History', 'Team and partners', 'Open-source tools'],
+        tone: 'red',
+        face: 'form',
       },
     ],
   },

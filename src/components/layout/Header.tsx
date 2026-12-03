@@ -11,6 +11,7 @@ import { href } from '@/lib/url';
 import { scrollToY } from '@/lib/lenis';
 import { LogoMark } from '@/components/illustrations/LogoMark';
 import { GitHubMark } from '@/components/illustrations/GitHubMark';
+import { GitBookMark } from '@/components/illustrations/GitBookMark';
 import { PixelIcon } from '@/components/illustrations/pixel/PixelIcon';
 import type { IconName } from '@/components/illustrations/pixel/icons';
 import { PixelMosaic } from '@/components/illustrations/PixelMosaic';
@@ -99,7 +100,7 @@ type Kind = 'section' | 'page' | 'external';
 const MARK: Record<Kind, string> = { section: '#', page: '→', external: '↗' };
 
 /** Panel widths in rem, so each panel can be kept inside the viewport before it renders. */
-const PANEL_REM: Record<string, number> = { overview: 52, platform: 60, resources: 54, more: 58 };
+const PANEL_REM: Record<string, number> = { overview: 52, platform: 60, resources: 54, more: 50 };
 
 function Mark({ kind, label, className = '' }: { kind: Kind; label: string; className?: string }) {
   return (
@@ -202,6 +203,10 @@ export function Header({ dict }: { dict: Dict }) {
   const [menu, setMenu] = useState('');
   const [offset, setOffset] = useState(0);
   const listRef = useRef<HTMLUListElement>(null);
+  // Resources sits on the right, in a menu of its own
+  const [rMenu, setRMenu] = useState('');
+  const [rOffset, setROffset] = useState(0);
+  const rRootRef = useRef<HTMLElement>(null);
   useNavSwap(ref, pathname, open);
 
   // close the mobile sheet when the route changes (adjusting state during render, not in an effect)
@@ -221,6 +226,17 @@ export function Header({ dict }: { dict: Dict }) {
     const left = root.getBoundingClientRect().left;
     const width = Math.min((PANEL_REM[v] ?? 50) * rem, window.innerWidth);
     setOffset(Math.max(-left, Math.min(trigger.offsetLeft, window.innerWidth - left - width)));
+  };
+
+  // its panel opens right-aligned under the trigger, moved right only as far as needed to stay on screen
+  const onRMenuChange = (v: string) => {
+    setRMenu(v);
+    const root = rRootRef.current;
+    if (!v || !root) return;
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+    const width = Math.min(PANEL_REM.resources * rem, window.innerWidth);
+    const r = root.getBoundingClientRect();
+    setROffset(Math.max(-r.left, r.width - width));
   };
 
   const on = (path: string) => pathname.replace(/\/$/, '') === href(path).replace(/\/$/, '');
@@ -255,9 +271,12 @@ export function Header({ dict }: { dict: Dict }) {
     icon: it.icon,
   }));
   const pages = n.morePages.map((pg) => ({
+    path: pg.path,
     page: { kind: 'page' as const, title: pg.title, to: href(pg.path), current: on(pg.path) },
     sections: pg.sections.map((sec) => ({ kind: 'section' as const, title: sec.title, to: href(`${pg.path}#${sec.anchor}`) })),
   }));
+  // About has its own link in the bar, before More; the phone sheet still lists every page
+  const morePanel = pages.filter((pg) => pg.path !== 'about');
 
   // rem: the header grows with the fluid root size like the rest of the page
   const cell = 'nav-cell flex h-full items-center border-r border-guide px-[0.8rem] text-[0.875rem] xl:px-[1.1rem] xl:text-[0.9375rem]';
@@ -323,17 +342,12 @@ export function Header({ dict }: { dict: Dict }) {
               </NavigationMenu.Link>
             </NavigationMenu.Item>
 
-            <NavigationMenu.Item value="resources">
-              <NavigationMenu.Trigger data-menu="resources" className={`${cell} group gap-[0.5rem]`}>
-                <span className="lines">{n.resources}</span>
-                <Chevron />
-              </NavigationMenu.Trigger>
-              <NavigationMenu.Content className="nm-content w-[54rem] max-w-[100vw]">
-                <div className="grid grid-cols-[17rem_1fr]">
-                  <MenuIntro {...n.resourcesIntro} kinds={n.kinds} seed={3} legend={['external']} />
-                  <EntryGrid entries={resources} dict={dict} />
-                </div>
-              </NavigationMenu.Content>
+            <NavigationMenu.Item>
+              <NavigationMenu.Link asChild active={on('about')}>
+                <Link href={href('about')} className={`${cell} group`} aria-current={on('about') ? 'page' : undefined}>
+                  <span className="lines">{n.about}</span>
+                </Link>
+              </NavigationMenu.Link>
             </NavigationMenu.Item>
 
             <NavigationMenu.Item value="more">
@@ -341,12 +355,12 @@ export function Header({ dict }: { dict: Dict }) {
                 <span className="lines">{n.more}</span>
                 <Chevron />
               </NavigationMenu.Trigger>
-              <NavigationMenu.Content className="nm-content w-[58rem] max-w-[100vw]">
+              <NavigationMenu.Content className="nm-content w-[50rem] max-w-[100vw]">
                 <div className="grid grid-cols-[17rem_1fr]">
                   <MenuIntro {...n.moreIntro} kinds={n.kinds} seed={13} legend={['page', 'section']} />
-                  <div className="grid grid-cols-3">
-                    {pages.map((pg, i) => (
-                      <div key={pg.page.title} className={i < pages.length - 1 ? 'border-r border-dashed border-guide' : ''}>
+                  <div className="grid" style={{ gridTemplateColumns: `repeat(${morePanel.length}, minmax(0, 1fr))` }}>
+                    {morePanel.map((pg, i) => (
+                      <div key={pg.page.title} className={i < morePanel.length - 1 ? 'border-r border-dashed border-guide' : ''}>
                         <div className="border-b border-dashed border-guide">
                           <MenuLink e={pg.page} dict={dict} />
                         </div>
@@ -388,6 +402,32 @@ export function Header({ dict }: { dict: Dict }) {
           <PixelIcon name="sun" size={16} className="theme-sun" />
         </button>
 
+        <NavigationMenu.Root
+          ref={rRootRef}
+          value={rMenu}
+          onValueChange={onRMenuChange}
+          className="relative hidden lg:flex"
+          delayDuration={80}
+        >
+          <NavigationMenu.List className="flex h-full">
+            <NavigationMenu.Item value="resources">
+              <NavigationMenu.Trigger data-menu="resources" className={`${cell.replace('border-r', 'border-l')} group gap-[0.5rem]`}>
+                <span className="lines">{n.resources}</span>
+                <Chevron />
+              </NavigationMenu.Trigger>
+              <NavigationMenu.Content className="nm-content w-[54rem] max-w-[100vw]">
+                <div className="grid grid-cols-[17rem_1fr]">
+                  <MenuIntro {...n.resourcesIntro} kinds={n.kinds} seed={3} legend={['external']} />
+                  <EntryGrid entries={resources} dict={dict} />
+                </div>
+              </NavigationMenu.Content>
+            </NavigationMenu.Item>
+          </NavigationMenu.List>
+          <div className="absolute top-full z-50 overflow-hidden" style={{ left: rOffset } as CSSProperties}>
+            <NavigationMenu.Viewport className="nm-viewport -ml-px overflow-hidden border border-t-0 border-guide bg-bg" />
+          </div>
+        </NavigationMenu.Root>
+
         <a
           href={links.github}
           target="_blank"
@@ -398,14 +438,9 @@ export function Header({ dict }: { dict: Dict }) {
           <span className="lines">{n.github}</span>
           <span className="sr-only"> {dict.common.external}</span>
         </a>
-        <a
-          href={links.collaboration}
-          target="_blank"
-          rel="noopener noreferrer"
-          className={`${cell} group hidden gap-[0.45rem] border-l md:flex`}
-        >
-          <span className="lines">{n.contribute}</span>
-          <Mark kind="external" label={n.kinds.external} />
+        <a href={links.docs} target="_blank" rel="noopener noreferrer" className={`${cell} group hidden gap-[0.5rem] border-l md:flex`}>
+          <GitBookMark size={18} className="h-auto w-[1.15rem]" />
+          <span className="lines">{n.docs}</span>
           <span className="sr-only"> {dict.common.external}</span>
         </a>
         <Link
@@ -493,7 +528,7 @@ export function Header({ dict }: { dict: Dict }) {
                 </Accordion.Root>
                 {[
                   { label: n.ecosystem, to: href('#ecosystem'), kind: 'section' as const },
-                  { label: n.contribute, to: links.collaboration, kind: 'external' as const },
+                  { label: n.docs, to: links.docs, kind: 'external' as const },
                   { label: n.github, to: links.github, kind: 'external' as const },
                 ].map((r, i) => (
                   <a
