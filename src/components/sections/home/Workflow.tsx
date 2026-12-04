@@ -28,7 +28,7 @@ export function Workflow({ dict }: { dict: Dict }) {
   const w = dict.workflow;
   return (
     <Section id="workflow" label={w.title.join(' ')}>
-      <SplitHeader title={<Lines lines={w.title} />} intro={w.intro} />
+      <SplitHeader title={<Lines lines={w.title} />} intro={<Lines lines={w.intro} />} />
 
       {/* Desktop: particle fans converge on the four steps.
           Geometry (rem, so it follows the fluid root; px values are at 1900px wide):

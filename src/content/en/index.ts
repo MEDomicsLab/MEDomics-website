@@ -35,7 +35,7 @@ export const en = {
     videoBanner: { label: 'Intro video', title: 'Watch MEDomics in a few minutes' },
     overviewItems: [
       { title: 'Layers', text: 'Design, development and deployment. Collaboration throughout.', anchor: 'layers' },
-      { title: 'Reproducible pipelines', text: 'Produce, export and share pipelines.', anchor: 'workflow' },
+      { title: 'Pipelines and code', text: 'Produce, export and share pipelines.', anchor: 'workflow' },
       { title: 'Proofs of concept', text: 'Three clinical questions.', anchor: 'proof' },
       { title: 'Resources', text: 'Docs, videos and community.', anchor: 'resources' },
       { title: 'Ecosystem', text: 'The open-source packages.', anchor: 'ecosystem' },
@@ -196,9 +196,13 @@ export const en = {
   },
 
   workflow: {
-    title: ['Produce and share', 'reproducible pipelines'],
-    intro:
-      'Graphical ML pipelines created in MEDomics can be saved and exported. Collaborators can then import back these pipelines in MEDomics.',
+    title: ['Produce and share', 'reproducible pipelines with code'],
+    /** One sentence per line. */
+    intro: [
+      'Graphical ML pipelines created in MEDomics can be saved and exported.',
+      'Code associated to pipelines can be generated as Jupyter notebooks.',
+      'Collaborators can import pipelines and code in MEDomics.',
+    ],
     inputsLabel: 'Inputs',
     outputsLabel: 'Outputs',
     steps: [
