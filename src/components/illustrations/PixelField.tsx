@@ -17,18 +17,21 @@ function density(t: number) {
  * four sides, with a gutter only between them; the thinning follows the columns that fit, and the
  * leftmost column always keeps a square. The grid runs right to left; cells past the fitted grid
  * are hidden, so they add no tracks. Every cell has a seeded rank, so the server render (a CSS
- * approximation) and the fitted one draw the same pattern.
+ * approximation) and the fitted one draw the same pattern. In a box with rounded right corners
+ * (`roundRight`), the two corner cells stay empty, so the rounding never cuts a square.
  */
 export function PixelField({
   className,
   seed = 1,
   cols = 40,
   rows = 8,
+  roundRight = false,
 }: {
   className?: string;
   seed?: number;
   cols?: number;
   rows?: number;
+  roundRight?: boolean;
 }) {
   const ref = useRef<HTMLDivElement>(null);
 
@@ -55,7 +58,9 @@ export function PixelField({
         const col = Number(c.dataset.c);
         const row = Number(c.dataset.r);
         const rank = Number(c.dataset.v);
-        const inside = col <= nCols && row <= nRows;
+        // column 1 is the right edge (the grid runs right to left); its end cells sit in the rounded corners
+        const corner = roundRight && col === 1 && (row === 1 || row === nRows);
+        const inside = col <= nCols && row <= nRows && !corner;
         c.hidden = !inside || rank >= density(nCols > 1 ? (col - 1) / (nCols - 1) : 0);
         if (!inside) continue;
         for (const e of edges) {
@@ -70,7 +75,7 @@ export function PixelField({
     const ro = new ResizeObserver(fit);
     ro.observe(el);
     return () => ro.disconnect();
-  }, [cols, rows]);
+  }, [cols, rows, roundRight]);
 
   const r = rng(seed);
   const accent = accentPicker(seed);
@@ -86,7 +91,8 @@ export function PixelField({
           data-c={d + 1}
           data-r={y + 1}
           data-v={rank.toFixed(4)}
-          hidden={rank >= density(d / 25)} // server render: as if 26 columns fit
+          // server render: as if 26 columns fit (and the top-right corner kept empty when rounded)
+          hidden={rank >= density(d / 25) || (roundRight && d === 0 && y === 0)}
           className="bg-current"
           style={{ gridColumn: d + 1, gridRow: y + 1, ...(colour ? { backgroundColor: colour } : null) }}
         />,

@@ -9,6 +9,7 @@ import { SmartLink } from '@/components/ui/SmartLink';
 import { Shot } from '@/components/ui/Shot';
 import { GitHubMark } from '@/components/illustrations/GitHubMark';
 import { PixelField } from '@/components/illustrations/PixelField';
+import { TiltGroup } from '@/components/motion/TiltGroup';
 
 export const metadata: Metadata = pageMeta('about', en.about.meta);
 
@@ -116,43 +117,55 @@ export default function AboutPage() {
       <Section id="contributors" label={a.contributorsTitle}>
         <SplitHeader title={a.contributorsTitle} intro={a.contributorsIntro} />
         <div className="container-x mt-10">
-          <ul className="grid gap-px border border-fg bg-fg sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {contributors.map((c) => (
-              <li key={c.login} className="reveal bg-bg">
-                <SmartLink href={`https://github.com/${c.login}`} className="group flex h-full items-center gap-3 p-5">
-                  <GitHubMark size={18} className="flex-none" />
-                  <span className="min-w-0">
-                    <span className="lines block truncate text-[1.0625rem]">{c.name}</span>
-                    {c.name !== c.login && <span className="block truncate font-code text-[0.75rem] text-muted">@{c.login}</span>}
+          {/* floating cards that tilt under the cursor: each link holds still (it is the hover target)
+              and tilts its face, which carries the look (see TiltGroup) */}
+          <TiltGroup>
+            <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+              {contributors.map((c) => (
+                <li key={c.login} className="reveal">
+                  <SmartLink href={`https://github.com/${c.login}`} data-tilt className="group block h-full rounded-[12px]">
+                    <span data-tilt-face className="contrib-card on-blue flex h-full items-center gap-3 rounded-[12px] p-5 text-fg">
+                      <GitHubMark size={18} className="flex-none" />
+                      <span className="min-w-0">
+                        <span className="lines block truncate text-[1.0625rem]">{c.name}</span>
+                        {c.name !== c.login && <span className="block truncate font-code text-[0.75rem] text-muted">@{c.login}</span>}
+                      </span>
+                    </span>
+                  </SmartLink>
+                </li>
+              ))}
+              {/* the open slot, kept distinct: a dashed outline on the page's own colour, with the footer's
+                pixel field, asking who is missing */}
+              <li className={`reveal ${closingSpan(contributors.length)}`}>
+                <SmartLink href={links.collaboration} data-tilt className="group block h-full rounded-[12px]">
+                  <span
+                    data-tilt-face
+                    className="flex h-full min-h-[4.5rem] overflow-hidden rounded-[12px] border border-dashed border-fg bg-bg"
+                  >
+                    <span className="flex min-w-0 items-center gap-3 p-5 pr-6">
+                      <span
+                        aria-hidden
+                        className="flex size-[18px] flex-none items-center justify-center border border-dashed border-fg font-pixel text-[0.75rem] leading-none"
+                      >
+                        ?
+                      </span>
+                      <span className="min-w-0">
+                        <span className="lines block truncate text-[1.0625rem]">{a.contributorsCta.title}</span>
+                        <span className="flex items-center gap-1.5 font-code text-[0.75rem] text-muted">
+                          {a.contributorsCta.text}
+                          <span aria-hidden className="transition-transform duration-300 group-hover:translate-x-1">
+                            →
+                          </span>
+                        </span>
+                      </span>
+                    </span>
+                    {/* its own box beside the text, holding whole squares only (none in the rounded corners) */}
+                    <PixelField seed={13} roundRight className="pointer-events-none min-w-0 flex-1 text-fg" />
                   </span>
                 </SmartLink>
               </li>
-            ))}
-            {/* the open slot: fills the last row with the footer's pixel field and asks who is missing */}
-            <li className={`reveal bg-bg ${closingSpan(contributors.length)}`}>
-              <SmartLink href={links.collaboration} className="group flex h-full min-h-[4.5rem]">
-                <span className="flex min-w-0 items-center gap-3 p-5 pr-6">
-                  <span
-                    aria-hidden
-                    className="flex size-[18px] flex-none items-center justify-center border border-dashed border-fg font-pixel text-[0.75rem] leading-none"
-                  >
-                    ?
-                  </span>
-                  <span className="min-w-0">
-                    <span className="lines block truncate text-[1.0625rem]">{a.contributorsCta.title}</span>
-                    <span className="flex items-center gap-1.5 font-code text-[0.75rem] text-muted">
-                      {a.contributorsCta.text}
-                      <span aria-hidden className="transition-transform duration-300 group-hover:translate-x-1">
-                        →
-                      </span>
-                    </span>
-                  </span>
-                </span>
-                {/* its own box beside the text, holding whole squares only */}
-                <PixelField seed={13} className="pointer-events-none min-w-0 flex-1 text-fg" />
-              </SmartLink>
-            </li>
-          </ul>
+            </ul>
+          </TiltGroup>
           <div className="mt-6 flex justify-end">
             <TertiaryLink href={links.contributors}>{a.contributorsLink}</TertiaryLink>
           </div>
