@@ -9,7 +9,6 @@ import { HeroLayers } from '@/components/sections/home/HeroLayers';
 import { Workflow } from '@/components/sections/home/Workflow';
 import { Proof } from '@/components/sections/home/Proof';
 import { ResourcesBento } from '@/components/sections/home/ResourcesBento';
-import { OpenSource } from '@/components/sections/home/OpenSource';
 import { FaqList } from '@/components/sections/home/Faq';
 import { Contribute } from '@/components/sections/home/Contribute';
 import { Explore } from '@/components/sections/home/Explore';
@@ -45,7 +44,6 @@ export default function Home() {
       <Workflow dict={d} />
       <Proof dict={d} />
       <ResourcesBento dict={d} />
-      <OpenSource dict={d} />
       <Contribute dict={d} />
       <Explore dict={d} />
       <Section id="faq" label={d.faq.title.join(' ')}>

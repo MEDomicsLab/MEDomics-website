@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import type { Release } from '../src/lib/release-utils';
 
 /** Every indexable page of Release 1. Keep in sync with src/app/sitemap.ts (the SEO spec checks it). */
-export const ROUTES = ['/', '/platform/', '/download/', '/ongoing/', '/about/', '/privacy/', '/terms/'];
+export const ROUTES = ['/', '/platform/', '/ecosystem/', '/download/', '/ongoing/', '/about/', '/privacy/', '/terms/'];
 
 /** The canonical origin, read from src/lib/site.ts so the tests follow a domain change. */
 export const SITE_URL = readFileSync('src/lib/site.ts', 'utf8').match(/SITE_URL = '([^']+)'/)![1];

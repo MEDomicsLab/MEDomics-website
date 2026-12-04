@@ -59,6 +59,27 @@ export const links = {
   medimlRepo: 'https://github.com/MEDomicsLab/MEDiml-pkg',
   med3pa: 'https://www.med3pa.app/',
   med3paRepo: 'https://github.com/MEDomicsLab/MED3pa',
+  /** STARHE, the first MEDomics plugin: its release bundles (repository under construction) and the paper it builds on. */
+  starheRepo: 'https://github.com/MEDomicsLab/PLUGIN1-MEDomics-Releases',
+  starhePaper: 'https://doi.org/10.1016/j.jhepr.2025.101510',
   projectBoard: 'https://github.com/orgs/MEDomicsLab/projects/1/views/10',
   supersetSite: 'https://superset.apache.org/',
+  /** External tools integrated into MEDomics (Ecosystem page): each project's own site, else its docs or repository. */
+  tools: {
+    // pycaret.org did not respond when this was written; the official docs did
+    pycaret: 'https://pycaret.gitbook.io/docs',
+    scikitLearn: 'https://scikit-learn.org/',
+    shap: 'https://shap.readthedocs.io/',
+    explainerDashboard: 'https://explainerdashboard.readthedocs.io/',
+    sweetviz: 'https://github.com/fbdesignpro/sweetviz',
+    ydataProfiling: 'https://docs.profiling.ydata.ai/',
+    dtale: 'https://github.com/man-group/dtale',
+    superset: 'https://superset.apache.org/',
+    flower: 'https://flower.ai/',
+    optuna: 'https://optuna.org/',
+    mongodb: 'https://www.mongodb.com/',
+    jupyter: 'https://jupyter.org/',
+    electron: 'https://www.electronjs.org/',
+    react: 'https://react.dev/',
+  },
 } as const;

@@ -109,9 +109,9 @@ test.describe('hero pipeline scene', () => {
 
 test.describe('ambient animations', () => {
   test('the ecosystem tree carries pixels that move along its branches', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/ecosystem/');
     await settle(page);
-    await page.locator('#ecosystem [data-branch]').first().scrollIntoViewIfNeeded();
+    await page.locator('#packages [data-branch]').first().scrollIntoViewIfNeeded();
     const positions = () =>
       page
         .locator('.tree-pulse')
@@ -134,10 +134,12 @@ test.describe('ambient animations', () => {
   test.describe('with reduced motion', () => {
     test.use({ reducedMotion: 'reduce' });
     test('the tree has no moving pixels and the fans hold still', async ({ page }) => {
+      await page.goto('/ecosystem/');
+      await settle(page);
+      await page.locator('#packages').scrollIntoViewIfNeeded();
+      await expect(page.locator('.tree-pulse')).toHaveCount(0);
       await page.goto('/');
       await settle(page);
-      await page.locator('#ecosystem').scrollIntoViewIfNeeded();
-      await expect(page.locator('.tree-pulse')).toHaveCount(0);
       const canvas = page.locator('#workflow canvas');
       await canvas.scrollIntoViewIfNeeded();
       const first = await canvas.evaluate((c: HTMLCanvasElement) => c.toDataURL());

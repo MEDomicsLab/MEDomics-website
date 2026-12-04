@@ -101,7 +101,7 @@ type Kind = 'section' | 'page' | 'external';
 const MARK: Record<Kind, string> = { section: '#', page: '→', external: '↗' };
 
 /** Panel widths in rem, so each panel can be kept inside the viewport before it renders. */
-const PANEL_REM: Record<string, number> = { overview: 52, platform: 60, resources: 54, more: 50 };
+const PANEL_REM: Record<string, number> = { overview: 52, platform: 60, ecosystem: 52, resources: 54, more: 50 };
 
 function Mark({ kind, label, className = '' }: { kind: Kind; label: string; className?: string }) {
   return (
@@ -295,6 +295,15 @@ export function Header({ dict }: { dict: Dict }) {
       to: href(`platform#${it.anchor}`),
     })),
   ];
+  const ecosystem: Entry[] = [
+    { kind: 'page', title: n.ecosystemPage.title, text: n.ecosystemPage.text, to: href('ecosystem'), current: on('ecosystem') },
+    ...n.ecosystemItems.map((it) => ({
+      kind: 'section' as const,
+      title: it.title,
+      text: it.text,
+      to: href(`ecosystem#${it.anchor}`),
+    })),
+  ];
   const resources: Entry[] = n.resourcesItems.map((it) => ({
     kind: 'external',
     title: it.title,
@@ -374,12 +383,17 @@ export function Header({ dict }: { dict: Dict }) {
               </NavigationMenu.Content>
             </NavigationMenu.Item>
 
-            <NavigationMenu.Item>
-              <NavigationMenu.Link asChild>
-                <Link href={href('#ecosystem')} className={`${cell} group`}>
-                  <span className="lines">{n.ecosystem}</span>
-                </Link>
-              </NavigationMenu.Link>
+            <NavigationMenu.Item value="ecosystem">
+              <NavigationMenu.Trigger data-menu="ecosystem" className={`${cell} group gap-[0.5rem]`}>
+                <span className="lines">{n.ecosystem}</span>
+                <Chevron />
+              </NavigationMenu.Trigger>
+              <NavigationMenu.Content className="nm-content w-[52rem] max-w-[100vw]">
+                <div className="grid grid-cols-[17rem_1fr]">
+                  <MenuIntro {...n.ecosystemIntro} kinds={n.kinds} seed={11} legend={['page', 'section']} />
+                  <EntryGrid entries={ecosystem} dict={dict} />
+                </div>
+              </NavigationMenu.Content>
             </NavigationMenu.Item>
 
             <NavigationMenu.Item>
@@ -529,6 +543,7 @@ export function Header({ dict }: { dict: Dict }) {
                   {[
                     { key: 'overview', label: n.overview, items: overview },
                     { key: 'platform', label: n.platform, items: platform },
+                    { key: 'ecosystem', label: n.ecosystem, items: ecosystem },
                     { key: 'resources', label: n.resources, items: resources },
                     ...pages.map((pg) => ({ key: pg.page.to, label: pg.page.title, items: [pg.page, ...pg.sections] as Entry[] })),
                   ].map((g, gi) => (
@@ -568,7 +583,6 @@ export function Header({ dict }: { dict: Dict }) {
                   ))}
                 </Accordion.Root>
                 {[
-                  { label: n.ecosystem, to: href('#ecosystem'), kind: 'section' as const },
                   { label: n.docs, to: links.docs, kind: 'external' as const },
                   { label: n.github, to: links.github, kind: 'external' as const },
                 ].map((r, i) => (
@@ -576,7 +590,8 @@ export function Header({ dict }: { dict: Dict }) {
                     key={r.label}
                     href={r.to}
                     className="sheet-row flex items-center justify-between border-b border-guide px-5 py-4 text-[15px]"
-                    style={{ '--i': i + 3 + pages.length } as CSSProperties}
+                    // after the 4 menu groups and one group per page
+                    style={{ '--i': i + 4 + pages.length } as CSSProperties}
                     {...(r.kind === 'external' ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
                   >
                     <span>

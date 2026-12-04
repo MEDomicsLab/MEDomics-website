@@ -20,16 +20,11 @@ test.describe('desktop header', () => {
     await page.goto('/');
     await settle(page);
     const targets = new Set<string>();
-    for (const name of ['Overview', 'Platform', 'More']) {
+    for (const name of ['Overview', 'Platform', 'Ecosystem', 'More']) {
       await header(page).getByRole('button', { name }).click();
       for (const h of await page.locator('.nm-viewport a').evaluateAll((as) => as.map((a) => a.getAttribute('href')!))) targets.add(h);
       await page.keyboard.press('Escape');
     }
-    targets.add(
-      (await header(page)
-        .getByRole('link', { name: /Ecosystem/ })
-        .getAttribute('href')) as string,
-    );
     expect(targets.size).toBeGreaterThan(20);
     for (const t of targets) {
       const [path, hash] = t.split('#');
@@ -54,12 +49,30 @@ test.describe('desktop header', () => {
   test('a #hash link from another page lands on its home section', async ({ page }) => {
     await page.goto('/about/');
     await settle(page);
-    await header(page)
-      .getByRole('link', { name: /Ecosystem/ })
+    await header(page).getByRole('button', { name: 'Overview' }).click();
+    await page
+      .locator('.nm-viewport')
+      .getByRole('link', { name: /^Contribute/ })
       .click();
-    await expect(page).toHaveURL(/^https?:\/\/[^/]+\/#ecosystem$/);
+    await expect(page).toHaveURL(/^https?:\/\/[^/]+\/#contribute$/);
     await expect
-      .poll(() => page.evaluate(() => Math.round(document.getElementById('ecosystem')!.getBoundingClientRect().top)), { timeout: 8_000 })
+      .poll(() => page.evaluate(() => Math.round(document.getElementById('contribute')!.getBoundingClientRect().top)), { timeout: 8_000 })
+      .toBeLessThan(120);
+  });
+
+  test('the Ecosystem menu leads to the page and to each of its sections', async ({ page }) => {
+    await page.goto('/');
+    await settle(page);
+    await header(page).getByRole('button', { name: 'Ecosystem' }).click();
+    const panel = page.locator('.nm-viewport');
+    await expect(panel.locator('a[href="/ecosystem/"]')).toBeVisible();
+    for (const anchor of ['packages', 'plugins', 'tools']) {
+      await expect(panel.locator(`a[href="/ecosystem/#${anchor}"]`)).toBeVisible();
+    }
+    await panel.locator('a[href="/ecosystem/#plugins"]').click();
+    await expect(page).toHaveURL(/\/ecosystem\/#plugins$/);
+    await expect
+      .poll(() => page.evaluate(() => Math.round(document.getElementById('plugins')!.getBoundingClientRect().top)), { timeout: 8_000 })
       .toBeLessThan(120);
   });
 
@@ -119,7 +132,7 @@ test.describe('desktop header', () => {
       // re-measure once scrolled (images and reveals above can still shift the section)
       await scrollToY(page, await target());
     };
-    await under('#ecosystem');
+    await under('#contribute');
     await expect(html).toHaveAttribute('data-nav-on-blue', '');
     await under('#faq');
     await expect(html).not.toHaveAttribute('data-nav-on-blue', '');
@@ -149,7 +162,9 @@ test.describe('phone menu', () => {
     await expect(sheet.locator('a[href="/platform/#design"]')).toBeVisible();
     await sheet.getByRole('button', { name: 'About' }).click();
     await expect(sheet.getByRole('link', { name: 'About' })).toHaveAttribute('href', '/about/');
-    await expect(sheet.getByRole('link', { name: /Ecosystem/ })).toHaveAttribute('href', '/#ecosystem');
+    await sheet.getByRole('button', { name: 'Ecosystem' }).click();
+    await expect(sheet.locator('a[href="/ecosystem/"]')).toBeVisible();
+    await expect(sheet.locator('a[href="/ecosystem/#plugins"]')).toBeVisible();
     await expect(sheet.getByRole('link', { name: 'Download' }).last()).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(sheet).toBeHidden();

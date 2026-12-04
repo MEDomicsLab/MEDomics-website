@@ -117,24 +117,6 @@ export default function AboutPage() {
           </div>
         </div>
       </Section>
-
-      <Section id="tools" label={a.toolsTitle}>
-        <SplitHeader title={a.toolsTitle} intro={a.toolsIntro} />
-        <div className="container-x mt-10">
-          <ul className="flex flex-wrap gap-2">
-            {a.tools.map((t) => (
-              <li key={t} className="border border-fg px-3 py-2 font-pixel text-[0.8125rem]">
-                {t}
-              </li>
-            ))}
-          </ul>
-          <div className="mt-10">
-            <Button href={links.collaboration} icon={<GitHubMark size={13} />}>
-              {a.contribute}
-            </Button>
-          </div>
-        </div>
-      </Section>
     </>
   );
 }

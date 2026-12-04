@@ -38,9 +38,8 @@ export const en = {
       { title: 'Pipelines and code', text: 'Produce, export and share pipelines.', anchor: 'workflow' },
       { title: 'Proofs of concept', text: 'Three clinical questions.', anchor: 'proof' },
       { title: 'Resources', text: 'Docs, videos and community.', anchor: 'resources' },
-      { title: 'Ecosystem', text: 'The open-source packages.', anchor: 'ecosystem' },
       { title: 'Contribute', text: 'From your first branch to a merged pull request.', anchor: 'contribute' },
-      { title: 'Other pages', text: 'Platform, download, ongoing work and about.', anchor: 'explore' },
+      { title: 'Other pages', text: 'Platform, ecosystem, download, ongoing work and about.', anchor: 'explore' },
       { title: 'FAQ', text: 'Frequently asked questions.', anchor: 'faq' },
     ],
     platform: 'Platform',
@@ -103,11 +102,20 @@ export const en = {
           { title: 'History', anchor: 'history' },
           { title: 'Team & partners', anchor: 'team' },
           { title: 'Contributors', anchor: 'contributors' },
-          { title: 'Open-source tools', anchor: 'tools' },
         ],
       },
     ],
     ecosystem: 'Ecosystem',
+    ecosystemIntro: {
+      title: 'Ecosystem page',
+      text: 'What MEDomicsLab builds around the platform, and the tools MEDomics integrates.',
+    },
+    ecosystemPage: { title: 'Ecosystem overview', text: 'Packages, plugins and external tools.' },
+    ecosystemItems: [
+      { title: 'MEDomics packages', text: 'MEDfl, MEDiml and MED3pa.', anchor: 'packages' },
+      { title: 'MEDomics plugins', text: 'Coming soon, starting with STARHE.', anchor: 'plugins' },
+      { title: 'External tools', text: 'Superset, PyCaret and more.', anchor: 'tools' },
+    ],
     docs: 'Documentation',
     about: 'About',
     download: 'Download',
@@ -284,51 +292,126 @@ export const en = {
     all: 'All documentation',
   },
 
-  openSource: {
-    title: ['The MEDomics', 'ecosystem'],
-    intro:
-      'MEDomics is open-source and released under the GPL-3.0 license. Its building blocks are comprised of standalone open-source packages that can also be used on their own.',
-    root: 'medomics/',
-    /** The mother application; `packages` are its daughter apps, drawn one level deeper in the tree. */
-    platform: {
-      name: 'MEDomics',
-      tag: 'Core platform',
-      text: 'The desktop platform: an Electron and React client with Node, Go and Python services.',
-      primary: { label: 'GitHub', href: links.github },
-      secondary: { label: 'Releases', href: links.releases },
-      icon: 'cube',
+  /** The /ecosystem/ page: what MEDomicsLab builds around MEDomics, then the third-party tools it integrates. */
+  ecosystem: {
+    meta: {
+      title: 'Ecosystem',
+      description: 'The packages and plugins MEDomicsLab develops around MEDomics, and the open-source tools the platform integrates.',
     },
-    packages: [
+    title: ['The MEDomics', 'ecosystem.'],
+    intro:
+      'Everything in the MEDomics ecosystem is developed by MEDomicsLab, and it grows as new packages and plugins join the platform. The open-source tools that MEDomics integrates, such as Apache Superset and PyCaret, are developed by others: they are listed at the end of this page.',
+    /** The key under the intro: what each kind of building block is, each linking to its section. */
+    kindsLabel: 'Kinds of building blocks',
+    kinds: [
       {
-        name: 'MEDfl',
-        text: 'Federated learning for tabular medical data, built on Flower and Optuna, with optional differential privacy.',
-        primary: { label: 'GitHub', href: links.medflRepo },
-        secondary: { label: 'medfl.app', href: links.medfl },
-        icon: 'network',
+        anchor: 'packages',
+        title: 'Package',
+        by: 'By MEDomicsLab',
+        text: 'Both an integration with MEDomics and a standalone application: use it inside the platform, or on its own.',
       },
       {
-        name: 'MEDiml',
-        text: 'Radiomics processing and feature extraction, also available as a standalone application.',
-        primary: { label: 'GitHub', href: links.medimlRepo },
-        secondary: { label: 'mediml.app', href: links.mediml },
-        icon: 'disk',
+        anchor: 'plugins',
+        title: 'Plugin',
+        by: 'By MEDomicsLab',
+        text: 'An extension of MEDomics, with no external application: it adds features from inside the platform.',
       },
       {
-        name: 'MED3pa',
-        tag: 'In progress',
-        text: 'Reliability analysis for deployed models: covariate shift, uncertainty and problematic profiles. Graphical integration is upcoming.',
-        primary: { label: 'GitHub', href: links.med3paRepo },
-        secondary: { label: 'med3pa.app', href: links.med3pa },
-        icon: 'shield',
+        anchor: 'tools',
+        title: 'External tool',
+        by: 'By others',
+        text: 'Open-source software developed outside MEDomicsLab and integrated into MEDomics.',
       },
     ],
+    /** The ecosystem tree, as it stood on the home page: the platform (mother) and its packages (daughters). */
+    packages: {
+      title: ['MEDomics', 'packages'],
+      intro:
+        'MEDomics is open-source and released under the GPL-3.0 license. Its building blocks are comprised of standalone open-source packages that can also be used on their own.',
+      root: 'medomics/',
+      /** The mother application; `items` are its daughter apps, drawn one level deeper in the tree. */
+      platform: {
+        name: 'MEDomics',
+        tag: 'Core platform',
+        text: 'The desktop platform: an Electron and React client with Node, Go and Python services.',
+        primary: { label: 'GitHub', href: links.github },
+        secondary: { label: 'Releases', href: links.releases },
+        icon: 'cube',
+      },
+      items: [
+        {
+          name: 'MEDfl',
+          text: 'Federated learning for tabular medical data, built on Flower and Optuna, with optional differential privacy.',
+          primary: { label: 'GitHub', href: links.medflRepo },
+          secondary: { label: 'medfl.app', href: links.medfl },
+          icon: 'network',
+        },
+        {
+          name: 'MEDiml',
+          text: 'Radiomics processing and feature extraction, also available as a standalone application.',
+          primary: { label: 'GitHub', href: links.medimlRepo },
+          secondary: { label: 'mediml.app', href: links.mediml },
+          icon: 'disk',
+        },
+        {
+          name: 'MED3pa',
+          tag: 'In progress',
+          text: 'Reliability analysis for deployed models: covariate shift, uncertainty and problematic profiles. Graphical integration is upcoming.',
+          primary: { label: 'GitHub', href: links.med3paRepo },
+          secondary: { label: 'med3pa.app', href: links.med3pa },
+          icon: 'shield',
+        },
+      ],
+    },
+    plugins: {
+      title: ['MEDomics', 'plugins'],
+      intro:
+        'A plugin extends MEDomics from the inside: it adds features to the platform, with no external application of its own. Plugins are coming soon.',
+      items: [
+        {
+          name: 'STARHE',
+          badge: 'In development',
+          icon: 'flask',
+          text: 'The first MEDomics plugin. It builds on research on ultrasound-based deep learning models for the risk stratification and early detection of hepatocellular carcinoma (HCC).',
+          repo: { label: 'GitHub', href: links.starheRepo, note: 'Repository under construction' },
+          paper: {
+            label: 'Paper · JHEP Reports · 2025',
+            title: 'Improving risk stratification and detection of early HCC using ultrasound-based deep learning models',
+            href: links.starhePaper,
+          },
+        },
+      ],
+      /** a dashed placeholder beside the plugins, until there are more of them */
+      next: { title: 'More plugins to come', text: 'New plugins will appear here as they are developed.' },
+    },
+    /** Moved from the About page ("Standing on open source"). */
+    tools: {
+      title: 'External tools',
+      intro:
+        'Open-source projects developed by others and integrated into MEDomics. MEDomics relies on these projects. Thank you to their maintainers.',
+      list: [
+        { name: 'PyCaret', href: links.tools.pycaret },
+        { name: 'scikit-learn', href: links.tools.scikitLearn },
+        { name: 'SHAP', href: links.tools.shap },
+        { name: 'ExplainerDashboard', href: links.tools.explainerDashboard },
+        { name: 'SweetViz', href: links.tools.sweetviz },
+        { name: 'ydata-profiling', href: links.tools.ydataProfiling },
+        { name: 'D-Tale', href: links.tools.dtale },
+        { name: 'Apache Superset', href: links.tools.superset },
+        { name: 'Flower', href: links.tools.flower },
+        { name: 'Optuna', href: links.tools.optuna },
+        { name: 'MongoDB', href: links.tools.mongodb },
+        { name: 'Jupyter', href: links.tools.jupyter },
+        { name: 'Electron', href: links.tools.electron },
+        { name: 'React', href: links.tools.react },
+      ],
+    },
   },
 
   /** Summarized, in our own words, from the documentation's Contributing page (links.collaboration). */
   contributing: {
     title: ['Contribute', 'to MEDomics'],
-    intro:
-      'MEDomics is built in the open. Fixes, features and documentation all reach the platform the same way: a reviewed pull request into the develop branch on GitHub.',
+    intro: 'MEDomics is an open-source project developed by the community. We are always looking for collaborators.',
     pathsLabel: 'Two ways in',
     paths: [
       {
@@ -376,7 +459,7 @@ export const en = {
   explore: {
     title: ['More to discover', 'beyond this page'],
     intro:
-      'The home page is only the start. Four more pages go deeper: the platform module by module, the installers, what the team is building next, and the people behind MEDomics.',
+      'The home page is only the start. Five more pages go deeper: the platform module by module, the ecosystem around it, the installers, what the team is building next, and the people behind MEDomics.',
     visit: 'Visit the page',
     pages: [
       {
@@ -386,6 +469,14 @@ export const en = {
         highlights: ['Design, development and deployment layers', 'Guardrails on the canvas', 'File types and built-in tools'],
         tone: 'blue',
         face: 'canvas',
+      },
+      {
+        path: 'ecosystem',
+        title: 'Ecosystem',
+        text: 'The packages and plugins MEDomicsLab develops around the platform, and the open-source tools MEDomics integrates.',
+        highlights: ['MEDomics packages', 'MEDomics plugins', 'External tools'],
+        tone: 'yellow',
+        face: 'tree',
       },
       {
         path: 'download',
@@ -406,8 +497,8 @@ export const en = {
       {
         path: 'about',
         title: 'About',
-        text: 'The history of MEDomics, the team and partners who build and support it, and the open-source tools it relies on.',
-        highlights: ['History', 'Team and partners', 'Open-source tools'],
+        text: 'The history of MEDomics, the team and partners who build and support it, and everyone who has contributed to it.',
+        highlights: ['History', 'Team and partners', 'Contributors'],
         tone: 'red',
         face: 'form',
       },
@@ -498,7 +589,7 @@ export const en = {
         title: 'Product',
         links: [
           { label: 'Platform', href: 'platform' },
-          { label: 'Ecosystem', href: '#ecosystem' },
+          { label: 'Ecosystem', href: 'ecosystem' },
           { label: 'Download', href: 'download' },
           { label: 'Ongoing developments', href: 'ongoing' },
           { label: 'Release notes', href: links.releases },
@@ -791,7 +882,7 @@ export const en = {
   },
 
   about: {
-    meta: { title: 'About', description: 'Who builds MEDomics, who supports it, and the open-source tools it relies on.' },
+    meta: { title: 'About', description: 'Who builds MEDomics, who supports it, and everyone who has contributed to it.' },
     title: ['Built by researchers,', 'for researchers.'],
     intro:
       'MEDomics is developed to bring clinicians and computer scientists onto the same platform, so that heterogeneous medical data can become personalized, trustworthy predictive models.',
@@ -845,25 +936,6 @@ export const en = {
       { name: 'Mariem Kallel', login: 'mariemkallel16' },
     ],
     contributorsLink: 'See the contributors on GitHub',
-    toolsTitle: 'Standing on open source',
-    toolsIntro: 'MEDomics relies on these projects. Thank you to their maintainers.',
-    tools: [
-      'PyCaret',
-      'scikit-learn',
-      'SHAP',
-      'ExplainerDashboard',
-      'SweetViz',
-      'ydata-profiling',
-      'D-Tale',
-      'Apache Superset',
-      'Flower',
-      'Optuna',
-      'MongoDB',
-      'Jupyter',
-      'Electron',
-      'React',
-    ],
-    contribute: 'Contribute on GitHub',
   },
 
   legal: {

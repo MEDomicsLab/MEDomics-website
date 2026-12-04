@@ -9,7 +9,8 @@ import { TreePulses } from '@/components/motion/TreePulses';
 import { LogoMark } from '@/components/illustrations/LogoMark';
 import { cn } from '@/lib/cn';
 
-type App = Dict['openSource']['platform'] | Dict['openSource']['packages'][number];
+type Content = Dict['ecosystem']['packages'];
+type App = Content['platform'] | Content['items'][number];
 
 /*
  * Tree geometry. Every level uses the same step: an item's icon sits ROW_PAD right of its trunk,
@@ -25,13 +26,12 @@ const TRUNK_TO_ICON = 'left-[-2rem] lg:left-[-3rem]'; // from the title cell bac
 const ICON = 24; // px; the stem and CHILD_INDENT use its half (12px), in px since the root font size is fluid
 const CHILD_INDENT = 'ml-[calc(2rem+12px)] lg:ml-[calc(3rem+12px)]'; // ROW_PAD + half the icon
 
-/** Ecosystem tree inside a browser-window mock, on blue: the MEDomics platform and its packages. */
-export function OpenSource({ dict }: { dict: Dict }) {
-  const o = dict.openSource;
+/** The ecosystem tree inside a browser-window mock, on blue: the MEDomics platform (mother) and its packages (daughters). */
+export function Packages({ content: o }: { content: Content }) {
   const p = o.platform;
-  const last = o.packages.length - 1;
+  const last = o.items.length - 1;
   return (
-    <Section tone="blue" id="ecosystem" label={o.title.join(' ')}>
+    <Section tone="blue" id="packages" label={o.title.join(' ')}>
       <SplitHeader title={<Lines lines={o.title} />} intro={o.intro} />
       <div className="container-x mt-12">
         <WindowFrame shadow className="reveal" title="github.com/MEDomicsLab">
@@ -67,7 +67,7 @@ export function OpenSource({ dict }: { dict: Dict }) {
 
                   {/* the daughter apps */}
                   <ul className={CHILD_INDENT}>
-                    {o.packages.map((it, i) => (
+                    {o.items.map((it, i) => (
                       <li key={it.name} className={cn('relative overflow-hidden lg:items-center', ROW_GRID, ROW_PAD)}>
                         {/* trunk: runs the full height of every item but the last, which stops at its branch */}
                         {i < last && <span aria-hidden className={cn(TRUNK, 'inset-y-0 left-0')} />}

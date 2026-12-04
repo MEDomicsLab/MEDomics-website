@@ -52,7 +52,7 @@ const rectTop = (z: number, x: number, y: number, w: number, d: number, fill = '
 );
 
 /* ───────── top-face sketches for a 200×200 plate ───────── */
-export type Face = 'table' | 'canvas' | 'network' | 'form' | 'shap' | 'play';
+export type Face = 'table' | 'canvas' | 'network' | 'form' | 'shap' | 'play' | 'tree';
 
 export function FaceDrawing({ face, z }: { face: Face; z: number }) {
   switch (face) {
@@ -173,6 +173,37 @@ export function FaceDrawing({ face, z }: { face: Face; z: number }) {
           ])}
           {[140, 104, 80, 58, 40].map((w, i) => (
             <g key={i}>{rectTop(z, 40, 30 + i * 30, w, 16, i === 0 ? 'currentColor' : 'none')}</g>
+          ))}
+        </g>
+      );
+    case 'tree':
+      // the ecosystem tree: a root, the platform (solid) and its packages one level deeper
+      return (
+        <g>
+          {rectTop(z, 24, 24, 24, 24, 'currentColor')}
+          {line(
+            z,
+            [
+              [36, 48],
+              [36, 80],
+              [56, 80],
+            ],
+            { strokeDasharray: '2 3' },
+          )}
+          {rectTop(z, 56, 70, 104, 20, 'currentColor')}
+          {[114, 142, 170].map((y) => (
+            <g key={y}>
+              {line(
+                z,
+                [
+                  [72, 90],
+                  [72, y],
+                  [92, y],
+                ],
+                { strokeDasharray: '2 3' },
+              )}
+              {rectTop(z, 92, y - 9, 72, 18)}
+            </g>
           ))}
         </g>
       );

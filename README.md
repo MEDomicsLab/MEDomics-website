@@ -112,15 +112,15 @@ npm run test:a11y         # axe-core only (WCAG 2.2 A/AA, colour contrast includ
 npm run test:seo          # metadata, canonical URLs, JSON-LD, sitemap, robots, no-JS rendering
 ```
 
-| Spec         | What it guarantees                                                                                                                                                                                                |
-| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `smoke`      | Every page returns 200 with no console errors or failed requests; old `/en/…` URLs → `/…`; trailing-slash redirects; branded `noindex` 404                                                                        |
-| `seo`        | One unique title and description per page, canonical URL, reachable OG image, JSON-LD version = latest release, sitemap = exactly the pages, readable without JavaScript                                          |
-| `a11y`       | No serious or critical axe violation on any page, desktop and phone                                                                                                                                               |
-| `navigation` | Mega-menu, Escape and focus return, header palette over blue sections, skip link, phone sheet, new pages open at the top                                                                                          |
-| `home`       | The pinned hero steps through the four layers **and reverses**, layer headings jump back, the pipeline scene plays, finishes and rewinds, tree pixels and particle fans move, reduced-motion fallbacks are static |
-| `download`   | Installer links match the latest release, the version picker swaps them, the release card names the version                                                                                                       |
-| `layout`     | No horizontal overflow from 320 to 1905 px with motion on and off; buttons ≥ 44 px tall on phones                                                                                                                 |
+| Spec         | What it guarantees                                                                                                                                                                                                                    |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `smoke`      | Every page returns 200 with no console errors or failed requests; old `/en/…` URLs → `/…`; trailing-slash redirects; branded `noindex` 404                                                                                            |
+| `seo`        | One unique title and description per page, canonical URL, reachable OG image, JSON-LD version = latest release, sitemap = exactly the pages, readable without JavaScript                                                              |
+| `a11y`       | No serious or critical axe violation on any page, desktop and phone                                                                                                                                                                   |
+| `navigation` | Mega-menu, Escape and focus return, header palette over blue sections, skip link, phone sheet, new pages open at the top                                                                                                              |
+| `home`       | The pinned hero steps through the four layers **and reverses**, layer headings jump back, the pipeline scene plays, finishes and rewinds, the ecosystem tree's pixels and the particle fans move, reduced-motion fallbacks are static |
+| `download`   | Installer links match the latest release, the version picker swaps them, the release card names the version                                                                                                                           |
+| `layout`     | No horizontal overflow from 320 to 1905 px with motion on and off; buttons ≥ 44 px tall on phones                                                                                                                                     |
 
 Tests run against the static export served by [`scripts/serve.mjs`](scripts/serve.mjs), which applies `vercel.json` (redirects, trailing slashes, 404), so they test what Vercel serves.
 
@@ -174,7 +174,7 @@ src/components/
   motion/      SmoothScroll (Lenis), RollingText, Reveals, DrawBox, Masks, TreePulses
   canvas/      FallingBlocks (hero board), ParticleFans (workflow)
   illustrations/  iso/ (isometric kit), pixel/ (bitmap icons), LogoMark, GitHubMark, PixelBoardStrip…
-  sections/    home/ (HeroLayers, PipelineScene, Workflow, Proof, ResourcesBento, OpenSource, Contribute, Explore, Faq, SocialStrip), download/, platform/, LegalPage
+  sections/    home/ (HeroLayers, PipelineScene, Workflow, Proof, ResourcesBento, Contribute, Explore, Faq, SocialStrip), ecosystem/ (Packages), download/, platform/, LegalPage
   ui/          Button (+ PixelFill), SmartLink, Shot (picture) + WindowFrame
 src/content/   en/ (all copy), links.ts, releases.json (+ _schemas/), images.json, fans.ts
 src/lib/       url, fill, site (SEO), releases, iso projection, seeded RNG, motion gates, dissolve, lenis, gsap (lazy)

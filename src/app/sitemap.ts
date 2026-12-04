@@ -3,7 +3,7 @@ import { SITE_URL } from '@/lib/site';
 
 export const dynamic = 'force-static';
 
-const PAGES = ['', 'platform', 'download', 'ongoing', 'about', 'privacy', 'terms'];
+const PAGES = ['', 'platform', 'ecosystem', 'download', 'ongoing', 'about', 'privacy', 'terms'];
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return PAGES.map((p) => ({
