@@ -4,6 +4,7 @@ import { pageMeta, SITE_URL } from '@/lib/site';
 import { latest, version, formatDate, installers } from '@/lib/releases';
 import { links } from '@/content/links';
 import { Section, SplitHeader, Lines } from '@/components/layout/Section';
+import { SmartLink } from '@/components/ui/SmartLink';
 import { UpdateToast } from '@/components/layout/UpdateToast';
 import { HeroLayers } from '@/components/sections/home/HeroLayers';
 import { Workflow } from '@/components/sections/home/Workflow';
@@ -47,7 +48,18 @@ export default function Home() {
       <Contribute dict={d} />
       <Explore dict={d} />
       <Section id="faq" label={d.faq.title.join(' ')}>
-        <SplitHeader title={<Lines lines={d.faq.title} />} intro={d.faq.intro} />
+        <SplitHeader
+          title={<Lines lines={d.faq.title} />}
+          intro={
+            <>
+              {d.faq.intro.before}
+              <SmartLink href={links.issues} className="underline decoration-1 underline-offset-4 hover:decoration-2">
+                {d.faq.intro.link}
+              </SmartLink>
+              {d.faq.intro.after}
+            </>
+          }
+        />
         <div className="container-x mt-12">
           <FaqList categories={d.faq.categories} />
         </div>

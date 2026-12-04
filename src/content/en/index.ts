@@ -507,7 +507,12 @@ export const en = {
 
   faq: {
     title: ['Frequently asked', 'questions'],
-    intro: 'Can’t find what you need? Ask the community on Discord or open an issue on GitHub.',
+    /** The intro carries a link on "open an issue" (links.issues). */
+    intro: {
+      before: 'Can’t find what you need? Ask the community on Discord or ',
+      link: 'open an issue',
+      after: ' on GitHub.',
+    },
     categories: [
       {
         name: 'General',

@@ -119,6 +119,7 @@ function MenuIntro({
   seed,
   legend,
   children,
+  footer,
 }: {
   title: string;
   text: string;
@@ -126,6 +127,8 @@ function MenuIntro({
   seed: number;
   legend: Kind[];
   children?: React.ReactNode;
+  /** takes the place of the pixel mosaic at the bottom of the column */
+  footer?: React.ReactNode;
 }) {
   return (
     <div className="flex flex-col justify-between border-r border-guide p-6">
@@ -144,7 +147,7 @@ function MenuIntro({
         </ul>
         {children}
       </div>
-      <PixelMosaic className="mt-6 h-[4rem] w-full" seed={seed} />
+      {footer ?? <PixelMosaic className="mt-6 h-[4rem] w-full" seed={seed} />}
     </div>
   );
 }
@@ -351,15 +354,22 @@ export function Header({ dict }: { dict: Dict }) {
               </NavigationMenu.Trigger>
               <NavigationMenu.Content className="nm-content w-[52rem] max-w-[100vw]">
                 <div className="grid grid-cols-[17rem_1fr]">
-                  <MenuIntro {...n.overviewIntro} kinds={n.kinds} seed={5} legend={['section']}>
-                    <VideoBanner
-                      {...n.videoBanner}
-                      onOpen={() => {
-                        setMenu('');
-                        setVideo(true);
-                      }}
-                    />
-                  </MenuIntro>
+                  {/* the intro video banner sits at the bottom, in place of the pixel mosaic */}
+                  <MenuIntro
+                    {...n.overviewIntro}
+                    kinds={n.kinds}
+                    seed={5}
+                    legend={['section']}
+                    footer={
+                      <VideoBanner
+                        {...n.videoBanner}
+                        onOpen={() => {
+                          setMenu('');
+                          setVideo(true);
+                        }}
+                      />
+                    }
+                  />
                   <EntryGrid entries={overview} dict={dict} />
                 </div>
               </NavigationMenu.Content>
