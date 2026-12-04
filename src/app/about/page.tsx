@@ -7,8 +7,24 @@ import { Button, TertiaryLink } from '@/components/ui/Button';
 import { SmartLink } from '@/components/ui/SmartLink';
 import { Shot } from '@/components/ui/Shot';
 import { GitHubMark } from '@/components/illustrations/GitHubMark';
+import { PixelField } from '@/components/illustrations/PixelField';
 
 export const metadata: Metadata = pageMeta('about', en.about.meta);
+
+/**
+ * Columns the closing tile spans so the contributors grid ends on a full row (2, 3 and 4 columns
+ * from sm, lg and xl): whatever the last row leaves free, or a whole row of its own when it is full.
+ * Literal class names, so Tailwind keeps them.
+ */
+const SPAN = {
+  sm: ['', 'sm:col-span-1', 'sm:col-span-2'],
+  lg: ['', 'lg:col-span-1', 'lg:col-span-2', 'lg:col-span-3'],
+  xl: ['', 'xl:col-span-1', 'xl:col-span-2', 'xl:col-span-3', 'xl:col-span-4'],
+} as const;
+const free = (n: number, cols: number) => cols - (n % cols); // = cols when the last row is full
+function closingSpan(n: number) {
+  return `${SPAN.sm[free(n, 2)]} ${SPAN.lg[free(n, 3)]} ${SPAN.xl[free(n, 4)]}`;
+}
 
 type Person = { name: string; role: string; href?: string };
 
@@ -111,6 +127,30 @@ export default function AboutPage() {
                 </SmartLink>
               </li>
             ))}
+            {/* the open slot: fills the last row with the footer's pixel field and asks who is missing */}
+            <li className={`reveal bg-bg ${closingSpan(a.contributors.length)}`}>
+              <SmartLink href={links.collaboration} className="group flex h-full min-h-[4.5rem]">
+                <span className="flex min-w-0 items-center gap-3 p-5 pr-6">
+                  <span
+                    aria-hidden
+                    className="flex size-[18px] flex-none items-center justify-center border border-dashed border-fg font-pixel text-[0.75rem] leading-none"
+                  >
+                    ?
+                  </span>
+                  <span className="min-w-0">
+                    <span className="lines block truncate text-[1.0625rem]">{a.contributorsCta.title}</span>
+                    <span className="flex items-center gap-1.5 font-code text-[0.75rem] text-muted">
+                      {a.contributorsCta.text}
+                      <span aria-hidden className="transition-transform duration-300 group-hover:translate-x-1">
+                        →
+                      </span>
+                    </span>
+                  </span>
+                </span>
+                {/* its own box beside the text, holding whole squares only */}
+                <PixelField seed={13} className="pointer-events-none min-w-0 flex-1 text-fg" />
+              </SmartLink>
+            </li>
           </ul>
           <div className="mt-6 flex justify-end">
             <TertiaryLink href={links.contributors}>{a.contributorsLink}</TertiaryLink>

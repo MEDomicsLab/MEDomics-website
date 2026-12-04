@@ -936,6 +936,8 @@ export const en = {
       { name: 'Mariem Kallel', login: 'mariemkallel16' },
     ],
     contributorsLink: 'See the contributors on GitHub',
+    /** The tile that closes the grid: an open slot asking who is missing, linking to the contributing guide (links.collaboration). */
+    contributorsCta: { title: 'Can’t find your name?', text: 'One pull request away' },
   },
 
   legal: {
