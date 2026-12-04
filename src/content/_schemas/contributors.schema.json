@@ -1,0 +1,24 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "MEDomics contributors",
+  "description": "Written by scripts/fetch-contributors.mjs from the public GitHub API of MEDomicsLab/MEDomics (contributors, then each profile's name).",
+  "type": "object",
+  "required": ["fetchedAt", "contributors"],
+  "additionalProperties": false,
+  "properties": {
+    "fetchedAt": { "type": ["string", "null"], "format": "date-time" },
+    "contributors": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["login", "name", "contributions"],
+        "additionalProperties": false,
+        "properties": {
+          "login": { "type": "string", "pattern": "^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$" },
+          "name": { "type": ["string", "null"], "minLength": 1 },
+          "contributions": { "type": "integer", "minimum": 1 }
+        }
+      }
+    }
+  }
+}

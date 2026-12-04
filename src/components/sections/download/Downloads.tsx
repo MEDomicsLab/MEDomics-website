@@ -2,7 +2,8 @@
 import { useState, useSyncExternalStore } from 'react';
 import * as Tabs from '@radix-ui/react-tabs';
 import type { Dict } from '@/content/types';
-import { installers, mb, formatDate, type Release } from '@/lib/release-utils';
+import { installers, mb, formatDate, extOf, type Release } from '@/lib/release-utils';
+import { fill } from '@/lib/fill';
 import { Button } from '@/components/ui/Button';
 import { PixelIcon } from '@/components/illustrations/pixel/PixelIcon';
 
@@ -59,7 +60,7 @@ export function DownloadCells({ dict, releases }: { dict: Dict; releases: Releas
                   className="w-full"
                   download
                 >
-                  {labels[i]}
+                  {fill(labels[i], { ext: extOf(f.name) })}
                 </Button>
                 <span className="font-pixel text-[0.75rem] text-muted">
                   {f.name} · {mb(f.size)}
@@ -114,9 +115,17 @@ export function DownloadCells({ dict, releases }: { dict: Dict; releases: Releas
   );
 }
 
-export function InstallTabs({ dict }: { dict: Dict }) {
+/** Install and uninstall steps per OS; the install steps name the installers of `release` (the latest). */
+export function InstallTabs({ dict, release }: { dict: Dict; release?: Release }) {
   const t = dict.download;
   const oses = OSES;
+  const ins = release ? installers(release) : null;
+  // the steps' {file}, {pkg} and {dmg}: the latest installers' file names (the bare formats if a release lacks one)
+  const files: Record<OS, Record<string, string>> = {
+    windows: { file: ins?.windows?.name ?? '.exe' },
+    linux: { file: ins?.linux?.name ?? '.deb' },
+    mac: { pkg: ins?.macPkg?.name ?? '.pkg', dmg: ins?.macDmg?.name ?? '.dmg' },
+  };
   return (
     <Tabs.Root defaultValue="windows">
       <Tabs.List className="flex border-b border-fg" aria-label={t.stepsTitle}>
@@ -136,12 +145,15 @@ export function InstallTabs({ dict }: { dict: Dict }) {
             <div key={k} className="bg-bg p-6">
               <h3 className="text-h4">{k === 'install' ? t.installLabel : t.uninstallLabel}</h3>
               <ol className="mt-4 flex flex-col gap-3">
-                {t.steps[os][k].map((s, i) => (
-                  <li key={i} className="grid grid-cols-[1.75rem_1fr] gap-2 text-[0.9375rem] leading-6">
-                    <span className="font-pixel text-[0.8125rem] leading-6 text-muted">0{i + 1}</span>
-                    <span>{s.includes(': sudo') || s.includes('with: sudo') ? renderCode(s) : s}</span>
-                  </li>
-                ))}
+                {t.steps[os][k].map((step, i) => {
+                  const s = fill(step, files[os]);
+                  return (
+                    <li key={i} className="grid grid-cols-[1.75rem_1fr] gap-2 text-[0.9375rem] leading-6">
+                      <span className="font-pixel text-[0.8125rem] leading-6 text-muted">0{i + 1}</span>
+                      <span>{s.includes(': sudo') || s.includes('with: sudo') ? renderCode(s) : s}</span>
+                    </li>
+                  );
+                })}
               </ol>
             </div>
           ))}

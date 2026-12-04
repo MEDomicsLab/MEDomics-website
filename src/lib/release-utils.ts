@@ -20,6 +20,11 @@ export function formatDate(iso: string) {
   return `${MONTHS[d.getUTCMonth()]} ${d.getUTCDate()}, ${d.getUTCFullYear()}`;
 }
 
+/** A file's extension with its dot (".exe", ".deb"), or "" when it has none. */
+export function extOf(name: string) {
+  return name.match(/\.[a-z0-9]+$/i)?.[0].toLowerCase() ?? '';
+}
+
 export function mb(bytes: number) {
   return `${Math.round(bytes / 1048576)} MB`;
 }

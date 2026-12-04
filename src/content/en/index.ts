@@ -769,17 +769,21 @@ export const en = {
   download: {
     meta: {
       title: 'Download',
-      description: 'Download MEDomics for Windows, Ubuntu and macOS. System requirements and installation steps.',
+      description: 'Download MEDomics {version} for Windows, Ubuntu and macOS. System requirements and installation steps.',
     },
     title: ['Download', 'MEDomics.'],
     intro:
       'Free and open source. The installer sets up the application, a bundled Python environment and a local database in your home folder.',
+    /** Under the intro; {version} and {date} come from the latest release on GitHub (releases.json). */
+    latestNote: 'Latest release: MEDomics {version}, released {date}.',
+    releaseNotes: 'Release notes',
     versionLabel: 'Version',
     latestTag: 'latest',
     os: {
-      windows: { name: 'Windows', note: 'Windows 10 and 11', button: 'Download .exe' },
-      linux: { name: 'Ubuntu', note: 'Ubuntu 22.04 and 24.04', button: 'Download .deb' },
-      mac: { name: 'macOS', note: 'Two steps: environment, then app', button: 'Step 1 · .pkg', button2: 'Step 2 · .dmg' },
+      // {ext}: the format of the installer the button downloads (.exe, .deb, .pkg, .dmg), read from its file name
+      windows: { name: 'Windows', note: 'Windows 10 and 11', button: 'Download {ext}' },
+      linux: { name: 'Ubuntu', note: 'Ubuntu 22.04 and 24.04', button: 'Download {ext}' },
+      mac: { name: 'macOS', note: 'Two steps: environment, then app', button: 'Step 1 · {ext}', button2: 'Step 2 · {ext}' },
     },
     unavailable: 'Not available for this version',
     detected: 'Your system',
@@ -794,13 +798,10 @@ export const en = {
       ['GPU', 'Not required', 'Optional, for federated training'],
     ],
     stepsTitle: 'Install & uninstall',
+    /** {file} (Windows, Ubuntu), {pkg} and {dmg} (macOS): the latest release's installer file names. */
     steps: {
       windows: {
-        install: [
-          'Download the .exe installer.',
-          'Run it and follow the prompts.',
-          'Launch MEDomics and choose an empty folder as your workspace.',
-        ],
+        install: ['Download {file}.', 'Run it and follow the prompts.', 'Launch MEDomics and choose an empty folder as your workspace.'],
         uninstall: [
           'Uninstall MEDomics from Windows Settings → Apps.',
           'Delete the .medomics folder in your user folder to remove the Python environment and database.',
@@ -808,16 +809,16 @@ export const en = {
       },
       linux: {
         install: [
-          'Download the .deb package.',
-          'Install it with: sudo apt install ./MEDomics-<version>-ubuntu.deb',
+          'Download {file}.',
+          'Install it with: sudo apt install ./{file}',
           'Launch MEDomics and choose an empty folder as your workspace.',
         ],
         uninstall: ['Run: sudo apt remove medomics-platform', 'Delete ~/.medomics to remove the Python environment and database.'],
       },
       mac: {
         install: [
-          'Install the .pkg first: it sets up the Python environment and the database.',
-          'Then open the .dmg and drag MEDomics to Applications.',
+          'Install {pkg} first: it sets up the Python environment and the database.',
+          'Then open {dmg} and drag MEDomics to Applications.',
           'The app is not signed yet: if macOS blocks it, go to System Settings → Privacy & Security → Open Anyway.',
         ],
         uninstall: ['Move MEDomics from Applications to the Trash.', 'Delete ~/.medomics to remove the Python environment and database.'],
@@ -922,19 +923,16 @@ export const en = {
     ],
     contributorsTitle: 'Contributors',
     contributorsIntro: 'Everyone who has committed to the MEDomics repository on GitHub. Thank you.',
-    /** From the repository's contributors graph (links.contributors): GitHub display name, else the handle. */
-    contributors: [
-      { name: 'Nicolas Longchamps', login: 'NicoLongfield' },
-      { name: 'Mahdi Loutfi', login: 'MahdiAll99' },
-      { name: 'Sarah Denis', login: 'Sari27' },
-      { name: 'Charles-Olivier Ipperciel', login: 'CharlesOIpperciel' },
-      { name: 'Blain', login: 'Blain354' },
-      { name: 'Andy', login: 'AndreanneAllaire' },
-      { name: 'Cédrik Lampron', login: 'Pyropingouin' },
-      { name: 'Marc-Alexandre Parent', login: 'm-alexparent' },
-      { name: 'Martin Vallières', login: 'mvallieres' },
-      { name: 'Mariem Kallel', login: 'mariemkallel16' },
-    ],
+    /**
+     * The list itself is fetched from GitHub at build time (src/content/contributors.json, most commits
+     * first, each person's GitHub profile name, else their login). These overrides only adjust it:
+     * `names` for people whose profile has no name or another spelling, `hidden` for logins to leave out
+     * (a second account, for instance).
+     */
+    contributorOverrides: {
+      names: { MahdiAll99: 'Mahdi Loutfi', Sari27: 'Sarah Denis' } as Record<string, string>,
+      hidden: [] as string[],
+    },
     contributorsLink: 'See the contributors on GitHub',
     /** The tile that closes the grid: an open slot asking who is missing, linking to the contributing guide (links.collaboration). */
     contributorsCta: { title: 'Can’t find your name?', text: 'One pull request away' },

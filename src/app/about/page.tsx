@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { en } from '@/content/en';
 import { pageMeta } from '@/lib/site';
+import { contributors } from '@/lib/contributors';
 import { links } from '@/content/links';
 import { Section, SplitHeader, Lines } from '@/components/layout/Section';
 import { Button, TertiaryLink } from '@/components/ui/Button';
@@ -116,7 +117,7 @@ export default function AboutPage() {
         <SplitHeader title={a.contributorsTitle} intro={a.contributorsIntro} />
         <div className="container-x mt-10">
           <ul className="grid gap-px border border-fg bg-fg sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {a.contributors.map((c) => (
+            {contributors.map((c) => (
               <li key={c.login} className="reveal bg-bg">
                 <SmartLink href={`https://github.com/${c.login}`} className="group flex h-full items-center gap-3 p-5">
                   <GitHubMark size={18} className="flex-none" />
@@ -128,7 +129,7 @@ export default function AboutPage() {
               </li>
             ))}
             {/* the open slot: fills the last row with the footer's pixel field and asks who is missing */}
-            <li className={`reveal bg-bg ${closingSpan(a.contributors.length)}`}>
+            <li className={`reveal bg-bg ${closingSpan(contributors.length)}`}>
               <SmartLink href={links.collaboration} className="group flex h-full min-h-[4.5rem]">
                 <span className="flex min-w-0 items-center gap-3 p-5 pr-6">
                   <span
