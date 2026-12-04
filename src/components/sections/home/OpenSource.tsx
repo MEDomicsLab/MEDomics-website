@@ -1,4 +1,3 @@
-import type { ReactNode } from 'react';
 import type { Dict } from '@/content/types';
 import { Section, SplitHeader, Lines } from '@/components/layout/Section';
 import { Button } from '@/components/ui/Button';
@@ -62,11 +61,7 @@ export function OpenSource({ dict }: { dict: Dict }) {
                         className="hatch absolute inset-0 translate-x-[0.625rem] translate-y-[0.625rem] text-fg opacity-70"
                       />
                       {/* inverted palette: the one solid card in the tree */}
-                      <Card app={p} className="on-blue relative h-full bg-bg text-fg lg:px-5 lg:py-6">
-                        <span className="self-start border border-fg px-2 py-1 font-pixel text-[0.75rem] uppercase leading-none tracking-wider">
-                          {p.tag}
-                        </span>
-                      </Card>
+                      <Card app={p} className="on-blue relative h-full bg-bg text-fg lg:px-5 lg:py-6" />
                     </div>
                   </div>
 
@@ -105,11 +100,16 @@ export function OpenSource({ dict }: { dict: Dict }) {
  */
 const CARD_BTN = 'w-32 max-w-full';
 
-function Card({ app, className, children }: { app: App; className?: string; children?: ReactNode }) {
+/** A card's text, its optional pixel tag above it ("Core platform", "In progress"…), and its buttons. */
+function Card({ app, className }: { app: App; className?: string }) {
   return (
     <div className={cn('flex min-w-0 flex-col gap-4 border border-fg p-4 sm:flex-row sm:items-center sm:justify-between', className)}>
       <div className="flex flex-col gap-3">
-        {children}
+        {app.tag && (
+          <span className="self-start border border-fg px-2 py-1 font-pixel text-[0.75rem] uppercase leading-none tracking-wider">
+            {app.tag}
+          </span>
+        )}
         <p className="text-body">{app.text}</p>
       </div>
       <div className="flex flex-none flex-wrap gap-2">

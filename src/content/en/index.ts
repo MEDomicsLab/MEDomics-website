@@ -315,6 +315,7 @@ export const en = {
       },
       {
         name: 'MED3pa',
+        tag: 'In progress',
         text: 'Reliability analysis for deployed models: covariate shift, uncertainty and problematic profiles. Graphical integration is upcoming.',
         primary: { label: 'GitHub', href: links.med3paRepo },
         secondary: { label: 'med3pa.app', href: links.med3pa },
