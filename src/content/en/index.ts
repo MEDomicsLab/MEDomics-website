@@ -285,14 +285,16 @@ export const en = {
     intro:
       'MEDomics is open-source and released under the GPL-3.0 license. Its building blocks are comprised of standalone open-source packages that can also be used on their own.',
     root: 'medomics/',
-    items: [
-      {
-        name: 'MEDomics',
-        text: 'The desktop platform: an Electron and React client with Node, Go and Python services.',
-        primary: { label: 'GitHub', href: links.github },
-        secondary: { label: 'Releases', href: links.releases },
-        icon: 'cube',
-      },
+    /** The mother application; `packages` are its daughter apps, drawn one level deeper in the tree. */
+    platform: {
+      name: 'MEDomics',
+      tag: 'Core platform',
+      text: 'The desktop platform: an Electron and React client with Node, Go and Python services.',
+      primary: { label: 'GitHub', href: links.github },
+      secondary: { label: 'Releases', href: links.releases },
+      icon: 'cube',
+    },
+    packages: [
       {
         name: 'MEDfl',
         text: 'Federated learning for tabular medical data, built on Flower and Optuna, with optional differential privacy.',
@@ -310,8 +312,8 @@ export const en = {
       {
         name: 'MED3pa',
         text: 'Reliability analysis for deployed models: covariate shift, uncertainty and problematic profiles. Graphical integration is upcoming.',
-        primary: { label: 'GitHub', href: links.med3pa },
-        secondary: null,
+        primary: { label: 'GitHub', href: links.med3paRepo },
+        secondary: { label: 'med3pa.app', href: links.med3pa },
         icon: 'shield',
       },
     ],
@@ -772,7 +774,7 @@ export const en = {
         name: 'MED3pa graphical integration',
         badge: 'Upcoming',
         text: 'MED3pa analyses the reliability of models in deployment: confidence estimation and the identification of disadvantaged patient profiles. It is available today as a Python package; its graphical integration into MEDomics is in progress.',
-        link: { label: 'MED3pa on GitHub', href: links.med3pa },
+        link: { label: 'MED3pa on GitHub', href: links.med3paRepo },
         icon: 'shield',
       },
     ],

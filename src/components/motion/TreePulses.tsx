@@ -15,6 +15,10 @@ const SEQ = 64; // length of the (seeded) branch sequence, repeated
  * `position: relative`; render this component as its last child). Their geometry is measured
  * from the DOM, so the pixels follow the dotted lines at every breakpoint. Positions are a pure function of the clock, so frames
  * never accumulate drift and the flow resumes seamlessly after being paused offscreen.
+ *
+ * Nested lists are supported: a branch's trunk runs at the branch's left edge and starts at the top
+ * of the tree, or, for a `<ul>` nested in an `<li>`, at that item's `[data-stem]` (the line leaving
+ * its icon). When the stem is hidden (display: none), the nested trunk starts at the top of its list.
  */
 export function TreePulses() {
   const ref = useRef<HTMLSpanElement>(null);
@@ -25,8 +29,8 @@ export function TreePulses() {
     if (!layer || !list || prefersReduced()) return;
 
     const rand = rng(17);
-    let trunkX = 0;
-    let branches: { y: number; x1: number }[] = [];
+    // per branch: trunk x, trunk start y, branch y, branch end x (px, relative to the list)
+    let branches: { x0: number; y0: number; y: number; x1: number }[] = [];
     const seq: number[] = [];
     let speed = 120;
     let pool: HTMLSpanElement[] = [];
@@ -38,9 +42,16 @@ export function TreePulses() {
       const els = Array.from(list.querySelectorAll<HTMLElement>('[data-branch]'));
       branches = els.map((el) => {
         const b = el.getBoundingClientRect();
-        return { y: b.top - r.top, x1: b.right - r.left };
+        let y0 = 0;
+        const sub = el.closest('ul');
+        const owner = sub?.parentElement?.closest('li');
+        if (sub && owner && list.contains(owner)) {
+          // the owner's own stem comes first in document order, before any in its nested list
+          const stem = owner.querySelector<HTMLElement>('[data-stem]');
+          y0 = (stem?.getClientRects().length ? stem : sub).getBoundingClientRect().top - r.top;
+        }
+        return { x0: b.left - r.left, y0, y: b.top - r.top, x1: b.right - r.left };
       });
-      trunkX = els[0] ? els[0].getBoundingClientRect().left - r.left : 0;
       speed = SPEED_REM * (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16);
       if (!seq.length && branches.length) {
         // a shuffled-looking order that never sends two pixels in a row to the same branch
@@ -51,7 +62,7 @@ export function TreePulses() {
         }
       }
       // enough pixels for the longest trip
-      const longest = Math.max(0, ...branches.map((b) => b.y + b.x1 - trunkX));
+      const longest = Math.max(0, ...branches.map((b) => b.y - b.y0 + b.x1 - b.x0));
       const need = Math.ceil(longest / speed / INTERVAL) + 1;
       while (pool.length < need) {
         const s = document.createElement('span');
@@ -69,10 +80,10 @@ export function TreePulses() {
         const b = branches[seq[((k % SEQ) + SEQ) % SEQ]];
         if (!b) break;
         const d = (t - k * INTERVAL) * speed; // distance travelled
-        const run = b.x1 - trunkX;
-        if (d > b.y + run) continue; // arrived: gone
-        const x = d < b.y ? trunkX : trunkX + (d - b.y);
-        const y = Math.min(d, b.y);
+        const drop = b.y - b.y0;
+        if (d > drop + b.x1 - b.x0) continue; // arrived: gone
+        const x = d < drop ? b.x0 : b.x0 + (d - drop);
+        const y = b.y0 + Math.min(d, drop);
         const s = pool[used++];
         s.style.transform = `translate3d(${Math.round(x + 0.5 - SIZE / 2)}px,${Math.round(y + 0.5 - SIZE / 2)}px,0)`;
         s.style.visibility = 'visible';

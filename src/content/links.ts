@@ -57,7 +57,8 @@ export const links = {
   medomicsAi: 'https://medomics.ai/',
   mediml: 'https://mediml.app',
   medimlRepo: 'https://github.com/MEDomicsLab/MEDiml-pkg',
-  med3pa: 'https://github.com/MEDomicsLab/MED3pa',
+  med3pa: 'https://www.med3pa.app/',
+  med3paRepo: 'https://github.com/MEDomicsLab/MED3pa',
   projectBoard: 'https://github.com/orgs/MEDomicsLab/projects/1/views/10',
   supersetSite: 'https://superset.apache.org/',
 } as const;
