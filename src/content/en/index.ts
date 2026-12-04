@@ -853,10 +853,10 @@ export const en = {
     progressIntro: 'Features that exist in code or as standalone packages, and are on their way into the platform.',
     progress: [
       {
-        name: 'Input module',
+        name: 'Extraction module',
         badge: 'Temporarily disabled',
-        text: 'Prepares tabular data for machine learning: merging, cleaning, encoding, subsets and holdout sets, tagging and feature reduction. It is temporarily disabled while work continues to ensure its stability, and will be accessible again in a future release.',
-        link: { label: 'Read the guide', href: links.inputModule },
+        text: 'Extracts tabular data embeddings from medical images, text and time-series, ready to be merged with clinical tables. It is temporarily disabled while work continues to ensure its stability, and will be accessible again in a future release.',
+        link: { label: 'Read the guide', href: links.extractionModule },
         icon: 'disk',
       },
       {
