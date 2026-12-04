@@ -7,7 +7,6 @@ type Variant = 'primary' | 'secondary';
 
 export function Button({
   href,
-  locale,
   children,
   variant = 'primary',
   className,
@@ -15,7 +14,6 @@ export function Button({
   download,
 }: {
   href: string;
-  locale: string;
   children: ReactNode;
   variant?: Variant;
   className?: string;
@@ -25,7 +23,6 @@ export function Button({
   return (
     <SmartLink
       href={href}
-      locale={locale}
       className={cn('btn', variant === 'secondary' && 'btn-secondary', className)}
       {...(download ? { download: '' } : {})}
     >
@@ -40,19 +37,17 @@ export function Button({
 
 export function TertiaryLink({
   href,
-  locale,
   children,
   className,
   arrow = '↗',
 }: {
   href: string;
-  locale: string;
   children: ReactNode;
   className?: string;
   arrow?: string;
 }) {
   return (
-    <SmartLink href={href} locale={locale} className={cn('link-tertiary', className)}>
+    <SmartLink href={href} className={cn('link-tertiary', className)}>
       {children}
       <span aria-hidden>{arrow}</span>
     </SmartLink>

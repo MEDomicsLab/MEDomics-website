@@ -15,7 +15,7 @@ for (const vp of VIEWPORTS)
   for (const colorScheme of ['light', 'dark'] as const) {
     test.describe(`${vp.name} ${colorScheme}`, () => {
       test.use({ viewport: { width: vp.width, height: vp.height }, reducedMotion: 'reduce', colorScheme });
-      for (const path of [...ROUTES, '/en/this-page-does-not-exist/']) {
+      for (const path of [...ROUTES, '/this-page-does-not-exist/']) {
         test(`a11y: ${path} has no serious or critical axe violations`, async ({ page }) => {
           await page.goto(path, { waitUntil: 'networkidle' });
           await settle(page);

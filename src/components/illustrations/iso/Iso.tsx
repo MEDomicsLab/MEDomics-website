@@ -52,7 +52,7 @@ const rectTop = (z: number, x: number, y: number, w: number, d: number, fill = '
 );
 
 /* ───────── top-face sketches for a 200×200 plate ───────── */
-export type Face = 'table' | 'canvas' | 'network' | 'form' | 'shap' | 'play';
+export type Face = 'table' | 'canvas' | 'network' | 'form' | 'shap' | 'play' | 'tree';
 
 export function FaceDrawing({ face, z }: { face: Face; z: number }) {
   switch (face) {
@@ -173,6 +173,37 @@ export function FaceDrawing({ face, z }: { face: Face; z: number }) {
           ])}
           {[140, 104, 80, 58, 40].map((w, i) => (
             <g key={i}>{rectTop(z, 40, 30 + i * 30, w, 16, i === 0 ? 'currentColor' : 'none')}</g>
+          ))}
+        </g>
+      );
+    case 'tree':
+      // the ecosystem tree: a root, the platform (solid) and its packages one level deeper
+      return (
+        <g>
+          {rectTop(z, 24, 24, 24, 24, 'currentColor')}
+          {line(
+            z,
+            [
+              [36, 48],
+              [36, 80],
+              [56, 80],
+            ],
+            { strokeDasharray: '2 3' },
+          )}
+          {rectTop(z, 56, 70, 104, 20, 'currentColor')}
+          {[114, 142, 170].map((y) => (
+            <g key={y}>
+              {line(
+                z,
+                [
+                  [72, 90],
+                  [72, y],
+                  [92, y],
+                ],
+                { strokeDasharray: '2 3' },
+              )}
+              {rectTop(z, 92, y - 9, 72, 18)}
+            </g>
           ))}
         </g>
       );
@@ -351,7 +382,12 @@ export function StepIcon({ name, className }: { name: StepIconName; className?: 
   );
 }
 
-/** Federated network: hospital cubes around an aggregation server. */
+/**
+ * Federated network: hospital cubes around an aggregation server.
+ * The viewBox fits the cubes' projected extent (x −145.5…162.8, y −97…93) plus a small margin.
+ * Links take `--link-stroke` when set: inside an ivory `.off-blue` island the cubes are drawn in
+ * blue, but the links run over the section behind it and need that section's ink.
+ */
 export function HospitalNet({ className }: { className?: string }) {
   const sites: P3[] = [
     [-110, -40, 0],
@@ -362,11 +398,13 @@ export function HospitalNet({ className }: { className?: string }) {
     [-70, 70, 0],
   ];
   return (
-    <svg viewBox="-150 -110 300 210" className={className} aria-hidden>
+    <svg viewBox="-152 -104 322 204" className={className} aria-hidden>
       {sites.map((p, i) => {
         const [x1, y1] = iso([p[0] + 14, p[1] + 14, 0]);
         const [x2, y2] = iso([12, 12, 0]);
-        return <line key={`l${i}`} x1={x1} y1={y1} x2={x2} y2={y2} {...S} strokeDasharray="2 3" />;
+        return (
+          <line key={`l${i}`} x1={x1} y1={y1} x2={x2} y2={y2} {...S} stroke="var(--link-stroke, currentColor)" strokeDasharray="2 3" />
+        );
       })}
       {/* painter's order: farther boxes (smaller x+y) first */}
       {[...sites.map((o) => ({ o, s: 28, h: 22 })), { o: [-8, -8, 0] as P3, s: 40, h: 40 }]
@@ -386,9 +424,13 @@ export function HospitalNet({ className }: { className?: string }) {
  * every transition reverses when the step goes back.
  * `active` -1 = intro state (one plate, no step selected yet).
  */
+const PLATE_H = 18;
+/** Plate pitch along z. HeroLayers sizes the pinned scene's blue extension with it. */
+export const STACK_PITCH = PLATE_H + 16;
+
 export function IsoStack({ faces, active, className }: { faces: Face[]; active: number; className?: string }) {
-  const H = 18;
-  const SP = H + 16; // plate pitch along z
+  const H = PLATE_H;
+  const SP = STACK_PITCH;
   const count = Math.max(1, active + 1);
   const shift = ((count - 1) * SP) / 2 + (active >= 0 ? 10 : 0);
   return (

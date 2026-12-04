@@ -53,8 +53,8 @@
     --gutter: max(32px, 3.5vw);
     --space-section: 6rem;
     --header-h: 2.75rem;
-    /* hero side column: 1/3 at 1024, 480px at 1440, 27vw beyond (≈513px at 1900) */
-    --hero-aside: max(27vw, min(33.333vw, 480px));
+    /* hero side column (latest release): 300px at 1024, 25vw (360px at 1440), 400px from 1600 */
+    --hero-aside: max(300px, min(25vw, 400px));
   }
 }
 
@@ -293,10 +293,13 @@ section[data-tone='ivory'] + section[data-tone='ivory'].section-y {
   pointer-events: none;
   z-index: 0;
 }
+/* cells sit on an 8px grid but are 9px wide: buttons often start at a fractional pixel (rem
+   layout, display scaling), and the antialiased edges of touching cells would leave thin seams
+   of the button's background. The 1px overlap is invisible (same colour) and clipped by .btn. */
 .btn .px-fill > i {
   position: absolute;
-  width: 8px;
-  height: 8px;
+  width: 9px;
+  height: 9px;
   background: var(--btn-fill);
   opacity: 0;
   transition: opacity 0s calc(420ms - var(--d, 0ms));
@@ -648,6 +651,40 @@ html:not([data-preloader='on']) .preloader {
 .nudge {
   animation: nudge 3.2s infinite;
 }
+/* hero scroll cue: the chevrons light up one after another, top to bottom, in hard steps (no
+   fades), then rest; it starts once the headline has rolled in */
+.hl-scroll-chev {
+  opacity: 0.25;
+  animation: scroll-cue 2.4s steps(1, end) infinite;
+  animation-delay: calc(1.4s + var(--i, 0) * 0.2s);
+}
+/* the "SCROLL" label breathes: it rises and settles a few pixels, slowly and eased (transform only:
+   no layout shift, no change in strength), one breath per chevron cycle so the two keep time */
+.hl-scroll-label {
+  display: inline-block;
+  animation: scroll-breathe 2.4s ease-in-out 1.4s infinite;
+}
+@keyframes scroll-breathe {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+@keyframes scroll-cue {
+  0% {
+    opacity: 0.25;
+  }
+  8% {
+    opacity: 1;
+  }
+  30%,
+  100% {
+    opacity: 0.25;
+  }
+}
 @keyframes nudge {
   0%,
   30% {
@@ -685,6 +722,8 @@ html:not([data-preloader='on']) .preloader {
 
 @media (prefers-reduced-motion: reduce) {
   .nudge,
+  .hl-scroll-chev,
+  .hl-scroll-label,
   .page-appear,
   .sheet-row {
     animation: none !important;
@@ -935,20 +974,20 @@ html[data-theme='dark'] .dark-navy .btn-secondary {
 /* the title-only row label fades in once the body has folded, and leaves at once when it reopens */
 .layer-rowtitle {
   transition:
-    opacity 0.3s var(--ease) 0.5s,
-    visibility 0s 0.5s;
+    opacity 0.15s var(--ease) 0.15s,
+    visibility 0s 0.15s;
 }
 .layer-item[data-on='true'] .layer-rowtitle {
   opacity: 0;
   visibility: hidden;
   transition:
-    opacity 0.15s var(--ease),
-    visibility 0s 0.15s;
+    opacity 0.1s var(--ease),
+    visibility 0s 0.1s;
 }
 .layer-body {
   display: grid;
   grid-template-rows: 0fr;
-  transition: grid-template-rows 0.5s var(--ease);
+  transition: grid-template-rows 0.2s var(--ease);
 }
 .layer-body > div {
   min-height: 0;
@@ -959,11 +998,11 @@ html[data-theme='dark'] .dark-navy .btn-secondary {
 }
 .layer-item .layer-body > div {
   opacity: 0;
-  transition: opacity 0.3s;
+  transition: opacity 0.15s;
 }
 .layer-item[data-on='true'] .layer-body > div {
   opacity: 1;
-  transition: opacity 0.4s 0.15s;
+  transition: opacity 0.2s 0.05s;
 }
 @media (max-width: 1023px) {
   .layer-body {
@@ -989,10 +1028,36 @@ html[data-theme='dark'] .dark-navy .btn-secondary {
   }
 }
 
+/* Hero pipeline scene, desktop: the scene and its buttons share the board's height, so the scene
+   is as wide as that height allows (its 928×656 stage under the 2.25rem window bar). It keeps the
+   wide layout even below the 600px where the container query would switch to the tall compact one. */
+@media (min-width: 1024px) {
+  .hl-scene-box {
+    container-type: size;
+  }
+  .hl-scene-frame {
+    max-width: calc((100cqh - 2.25rem - 2px) * 928 / 656);
+  }
+  .hl-scene .ps-wide {
+    display: block;
+  }
+  .hl-scene .ps-compact {
+    display: none;
+  }
+}
+
 /* ── Pinned scene (capable desktops). Geometry is written inline per frame by HeroLayers. ── */
 .is-pinned .hl-pin {
   height: calc(100svh - var(--header-h));
-  overflow: hidden;
+  /* clipped on three sides only: on short screens the stack runs on below, over .hl-ext */
+  clip-path: inset(0 0 -100vh 0);
+}
+.hl-ext {
+  display: none;
+}
+.is-pinned .hl-ext {
+  display: block;
+  height: var(--hl-ext, 0px);
 }
 .is-pinned .hl-hero {
   position: absolute;
@@ -1030,6 +1095,12 @@ html[data-theme='dark'] .dark-navy .btn-secondary {
   left: calc(100% - var(--hero-aside));
   right: 0;
   bottom: 0;
+}
+/* the corner blocks: pinned to the column's bottom-right at their p = 0 size (see HeroLayers) */
+.is-pinned .hl-blocks {
+  inset: auto 0 0 auto;
+  width: calc(var(--hero-aside) - 1px);
+  height: var(--hl-blocks-h, 100%);
 }
 .is-pinned .hl-cell {
   flex: none;
@@ -1069,8 +1140,8 @@ html[data-theme='dark'] .dark-navy .btn-secondary {
   transition: transform 0.4s var(--ease-settle);
 }
 
-/* Step 1: the box draws as a flat outline left → right, then its first item grows open.
-   Later steps: the previous item folds to its title row, the next one's rule draws and it opens. */
+/* Handover: the box draws as a flat outline left → right with every item closed.
+   Hover/click: the previous item folds to its title row, the chosen one opens and its words rise in. */
 .is-pinned .layer-box {
   clip-path: inset(-6px calc(100% + 6px) -6px -6px);
   transition: clip-path 0.3s var(--ease-trace) 0.45s;
@@ -1079,29 +1150,6 @@ html[data-theme='dark'] .dark-navy .btn-secondary {
   clip-path: inset(-6px -6px -6px -6px);
   transition-delay: 0s;
 }
-.is-pinned .layer-row {
-  transition: grid-template-rows 0.5s var(--ease) 0.3s;
-}
-.is-pinned .layer-item[data-state='hidden'] .layer-row {
-  grid-template-rows: 0fr;
-  transition: grid-template-rows 0.4s var(--ease) 0.15s;
-}
-.is-pinned .layer-rule {
-  transition: transform 0.35s var(--ease-trace) 0.25s;
-}
-.is-pinned .layer-item[data-state='hidden'] .layer-rule {
-  transform: scaleX(0);
-  transition-delay: 0.3s;
-}
-.is-pinned .layer-item[data-state='hidden'] .layer-body {
-  grid-template-rows: 1fr;
-}
-.is-pinned .layer-item .layer-body {
-  transition: grid-template-rows 0.45s var(--ease) 0.2s;
-}
-.is-pinned .layer-item[data-state='open'] .layer-body {
-  transition-delay: 0.3s;
-}
 .is-pinned .layer-item .layer-body > div,
 .is-pinned .layer-item[data-on='true'] .layer-body > div {
   opacity: 1;
@@ -1109,31 +1157,32 @@ html[data-theme='dark'] .dark-navy .btn-secondary {
 }
 .is-pinned .layer-item .mw > span {
   transform: translateY(110%);
-  transition: transform 0.25s var(--ease);
+  transition: transform 0.15s var(--ease);
 }
+/* near-instant: a short ripple in reading order, done within about 0.3s */
 .is-pinned .layer-item[data-state='open'] .mw > span {
   transform: none;
-  transition: transform 0.5s var(--ease-roll) calc(0.45s + var(--d, 0s) + var(--l, 0) * 0.07s);
+  transition: transform 0.25s var(--ease-roll) calc(var(--d, 0s) * 0.25 + var(--l, 0) * 0.02s);
 }
 .is-pinned .layer-btns > * {
   clip-path: inset(-6px calc(100% + 6px) -6px -6px);
   transition:
-    clip-path 0.2s var(--ease),
+    clip-path 0.1s var(--ease),
     transform 0.12s ease-out,
     color 0.16s 0.14s;
 }
 .is-pinned .layer-item[data-state='open'] .layer-btns > * {
   clip-path: inset(-6px -6px -6px -6px);
   transition:
-    clip-path 0.4s var(--ease-trace) 0.8s,
+    clip-path 0.15s var(--ease-trace) 0.05s,
     transform 0.12s ease-out,
     color 0.16s 0.14s;
 }
 .is-pinned .layer-item[data-state='open'] .layer-btns > * + * {
-  transition-delay: 0.9s, 0s, 0.14s;
+  transition-delay: 0.1s, 0s, 0.14s;
 }
 
-/* ───────────────────────── 11. Final-CTA pipeline scene ───────────────────────── */
+/* ───────────────────────── 11. Pipeline scene (hero) ───────────────────────── */
 /* Two layouts of one scene; the container (not the viewport) picks one, so the text never shrinks below legibility. */
 .ps {
   --ps-canvas: #ffffff;
@@ -1197,4 +1246,37 @@ html[data-theme='dark'] .ps {
   background: currentColor;
   visibility: hidden;
   will-change: transform;
+}
+
+/* Contributor cards (About): a grainy blue mesh gradient, after a purple reference banner turned to
+   the brand cobalt. Soft blobs over the base, the light ones on the right, away from the names (ivory
+   text keeps ≥ 4.5:1 where it sits); a monochrome grain blended into the background itself (overlay),
+   so it never covers the text. Same gradient on every card. */
+.contrib-card {
+  --cc-base: #0755b5;
+  --cc-shade: #0a47a3;
+  --cc-core: #1565d8;
+  --cc-deep: #052e73;
+  --cc-glow: #4c9bff;
+  background-color: var(--cc-base);
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g' x='0' y='0' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='linear' slope='0' intercept='.37'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E"),
+    radial-gradient(40% 110% at 100% 115%, color-mix(in srgb, var(--cc-glow) 85%, transparent) 0%, transparent 70%),
+    radial-gradient(55% 110% at 105% -25%, var(--cc-deep) 0%, transparent 72%),
+    radial-gradient(45% 140% at 85% 40%, var(--cc-core) 0%, transparent 70%),
+    radial-gradient(70% 200% at -10% 50%, var(--cc-shade) 0%, transparent 70%);
+  background-size:
+    180px 180px,
+    100% 100%,
+    100% 100%,
+    100% 100%,
+    100% 100%;
+  background-repeat: repeat, no-repeat, no-repeat, no-repeat, no-repeat;
+  background-blend-mode: overlay, normal, normal, normal, normal;
+  transition: filter 0.25s var(--ease);
+}
+
+/* Tilt on hover (TiltGroup): the hovered card lightens a touch, as in the reference */
+[data-tilting] > [data-tilt-face] {
+  filter: brightness(1.02);
 }

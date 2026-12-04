@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import type { Dict } from '@/content/types';
-import { fill } from '@/lib/i18n';
+import { fill } from '@/lib/fill';
 import { Button } from '@/components/ui/Button';
 
 const FRESH_DAYS = 90;
@@ -10,7 +10,7 @@ const FRESH_DAYS = 90;
  * "New release" card (the reference's cookie-banner pattern, reused because the site sets
  * no cookies). Appears only while the latest release is under 90 days old, once per version.
  */
-export function UpdateToast({ dict, locale, version, date }: { dict: Dict; locale: string; version: string; date: string }) {
+export function UpdateToast({ dict, version, date }: { dict: Dict; version: string; date: string }) {
   const [show, setShow] = useState(false);
   const key = `md-toast-${version}`;
 
@@ -47,9 +47,7 @@ export function UpdateToast({ dict, locale, version, date }: { dict: Dict; local
         <p className="mt-2 text-[0.9375rem] leading-6">{t.text}</p>
       </div>
       <div className="flex gap-2 border-t border-fg bg-raised p-4">
-        <Button href="download" locale={locale}>
-          {t.primary}
-        </Button>
+        <Button href="download">{t.primary}</Button>
         <button type="button" onClick={close} className="btn btn-secondary">
           <span className="btn-label">{t.secondary}</span>
         </button>

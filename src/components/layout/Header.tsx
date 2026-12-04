@@ -7,19 +7,16 @@ import * as Dialog from '@radix-ui/react-dialog';
 import * as Accordion from '@radix-ui/react-accordion';
 import type { Dict } from '@/content/types';
 import { links } from '@/content/links';
-import { href, locales } from '@/lib/i18n';
-
-/** Languages in the switch. A language becomes a link once it is in `locales` (i18n.ts); until then it shows as coming soon. */
-const LANGS = [
-  { code: 'en', name: 'English', soon: 'coming soon' },
-  { code: 'fr', name: 'Français', soon: 'bientôt disponible' },
-];
+import { href } from '@/lib/url';
+import { scrollToY } from '@/lib/lenis';
 import { LogoMark } from '@/components/illustrations/LogoMark';
 import { GitHubMark } from '@/components/illustrations/GitHubMark';
+import { GitBookMark } from '@/components/illustrations/GitBookMark';
 import { PixelIcon } from '@/components/illustrations/pixel/PixelIcon';
 import type { IconName } from '@/components/illustrations/pixel/icons';
 import { PixelMosaic } from '@/components/illustrations/PixelMosaic';
 import { PixelFill } from '@/components/ui/PixelFill';
+import { VideoViewer } from '@/components/ui/VideoDialog';
 
 function Chevron() {
   return (
@@ -99,14 +96,152 @@ function useNavSwap(ref: React.RefObject<HTMLElement | null>, pathname: string, 
   }, [ref, pathname, forceIvory]);
 }
 
-export function Header({ dict, locale }: { dict: Dict; locale: string }) {
+type Kind = 'section' | 'page' | 'external';
+/** One marker per destination type, used in every menu: same page section, site page, external site. */
+const MARK: Record<Kind, string> = { section: '#', page: '→', external: '↗' };
+
+/** Panel widths in rem, so each panel can be kept inside the viewport before it renders. */
+const PANEL_REM: Record<string, number> = { overview: 52, platform: 60, ecosystem: 52, resources: 54, more: 50 };
+
+function Mark({ kind, label, className = '' }: { kind: Kind; label: string; className?: string }) {
+  return (
+    <span aria-hidden title={label} className={`font-pixel text-[0.875rem] leading-none text-muted ${className}`}>
+      {MARK[kind]}
+    </span>
+  );
+}
+
+/** The intro column of a dropdown: what the menu holds, a legend of the markers, a pixel mosaic. */
+function MenuIntro({
+  title,
+  text,
+  kinds,
+  seed,
+  legend,
+  children,
+  footer,
+}: {
+  title: string;
+  text: string;
+  kinds: Dict['nav']['kinds'];
+  seed: number;
+  legend: Kind[];
+  children?: React.ReactNode;
+  /** takes the place of the pixel mosaic at the bottom of the column */
+  footer?: React.ReactNode;
+}) {
+  return (
+    <div className="flex flex-col justify-between border-r border-guide p-6">
+      <div>
+        <p className="font-heading text-h4">{title}</p>
+        <p className="mt-2 text-[0.875rem] text-muted">{text}</p>
+        <ul className="mt-5 flex flex-col gap-1.5 text-[0.75rem] text-muted">
+          {legend.map((k) => (
+            <li key={k} className="flex items-center gap-2">
+              <span aria-hidden className="inline-flex w-4 justify-center font-pixel text-[0.875rem] text-fg">
+                {MARK[k]}
+              </span>
+              {kinds[k]}
+            </li>
+          ))}
+        </ul>
+        {children}
+      </div>
+      {footer ?? <PixelMosaic className="mt-6 h-[4rem] w-full" seed={seed} />}
+    </div>
+  );
+}
+
+type Entry = { kind: Kind; title: string; text?: string; to: string; icon?: string; current?: boolean };
+
+/** One menu link: icon (optional), title and line of text, then the destination marker. */
+function MenuLink({ e, dict, compact = false }: { e: Entry; dict: Dict; compact?: boolean }) {
+  const external = e.kind === 'external';
+  const cls = `group flex h-full items-start gap-4 ${compact ? 'px-5 py-3' : 'px-5 py-4'} hover:bg-[color-mix(in_srgb,var(--foreground)_5%,transparent)]`;
+  const inner = (
+    <>
+      {e.icon && <PixelIcon name={e.icon as IconName} size={22} className="mt-0.5 flex-none" />}
+      <span className="min-w-0 flex-1">
+        <span className={`lines font-heading ${compact ? 'text-[1rem]' : 'text-[1.0625rem]'}`}>{e.title}</span>
+        {e.text && <span className="mt-1 block text-[0.8125rem] text-muted">{e.text}</span>}
+      </span>
+      <Mark kind={e.kind} label={dict.nav.kinds[e.kind]} className="mt-1" />
+      {external && <span className="sr-only"> {dict.common.external}</span>}
+    </>
+  );
+  return (
+    <NavigationMenu.Link asChild active={e.current}>
+      {external ? (
+        <a href={e.to} target="_blank" rel="noopener noreferrer" className={cls}>
+          {inner}
+        </a>
+      ) : (
+        <Link href={e.to} className={cls} aria-current={e.current ? 'page' : undefined}>
+          {inner}
+        </Link>
+      )}
+    </NavigationMenu.Link>
+  );
+}
+
+/**
+ * A small banner for the intro video, drawn in Figma ("Website banners" page) and exported as a PNG.
+ * It is a self-contained blue card, so it reads on the ivory, blue and navy menu backgrounds alike.
+ */
+function VideoBanner({ label, title, onOpen }: { label: string; title: string; onOpen: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onOpen}
+      aria-label={`${label}: ${title}`}
+      className="mt-6 block w-full outline-offset-2 outline-fg transition-transform duration-200 hover:-translate-y-0.5 hover:outline focus-visible:outline motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+    >
+      <picture>
+        <img
+          src="/images/nav/intro-video-banner@2x.png"
+          srcSet="/images/nav/intro-video-banner@2x.png 2x, /images/nav/intro-video-banner@3x.png 3x"
+          alt=""
+          width={224}
+          height={96}
+          decoding="async"
+          className="block h-auto w-full"
+        />
+      </picture>
+    </button>
+  );
+}
+
+/** Two-column list of entries separated by dashed hairlines. */
+function EntryGrid({ entries, dict }: { entries: Entry[]; dict: Dict }) {
+  const rows = Math.ceil(entries.length / 2);
+  return (
+    <ul className="grid grid-cols-2 content-start">
+      {entries.map((e, i) => (
+        <li
+          key={e.title}
+          className={`${i % 2 === 0 ? 'border-r border-dashed border-guide' : ''} ${Math.floor(i / 2) < rows - 1 ? 'border-b border-dashed border-guide' : ''}`}
+        >
+          <MenuLink e={e} dict={dict} />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export function Header({ dict }: { dict: Dict }) {
   const n = dict.nav;
   const pathname = usePathname();
   const ref = useRef<HTMLElement>(null);
+  const rootRef = useRef<HTMLElement>(null);
   const [open, setOpen] = useState(false);
   const [menu, setMenu] = useState('');
+  const [video, setVideo] = useState(false);
   const [offset, setOffset] = useState(0);
   const listRef = useRef<HTMLUListElement>(null);
+  // Resources sits on the right, in a menu of its own
+  const [rMenu, setRMenu] = useState('');
+  const [rOffset, setROffset] = useState(0);
+  const rRootRef = useRef<HTMLElement>(null);
   useNavSwap(ref, pathname, open);
 
   // close the mobile sheet when the route changes (adjusting state during render, not in an effect)
@@ -116,15 +251,79 @@ export function Header({ dict, locale }: { dict: Dict; locale: string }) {
     setOpen(false);
   }
 
-  // the dropdown panel opens directly under its trigger cell and glides between them
+  // the dropdown panel opens under its trigger cell and glides between them, kept inside the viewport
   const onMenuChange = (v: string) => {
     setMenu(v);
     const trigger = listRef.current?.querySelector<HTMLElement>(`[data-menu="${v}"]`);
-    if (trigger) setOffset(trigger.offsetLeft);
+    const root = rootRef.current;
+    if (!trigger || !root) return;
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+    const left = root.getBoundingClientRect().left;
+    const width = Math.min((PANEL_REM[v] ?? 50) * rem, window.innerWidth);
+    setOffset(Math.max(-left, Math.min(trigger.offsetLeft, window.innerWidth - left - width)));
   };
 
+  // its panel opens right-aligned under the trigger, moved right only as far as needed to stay on screen
+  const onRMenuChange = (v: string) => {
+    setRMenu(v);
+    const root = rRootRef.current;
+    if (!v || !root) return;
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+    const width = Math.min(PANEL_REM.resources * rem, window.innerWidth);
+    const r = root.getBoundingClientRect();
+    setROffset(Math.max(-r.left, r.width - width));
+  };
+
+  const on = (path: string) => pathname.replace(/\/$/, '') === href(path).replace(/\/$/, '');
+
+  /* Every destination, once: the desktop menus and the phone sheet are both built from these. */
+  const overview: Entry[] = n.overviewItems.map((it) => ({
+    kind: 'section',
+    title: it.title,
+    text: it.text,
+    to: href(`#${it.anchor}`),
+  }));
+  const platform: Entry[] = [
+    {
+      kind: 'page',
+      title: n.platformPage.title,
+      text: n.platformPage.text,
+      to: href(`platform#${n.platformPage.anchor}`),
+      current: on('platform'),
+    },
+    ...n.platformItems.map((it) => ({
+      kind: 'section' as const,
+      title: it.title,
+      text: it.text,
+      to: href(`platform#${it.anchor}`),
+    })),
+  ];
+  const ecosystem: Entry[] = [
+    { kind: 'page', title: n.ecosystemPage.title, text: n.ecosystemPage.text, to: href('ecosystem'), current: on('ecosystem') },
+    ...n.ecosystemItems.map((it) => ({
+      kind: 'section' as const,
+      title: it.title,
+      text: it.text,
+      to: href(`ecosystem#${it.anchor}`),
+    })),
+  ];
+  const resources: Entry[] = n.resourcesItems.map((it) => ({
+    kind: 'external',
+    title: it.title,
+    text: it.text,
+    to: it.href,
+    icon: it.icon,
+  }));
+  const pages = n.morePages.map((pg) => ({
+    path: pg.path,
+    page: { kind: 'page' as const, title: pg.title, to: href(pg.path), current: on(pg.path) },
+    sections: pg.sections.map((sec) => ({ kind: 'section' as const, title: sec.title, to: href(`${pg.path}#${sec.anchor}`) })),
+  }));
+  // About has its own link in the bar, before More; the phone sheet still lists every page
+  const morePanel = pages.filter((pg) => pg.path !== 'about');
+
   // rem: the header grows with the fluid root size like the rest of the page
-  const cell = 'nav-cell flex h-full items-center border-r border-guide px-[1.1rem] text-[0.875rem] lg:text-[0.9375rem]';
+  const cell = 'nav-cell flex h-full items-center border-r border-guide px-[0.8rem] text-[0.875rem] xl:px-[1.1rem] xl:text-[0.9375rem]';
 
   return (
     <header ref={ref} className="nav-surface sticky top-0 z-50 h-[var(--header-h)] border-b border-guide bg-bg text-fg">
@@ -133,113 +332,114 @@ export function Header({ dict, locale }: { dict: Dict; locale: string }) {
       </a>
       <div className="flex h-full">
         <Link
-          href={href(locale)}
+          href={href()}
           aria-label={n.home}
+          // already home: Next would do nothing, so glide back to the top instead
+          onClick={(e) => {
+            if (!on('') || e.metaKey || e.ctrlKey || e.shiftKey) return;
+            e.preventDefault();
+            scrollToY(0);
+          }}
           className="nav-cell flex h-full items-center border-r border-guide px-[1.1rem] lg:pr-[1.4rem]"
         >
           <Brand />
         </Link>
 
-        <NavigationMenu.Root value={menu} onValueChange={onMenuChange} className="relative hidden lg:flex" delayDuration={80}>
+        <NavigationMenu.Root ref={rootRef} value={menu} onValueChange={onMenuChange} className="relative hidden lg:flex" delayDuration={80}>
           <NavigationMenu.List ref={listRef} className="flex h-full">
+            <NavigationMenu.Item value="overview">
+              <NavigationMenu.Trigger data-menu="overview" className={`${cell} group gap-[0.5rem]`}>
+                <span className="lines">{n.overview}</span>
+                <Chevron />
+              </NavigationMenu.Trigger>
+              <NavigationMenu.Content className="nm-content w-[52rem] max-w-[100vw]">
+                <div className="grid grid-cols-[17rem_1fr]">
+                  {/* the intro video banner sits at the bottom, in place of the pixel mosaic */}
+                  <MenuIntro
+                    {...n.overviewIntro}
+                    kinds={n.kinds}
+                    seed={5}
+                    legend={['section']}
+                    footer={
+                      <VideoBanner
+                        {...n.videoBanner}
+                        onOpen={() => {
+                          setMenu('');
+                          setVideo(true);
+                        }}
+                      />
+                    }
+                  />
+                  <EntryGrid entries={overview} dict={dict} />
+                </div>
+              </NavigationMenu.Content>
+            </NavigationMenu.Item>
+
             <NavigationMenu.Item value="platform">
               <NavigationMenu.Trigger data-menu="platform" className={`${cell} group gap-[0.5rem]`}>
                 <span className="lines">{n.platform}</span>
                 <Chevron />
               </NavigationMenu.Trigger>
-              <NavigationMenu.Content className="nm-content w-[64rem] max-w-[calc(100vw-12rem)]">
-                <div className="grid grid-cols-[21.25rem_1fr]">
-                  <div className="flex flex-col justify-between border-r border-guide p-6">
-                    <div>
-                      <p className="font-heading text-h4">{n.platformIntro.title}</p>
-                      <p className="mt-2 text-body text-muted">{n.platformIntro.text}</p>
+              <NavigationMenu.Content className="nm-content w-[60rem] max-w-[100vw]">
+                <div className="grid grid-cols-[17rem_1fr]">
+                  <MenuIntro {...n.platformIntro} kinds={n.kinds} seed={7} legend={['page', 'section']} />
+                  <div>
+                    <div className="border-b border-guide">
+                      <MenuLink e={platform[0]} dict={dict} />
                     </div>
-                    <PixelMosaic className="mt-6 h-[5rem] w-full" seed={7} />
+                    <EntryGrid entries={platform.slice(1)} dict={dict} />
                   </div>
-                  <ul className="grid grid-cols-2">
-                    {n.platformItems.map((it, i) => (
-                      <li
-                        key={it.anchor}
-                        className={`${i % 2 === 0 ? 'border-r border-dashed border-guide' : ''} ${i < 2 ? 'border-b border-dashed border-guide' : ''}`}
-                      >
-                        <NavigationMenu.Link asChild>
-                          <Link
-                            href={href(locale, `platform#${it.anchor}`)}
-                            className="group flex h-full items-start justify-between gap-4 p-6 hover:bg-[color-mix(in_srgb,var(--foreground)_5%,transparent)]"
-                          >
-                            <span>
-                              <span className="lines font-heading text-h4">{it.title}</span>
-                              <span className="mt-2 block text-[0.8125rem] text-muted">{it.text}</span>
-                            </span>
-                            <PixelIcon name={it.icon as IconName} size={28} />
-                          </Link>
-                        </NavigationMenu.Link>
-                      </li>
-                    ))}
-                  </ul>
                 </div>
               </NavigationMenu.Content>
             </NavigationMenu.Item>
 
-            <NavigationMenu.Item value="resources">
-              <NavigationMenu.Trigger data-menu="resources" className={`${cell} group gap-[0.5rem]`}>
-                <span className="lines">{n.resources}</span>
+            <NavigationMenu.Item value="ecosystem">
+              <NavigationMenu.Trigger data-menu="ecosystem" className={`${cell} group gap-[0.5rem]`}>
+                <span className="lines">{n.ecosystem}</span>
                 <Chevron />
               </NavigationMenu.Trigger>
-              <NavigationMenu.Content className="nm-content w-[47.5rem]">
-                <div className="grid grid-cols-[18.75rem_1fr]">
-                  <div className="flex flex-col justify-between border-r border-guide p-6">
-                    <div>
-                      <p className="font-heading text-h4">{n.resourcesIntro.title}</p>
-                      <p className="mt-2 text-body text-muted">{n.resourcesIntro.text}</p>
-                    </div>
-                    <PixelMosaic className="mt-6 h-[4rem] w-full" seed={3} />
-                  </div>
-                  <ul>
-                    {n.resourcesItems.map((it, i) => (
-                      <li key={it.title} className={i < n.resourcesItems.length - 1 ? 'border-b border-dashed border-guide' : ''}>
-                        <NavigationMenu.Link asChild>
-                          <a
-                            href={it.href}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="group flex items-center gap-5 px-6 py-5 hover:bg-[color-mix(in_srgb,var(--foreground)_5%,transparent)]"
-                          >
-                            <PixelIcon name={it.icon as IconName} size={28} />
-                            <span>
-                              <span className="lines font-heading text-h4">{it.title}</span>
-                              <span className="mt-1 block text-[0.8125rem] text-muted">{it.text}</span>
-                            </span>
-                            <span aria-hidden className="ml-auto">
-                              ↗
-                            </span>
-                            <span className="sr-only"> {dict.common.external}</span>
-                          </a>
-                        </NavigationMenu.Link>
-                      </li>
-                    ))}
-                  </ul>
+              <NavigationMenu.Content className="nm-content w-[52rem] max-w-[100vw]">
+                <div className="grid grid-cols-[17rem_1fr]">
+                  <MenuIntro {...n.ecosystemIntro} kinds={n.kinds} seed={11} legend={['page', 'section']} />
+                  <EntryGrid entries={ecosystem} dict={dict} />
                 </div>
               </NavigationMenu.Content>
             </NavigationMenu.Item>
 
             <NavigationMenu.Item>
-              <NavigationMenu.Link asChild>
-                <Link href={href(locale, '#open-source')} className={`${cell} group`}>
-                  <span className="lines">{n.openSource}</span>
-                </Link>
-              </NavigationMenu.Link>
-            </NavigationMenu.Item>
-            <NavigationMenu.Item>
-              <NavigationMenu.Link asChild>
-                <Link
-                  href={href(locale, 'about')}
-                  className={`${cell} group`}
-                  aria-current={pathname.includes('/about') ? 'page' : undefined}
-                >
+              <NavigationMenu.Link asChild active={on('about')}>
+                <Link href={href('about')} className={`${cell} group`} aria-current={on('about') ? 'page' : undefined}>
                   <span className="lines">{n.about}</span>
                 </Link>
               </NavigationMenu.Link>
+            </NavigationMenu.Item>
+
+            <NavigationMenu.Item value="more">
+              <NavigationMenu.Trigger data-menu="more" className={`${cell} group gap-[0.5rem]`}>
+                <span className="lines">{n.more}</span>
+                <Chevron />
+              </NavigationMenu.Trigger>
+              <NavigationMenu.Content className="nm-content w-[50rem] max-w-[100vw]">
+                <div className="grid grid-cols-[17rem_1fr]">
+                  <MenuIntro {...n.moreIntro} kinds={n.kinds} seed={13} legend={['page', 'section']} />
+                  <div className="grid" style={{ gridTemplateColumns: `repeat(${morePanel.length}, minmax(0, 1fr))` }}>
+                    {morePanel.map((pg, i) => (
+                      <div key={pg.page.title} className={i < morePanel.length - 1 ? 'border-r border-dashed border-guide' : ''}>
+                        <div className="border-b border-dashed border-guide">
+                          <MenuLink e={pg.page} dict={dict} />
+                        </div>
+                        <ul className="py-2">
+                          {pg.sections.map((e) => (
+                            <li key={e.title}>
+                              <MenuLink e={e} dict={dict} compact />
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </NavigationMenu.Content>
             </NavigationMenu.Item>
           </NavigationMenu.List>
 
@@ -255,46 +455,57 @@ export function Header({ dict, locale }: { dict: Dict; locale: string }) {
 
         <div className="flex-1" />
 
-        <div
-          role="group"
-          aria-label={n.language}
-          className="nav-cell flex h-full items-center gap-[0.65rem] border-l border-guide px-[1rem] font-pixel text-[0.8125rem] uppercase"
+        <NavigationMenu.Root
+          ref={rRootRef}
+          value={rMenu}
+          onValueChange={onRMenuChange}
+          className="relative hidden lg:flex"
+          delayDuration={80}
         >
-          {LANGS.map((l) =>
-            l.code === locale ? (
-              <span key={l.code} lang={l.code} aria-current="true" className="underline decoration-1 underline-offset-[5px]">
-                {l.code}
-                <span className="sr-only"> ({l.name})</span>
-              </span>
-            ) : (locales as readonly string[]).includes(l.code) ? (
-              <Link
-                key={l.code}
-                href={pathname.replace(/^\/[a-z]{2}(?=\/|$)/, `/${l.code}`)}
-                lang={l.code}
-                hrefLang={l.code}
-                className="text-muted hover:text-fg"
-              >
-                {l.code}
-                <span className="sr-only"> ({l.name})</span>
-              </Link>
-            ) : (
-              <span
-                key={l.code}
-                lang={l.code}
-                aria-disabled="true"
-                title={`${l.name}: ${l.soon}`}
-                className="cursor-not-allowed text-muted"
-              >
-                {l.code}
-                <span className="sr-only">
-                  {' '}
-                  ({l.name}, {l.soon})
-                </span>
-              </span>
-            ),
-          )}
-        </div>
+          <NavigationMenu.List className="flex h-full">
+            <NavigationMenu.Item value="resources">
+              <NavigationMenu.Trigger data-menu="resources" className={`${cell.replace('border-r', 'border-l')} group gap-[0.5rem]`}>
+                <span className="lines">{n.resources}</span>
+                <Chevron />
+              </NavigationMenu.Trigger>
+              <NavigationMenu.Content className="nm-content w-[54rem] max-w-[100vw]">
+                <div className="grid grid-cols-[17rem_1fr]">
+                  <MenuIntro {...n.resourcesIntro} kinds={n.kinds} seed={3} legend={['external']} />
+                  <EntryGrid entries={resources} dict={dict} />
+                </div>
+              </NavigationMenu.Content>
+            </NavigationMenu.Item>
+          </NavigationMenu.List>
+          <div className="absolute top-full z-50 overflow-hidden" style={{ left: rOffset } as CSSProperties}>
+            <NavigationMenu.Viewport className="nm-viewport -ml-px overflow-hidden border border-t-0 border-guide bg-bg" />
+          </div>
+        </NavigationMenu.Root>
 
+        <a
+          href={links.github}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={`${cell} group hidden gap-[0.5rem] border-l sm:flex lg:hidden xl:flex`}
+        >
+          <GitHubMark size={18} className="h-auto w-[1.15rem]" />
+          <span className="lines">{n.github}</span>
+          <span className="sr-only"> {dict.common.external}</span>
+        </a>
+        <a href={links.docs} target="_blank" rel="noopener noreferrer" className={`${cell} group hidden gap-[0.5rem] border-l md:flex`}>
+          <GitBookMark size={18} className="h-auto w-[1.15rem]" />
+          <span className="lines">{n.docs}</span>
+          <span className="sr-only"> {dict.common.external}</span>
+        </a>
+        <Link
+          href={href('download')}
+          className="btn nav-cta hidden h-full min-h-0 border-0 border-l px-[1.6rem] sm:inline-flex max-[23rem]:hidden!"
+          aria-current={on('download') ? 'page' : undefined}
+        >
+          <PixelFill />
+          <span className="btn-label">{n.download}</span>
+        </Link>
+
+        {/* far right on desktop; on phones the menu button stays last */}
         <button
           type="button"
           onClick={toggleTheme}
@@ -305,19 +516,6 @@ export function Header({ dict, locale }: { dict: Dict; locale: string }) {
           <PixelIcon name="moon" size={16} className="theme-moon" />
           <PixelIcon name="sun" size={16} className="theme-sun" />
         </button>
-
-        <a href={links.github} target="_blank" rel="noopener noreferrer" className={`${cell} group hidden gap-[0.5rem] border-l sm:flex`}>
-          <GitHubMark size={18} className="h-auto w-[1.15rem]" />
-          <span className="lines">{n.github}</span>
-          <span className="sr-only"> {dict.common.external}</span>
-        </a>
-        <Link
-          href={href(locale, 'download')}
-          className="btn nav-cta hidden h-full min-h-0 border-0 border-l px-[1.6rem] sm:inline-flex max-[23rem]:hidden!"
-        >
-          <PixelFill />
-          <span className="btn-label">{n.download}</span>
-        </Link>
 
         <Dialog.Root open={open} onOpenChange={setOpen}>
           <Dialog.Trigger
@@ -341,14 +539,23 @@ export function Header({ dict, locale }: { dict: Dict; locale: string }) {
             >
               <Dialog.Title className="sr-only">{n.menu}</Dialog.Title>
               <nav className="flex min-h-full flex-col">
+                <p className="flex flex-wrap gap-x-4 gap-y-1 border-b border-guide px-5 py-3 text-[0.75rem] text-muted">
+                  {(['section', 'page', 'external'] as const).map((k) => (
+                    <span key={k} className="inline-flex items-center gap-1.5">
+                      <span aria-hidden className="font-pixel text-fg">
+                        {MARK[k]}
+                      </span>
+                      {n.kinds[k]}
+                    </span>
+                  ))}
+                </p>
                 <Accordion.Root type="single" collapsible>
                   {[
-                    {
-                      key: 'platform',
-                      label: n.platform,
-                      items: n.platformItems.map((it) => ({ title: it.title, href: href(locale, `platform#${it.anchor}`) })),
-                    },
-                    { key: 'resources', label: n.resources, items: n.resourcesItems.map((it) => ({ title: it.title, href: it.href })) },
+                    { key: 'overview', label: n.overview, items: overview },
+                    { key: 'platform', label: n.platform, items: platform },
+                    { key: 'ecosystem', label: n.ecosystem, items: ecosystem },
+                    { key: 'resources', label: n.resources, items: resources },
+                    ...pages.map((pg) => ({ key: pg.page.to, label: pg.page.title, items: [pg.page, ...pg.sections] as Entry[] })),
                   ].map((g, gi) => (
                     <Accordion.Item
                       key={g.key}
@@ -367,11 +574,16 @@ export function Header({ dict, locale }: { dict: Dict; locale: string }) {
                           {g.items.map((it) => (
                             <li key={it.title}>
                               <a
-                                href={it.href}
-                                className="block border-l border-dashed border-guide py-2.5 pl-4 ml-5 text-[15px] text-muted"
-                                {...(it.href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                                href={it.to}
+                                className="mx-5 flex items-center justify-between gap-3 border-l border-dashed border-guide py-2.5 pl-4 text-[15px] text-muted"
+                                aria-current={it.current ? 'page' : undefined}
+                                {...(it.kind === 'external' ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
                               >
-                                {it.title}
+                                <span>
+                                  {it.title}
+                                  {it.kind === 'external' && <span className="sr-only"> {dict.common.external}</span>}
+                                </span>
+                                <Mark kind={it.kind} label={n.kinds[it.kind]} />
                               </a>
                             </li>
                           ))}
@@ -381,22 +593,26 @@ export function Header({ dict, locale }: { dict: Dict; locale: string }) {
                   ))}
                 </Accordion.Root>
                 {[
-                  { label: n.openSource, to: href(locale, '#open-source') },
-                  { label: n.about, to: href(locale, 'about') },
-                  { label: n.github, to: links.github },
+                  { label: n.docs, to: links.docs, kind: 'external' as const },
+                  { label: n.github, to: links.github, kind: 'external' as const },
                 ].map((r, i) => (
                   <a
                     key={r.label}
                     href={r.to}
-                    className="sheet-row block border-b border-guide px-5 py-4 text-[15px]"
-                    style={{ '--i': i + 2 } as CSSProperties}
-                    {...(r.to.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                    className="sheet-row flex items-center justify-between border-b border-guide px-5 py-4 text-[15px]"
+                    // after the 4 menu groups and one group per page
+                    style={{ '--i': i + 4 + pages.length } as CSSProperties}
+                    {...(r.kind === 'external' ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
                   >
-                    {r.label}
+                    <span>
+                      {r.label}
+                      {r.kind === 'external' && <span className="sr-only"> {dict.common.external}</span>}
+                    </span>
+                    <Mark kind={r.kind} label={n.kinds[r.kind]} />
                   </a>
                 ))}
-                <div className="mt-auto p-5 sheet-row" style={{ '--i': 6 } as CSSProperties}>
-                  <Link href={href(locale, 'download')} className="btn w-full">
+                <div className="mt-auto p-5 sheet-row" style={{ '--i': 6 + pages.length } as CSSProperties}>
+                  <Link href={href('download')} className="btn w-full">
                     <span className="btn-label">{n.download}</span>
                   </Link>
                 </div>
@@ -405,6 +621,8 @@ export function Header({ dict, locale }: { dict: Dict; locale: string }) {
           </Dialog.Portal>
         </Dialog.Root>
       </div>
+      {/* outside the menu, which closes as the viewer opens */}
+      <VideoViewer open={video} onOpenChange={setVideo} title={dict.video.title} close={dict.video.close} src={links.introVideoEmbed} />
     </header>
   );
 }

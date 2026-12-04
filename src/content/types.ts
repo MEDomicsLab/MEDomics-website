@@ -1,4 +1,4 @@
 import type { en } from './en';
 
-/** The shape every locale must satisfy: a missing French key fails the build. */
+/** The shape of the site's copy (src/content/en). */
 export type Dict = typeof en;

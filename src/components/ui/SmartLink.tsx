@@ -1,11 +1,11 @@
 import Link from 'next/link';
 import type { ComponentProps, ReactNode } from 'react';
-import { href as toHref, isExternal } from '@/lib/i18n';
+import { href as toHref, isExternal } from '@/lib/url';
 
-type Props = Omit<ComponentProps<'a'>, 'href'> & { href: string; locale: string; children: ReactNode };
+type Props = Omit<ComponentProps<'a'>, 'href'> & { href: string; children: ReactNode };
 
-/** Internal paths get the locale prefix; external URLs open in a new tab with a screen-reader hint. */
-export function SmartLink({ href, locale, children, ...rest }: Props) {
+/** Internal paths become site URLs; external URLs open in a new tab with a screen-reader hint. */
+export function SmartLink({ href, children, ...rest }: Props) {
   if (isExternal(href)) {
     return (
       <a href={href} target="_blank" rel="noopener noreferrer" {...rest}>
@@ -15,7 +15,7 @@ export function SmartLink({ href, locale, children, ...rest }: Props) {
     );
   }
   return (
-    <Link href={toHref(locale, href)} {...rest}>
+    <Link href={toHref(href)} {...rest}>
       {children}
     </Link>
   );

@@ -12,16 +12,17 @@ export type Release = {
 
 export const version = (r?: Release) => (r ? r.tag.replace(/^v/, '') : '');
 
-const MONTHS = {
-  en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
-  fr: ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'],
-};
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 /** Deterministic (no Intl), so server and browser render the same string. */
-export function formatDate(iso: string, locale = 'en') {
+export function formatDate(iso: string) {
   const d = new Date(iso);
-  const m = (locale === 'fr' ? MONTHS.fr : MONTHS.en)[d.getUTCMonth()];
-  return locale === 'fr' ? `${d.getUTCDate()} ${m} ${d.getUTCFullYear()}` : `${m} ${d.getUTCDate()}, ${d.getUTCFullYear()}`;
+  return `${MONTHS[d.getUTCMonth()]} ${d.getUTCDate()}, ${d.getUTCFullYear()}`;
+}
+
+/** A file's extension with its dot (".exe", ".deb"), or "" when it has none. */
+export function extOf(name: string) {
+  return name.match(/\.[a-z0-9]+$/i)?.[0].toLowerCase() ?? '';
 }
 
 export function mb(bytes: number) {

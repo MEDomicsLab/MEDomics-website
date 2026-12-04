@@ -3,87 +3,191 @@ import { links } from '../links';
 /**
  * English copy. Drafted from MEDOMICS_APP_ANALYSIS.md in our own words.
  * `{version}` and `{date}` are replaced at render time from releases.json.
- * Rule: never describe a disabled module (extraction, MEDprofiles) as available.
+ * Rule: never describe a disabled module (MEDprofiles) as available. Extraction is presented
+ * as available from V2 on (project owner's decision, Dec 2026).
  */
 export const en = {
   meta: {
     siteName: 'MEDomics',
     title: 'MEDomics: open-source platform for medical data modeling',
     description:
-      'An open-source desktop platform where clinicians and computer scientists turn heterogeneous patient data into validated, explainable predictive models, designed visually and exported as code.',
+      'MEDomics is an open-source platform that helps interdisciplinary medical AI research teams work better together, from the design to the development and the deployment of machine learning with tabular data',
   },
 
   nav: {
     skip: 'Skip to content',
     home: 'MEDomics home',
+    /*
+     * Every menu says where its links lead, with the same marker on each item:
+     * '#' a section of a page, '→' another page of this site, '↗' an external site (new tab).
+     */
+    kinds: {
+      section: 'Section of a page',
+      page: 'Page of this site',
+      external: 'External site (new tab)',
+    },
+    overview: 'Overview',
+    overviewIntro: {
+      title: 'Home page',
+      text: 'Jump to a section of the home page.',
+    },
+    /** the small banner under the Overview menu's legend: opens the video viewer */
+    videoBanner: { label: 'Intro video', title: 'Watch MEDomics in a few minutes' },
+    overviewItems: [
+      { title: 'Layers', text: 'Design, development and deployment. Collaboration throughout.', anchor: 'layers' },
+      { title: 'Pipelines and code', text: 'Produce, export and share pipelines.', anchor: 'workflow' },
+      { title: 'Proofs of concept', text: 'Three clinical questions.', anchor: 'proof' },
+      { title: 'Resources', text: 'Docs, videos and community.', anchor: 'resources' },
+      { title: 'Contribute', text: 'From your first branch to a merged pull request.', anchor: 'contribute' },
+      { title: 'Other pages', text: 'Platform, ecosystem, download, ongoing work and about.', anchor: 'explore' },
+      { title: 'FAQ', text: 'Frequently asked questions.', anchor: 'faq' },
+    ],
     platform: 'Platform',
     platformIntro: {
-      title: 'One workspace, every stage',
-      text: 'The modules follow the life of a clinical model, from raw tables to predictions.',
+      title: 'Platform page',
+      text: 'Three core layers and seven modules, from raw data to predictions.',
     },
+    platformPage: { title: 'Platform overview', text: 'Front end, back end and code generation.', anchor: 'overview' },
     platformItems: [
-      { title: 'Design', text: 'Clean, merge, tag and profile your data.', icon: 'table', anchor: 'design' },
-      { title: 'Development', text: 'Visual ML pipelines, evaluated and explained.', icon: 'nodes', anchor: 'development' },
-      { title: 'Collaborate', text: 'Portable models and federated learning.', icon: 'network', anchor: 'collaborate' },
-      { title: 'Deployment', text: 'Predictions for one patient or a whole file.', icon: 'predict', anchor: 'deployment' },
+      { title: 'Design layer', text: 'Extraction, Input and Exploratory modules.', anchor: 'design' },
+      { title: 'Development layer', text: 'Learning, Evaluation and Federated Learning.', anchor: 'development' },
+      { title: 'Collaboration', text: 'Share code, models and pipelines.', anchor: 'collaborate' },
+      { title: 'Deployment layer', text: 'The Application module.', anchor: 'deployment' },
+      { title: 'Guardrails', text: 'Mistakes caught on the canvas.', anchor: 'guardrails' },
+      { title: 'File types', text: 'Everything is a workspace file.', anchor: 'files' },
+      { title: 'Also in the box', text: 'Editor, terminal, Jupyter, viewers.', anchor: 'tools' },
     ],
     resources: 'Resources',
     resourcesIntro: {
-      title: 'Learn MEDomics',
-      text: 'Guides, walkthroughs and reproducible examples.',
+      title: 'External resources',
+      text: 'Guides, videos, community and code. Every link opens in a new tab.',
     },
     resourcesItems: [
       { title: 'Documentation', text: 'Module-by-module guides and best practices.', icon: 'book', href: links.docs },
+      { title: 'Proofs of concept', text: 'Three reproducible studies.', icon: 'flask', href: links.pocs },
       { title: 'Video tutorials', text: 'Timestamped walkthroughs of every module.', icon: 'play', href: links.youtube },
-      { title: 'Proofs of concept', text: 'Three end-to-end studies you can reproduce.', icon: 'flask', href: links.pocs },
+      { title: 'Discord', text: 'Ask the team and the community.', icon: 'discord', href: links.discord },
+      { title: 'GitHub', text: 'Source code, issues and discussions.', icon: 'cube', href: links.github },
+      { title: 'Release notes', text: 'What changed in each version.', icon: 'download', href: links.releases },
+      { title: 'Project board', text: 'What we are working on, and the plan.', icon: 'nodes', href: links.projectBoard },
     ],
-    openSource: 'Open source',
+    more: 'More',
+    moreIntro: {
+      title: 'Other pages',
+      text: 'Installers and work in progress.',
+    },
+    morePages: [
+      {
+        title: 'Download',
+        path: 'download',
+        sections: [
+          { title: 'Installers', anchor: 'installers' },
+          { title: 'System requirements', anchor: 'requirements' },
+          { title: 'Install & uninstall', anchor: 'install' },
+        ],
+      },
+      {
+        title: 'Ongoing developments',
+        path: 'ongoing',
+        sections: [
+          { title: 'Remote MEDomics', anchor: 'remote' },
+          { title: 'In progress', anchor: 'in-progress' },
+          { title: 'Project board', anchor: 'board' },
+        ],
+      },
+      {
+        title: 'About',
+        path: 'about',
+        sections: [
+          { title: 'History', anchor: 'history' },
+          { title: 'Team & partners', anchor: 'team' },
+          { title: 'Contributors', anchor: 'contributors' },
+        ],
+      },
+    ],
+    ecosystem: 'Ecosystem',
+    ecosystemIntro: {
+      title: 'Ecosystem page',
+      text: 'What MEDomicsLab builds around the platform, and the tools MEDomics integrates.',
+    },
+    ecosystemPage: { title: 'Ecosystem overview', text: 'Packages, plugins and external tools.' },
+    ecosystemItems: [
+      { title: 'MEDomics packages', text: 'MEDfl, MEDiml and MED3pa.', anchor: 'packages' },
+      { title: 'MEDomics plugins', text: 'Coming soon, starting with STARHE.', anchor: 'plugins' },
+      { title: 'External tools', text: 'Superset, PyCaret and more.', anchor: 'tools' },
+    ],
+    docs: 'Documentation',
     about: 'About',
     download: 'Download',
     github: 'GitHub',
     menu: 'Open menu',
     close: 'Close menu',
-    language: 'Language',
     theme: 'Toggle dark mode',
   },
 
   hero: {
-    title: ['Medical data in.', 'Trusted models out.'],
-    text: 'MEDomics is an open-source desktop platform where clinicians and computer scientists turn heterogeneous patient data into validated, explainable predictive models, designed visually and exported as code.',
+    title: ['A Collaborative Platform', 'for Medical Data Modeling'],
+    text: 'MEDomics is an open-source platform. Its mission is to help interdisciplinary medical AI research teams to better work together.',
     releaseLabel: 'Latest release',
     releaseTitle: 'MEDomics {version}',
-    releaseNote: 'MEDomicsLab is now MEDomics. Released {date}.',
+    releaseNote: 'Released {date}.',
     releaseLink: 'Release notes',
     cta: 'Download MEDomics',
-    secondary: 'Explore tutorials',
+    docs: 'Read the documentation',
+    pocs: 'Reproduce proofs of concept',
+    tutorials: 'Watch tutorials',
+    video: 'Watch the intro video',
+    scroll: 'Scroll',
+    scrollLabel: 'Scroll to the layers',
+    sceneTitle: 'Learning module · experiment',
+    sceneLabel:
+      'Animation of the MEDomics Learning module: Dataset and Split nodes are dragged into the Initialization box, and three Model nodes (logistic regression, XGBoost and random forest), Train model and Analysis into the Learning box. They are linked into three pipelines that share the same dataset, and run. The results panel shows pipeline 1 with an example ROC curve with an AUC of 0.91, the metrics table and the confusion matrix, with pipelines 2 and 3 collapsed below.',
+  },
+
+  /** The intro video viewer, opened from the hero button and the Overview menu banner. */
+  video: {
+    title: 'Meet MEDomics in a few minutes',
+    close: 'Close the video',
   },
 
   layers: {
-    title: ['One workspace,', 'from data to deployment.'],
+    title: ['One workspace, from the design', 'to the development and the deployment', 'of machine learning (ML)', 'with tabular data'],
     intro:
       'MEDomics arranges the life of a clinical model into layers. Each one builds on the last, inside a single workspace that keeps datasets, experiments and models side by side.',
+    /** `text` is an optional lead sentence; each module is shown as "Name: what it does". */
     steps: [
       {
         key: 'design',
         tag: 'Design',
         title: 'Prepare and understand your data',
-        text: 'Clean, merge, encode and split clinical tables with no-code tools. Tag columns and rows for later stratification, then profile everything with SweetViz, ydata-profiling and D-Tale.',
+        text: '',
+        modules: [
+          { name: 'Extraction module', text: 'Extract tabular data embeddings from medical images, text and time-series.' },
+          { name: 'Exploratory module', text: 'Visualize and understand tabular data.' },
+          { name: 'Input module', text: 'Prepare tabular data for machine learning experiments.' },
+        ],
         primary: { label: 'See the Design layer', href: 'platform#design' },
         secondary: { label: 'Read the guide', href: links.inputModule },
       },
       {
         key: 'development',
         tag: 'Development',
-        title: 'Build pipelines you can defend',
-        text: 'Connect Dataset, Clean, Split, Model and Train nodes on a canvas powered by PyCaret and scikit-learn. Tune, ensemble, calibrate and pick thresholds, then evaluate on held-out or external cohorts with SHAP explanations.',
+        title: 'Build and evaluate ML pipelines',
+        text: '',
+        modules: [
+          { name: 'Learning module', text: 'Build ML pipelines and create models from tabular data.' },
+          { name: 'Evaluation module', text: 'Test and explain models.' },
+          { name: 'FL module', text: 'Simulate federated learning experiments.' },
+        ],
         primary: { label: 'See the Development layer', href: 'platform#development' },
         secondary: { label: 'Read the guide', href: links.learningModule },
       },
       {
         key: 'collaborate',
         tag: 'Collaborate',
-        title: 'Share models, not patient data',
-        text: 'Package a trained pipeline as a portable .medmodel file, simulate federated training across hospitals with MEDfl, and hand any pipeline to a programmer as a generated Jupyter notebook.',
+        title: 'Share code, models and pipelines',
+        text: 'Generate code from graphical ML pipelines. Share pipelines. Package and share models.',
+        modules: [{ name: 'FL module', text: 'Perform real-world federated learning experiments.' }],
         primary: { label: 'See collaboration', href: 'platform#collaborate' },
         secondary: { label: 'Federated learning guide', href: links.federatedModule },
       },
@@ -91,7 +195,8 @@ export const en = {
         key: 'deployment',
         tag: 'Deployment',
         title: 'Put a model to work',
-        text: 'Load a .medmodel in the Application module and get a predicted class with its confidence, for one patient through a form or for a whole CSV file at once.',
+        text: '',
+        modules: [{ name: 'Application module', text: 'Apply packaged models on new patient data.' }],
         primary: { label: 'See the Deployment layer', href: 'platform#deployment' },
         secondary: { label: 'Read the guide', href: links.applicationModule },
       },
@@ -99,49 +204,80 @@ export const en = {
   },
 
   workflow: {
-    title: ['Scattered inputs,', 'one rigorous pipeline.'],
-    intro:
-      'Clinical tables, questionnaires, EHR extracts and database queries converge into one reproducible path. What comes out is ready to share: a model, the evidence behind it, and its code.',
+    title: ['Produce and share', 'reproducible pipelines with code'],
+    /** One sentence per line. */
+    intro: [
+      'Graphical ML pipelines created in MEDomics can be saved and exported.',
+      'Code associated to pipelines can be generated as Jupyter notebooks.',
+      'Collaborators can import pipelines and code in MEDomics.',
+    ],
     inputsLabel: 'Inputs',
     outputsLabel: 'Outputs',
     steps: [
       { title: 'Prepare', text: 'Merge, clean, encode and split into learning and holdout sets.' },
-      { title: 'Explore', text: 'Profile datasets and compare cohorts before you model.' },
+      { title: 'Explore', text: 'Profile datasets and compare cohorts before modeling.' },
       { title: 'Learn', text: 'Train, tune and compare models on a visual canvas.' },
       { title: 'Evaluate', text: 'Test on unseen cohorts and explain every prediction.' },
     ],
   },
 
   proof: {
-    title: ['Proven on real', 'clinical questions.'],
-    intro:
-      'Three proofs of concept in the documentation walk through MEDomics end to end, on public or synthetic data that anyone can reproduce.',
-    feature: {
-      label: 'Proof of concept · Questionnaires',
-      finding:
-        'Using patient-reported questionnaire data, a Random Forest built in MEDomics predicted emotional distress, and its SHAP analysis pointed to sleep quality as the strongest predictor. Every step, from Superset curation to per-patient predictions, ran inside the platform.',
-      source: 'The PARIS demo',
-      link: 'Read the walkthrough',
+    title: ['Tested on diverse', 'clinical questions'],
+    /** The intro carries a link on its middle part ("proofs of concept"). */
+    intro: {
+      before: 'The documentation proposes three reproducible ',
+      link: 'proofs of concept',
+      after: ' based on public data to walk users through the MEDomics utilities.',
     },
-    stats: [
-      { value: '9', label: 'hospitals in the federated learning proof of concept' },
-      { value: '3', label: 'end-to-end proofs of concept, with data you can access' },
+    /** `text` parts: plain strings, or { link, href } for an inline link (credit to Superset). */
+    items: [
+      {
+        key: 'paris',
+        art: 'shap',
+        label: 'Questionnaires',
+        name: 'PaRIS',
+        text: [
+          'Using patient-reported questionnaire data, a Random Forest built in MEDomics predicted emotional distress, and its SHAP analysis pointed to sleep quality as the strongest predictor. Every step, from curation using ',
+          { link: 'Superset', href: links.supersetSite },
+          ' to per-patient predictions, ran inside the platform.',
+        ],
+        link: 'Go to the PaRIS demo',
+        href: links.pocParis,
+      },
+      {
+        key: 'homr',
+        art: 'form',
+        label: 'Hospital admissions · synthetic data',
+        name: 'Hospital-patient One-year Mortality Risk (HOMR)',
+        text: [
+          'A Random Forest baseline predicts the risk of death within one year of a hospital admission, on a public synthetic dataset, from tagging variables in the Input module to applying the model.',
+        ],
+        link: 'Go to the HOMR demo',
+        href: links.pocSynthetic,
+      },
+      {
+        key: 'icu',
+        art: 'network',
+        label: 'ICU · MIMIC-IV & eICU',
+        name: 'End-to-end ICU pipeline',
+        text: [
+          'A model trained on MIMIC-IV was tested internally, on aggregated eICU data and hospital by hospital, then compared with a federated model trained across nine eICU hospitals.',
+        ],
+        link: 'Go to the ICU demo',
+        href: links.pocEndToEnd,
+      },
     ],
-    second: {
-      finding:
-        'A model trained on MIMIC-IV was tested internally, on aggregated eICU data and hospital by hospital, then compared with a federated model trained across nine eICU hospitals.',
-      source: 'End-to-end ICU pipeline',
-      link: 'Read the walkthrough',
-    },
     cta: {
-      title: 'Learn it step by step.',
-      button: 'Watch the tutorials',
+      title: 'Try them yourself.',
+      text: 'Each proof of concept comes with its data and step-by-step instructions, so you can reproduce it on your own computer.',
+      button: 'Start a proof of concept',
+      secondary: 'Download MEDomics',
     },
   },
 
   resources: {
-    title: ['Learn at', 'your own pace.'],
-    intro: 'Documentation, video walkthroughs and a community of researchers who use MEDomics every day.',
+    title: ['Resources'],
+    intro: 'Documentation, video tutorials and a community of researchers who use MEDomics.',
     feature: {
       title: 'Documentation',
       text: 'Module-by-module guides, best-practice DO’s and DON’Ts, and reproducible proofs of concept with public data.',
@@ -156,46 +292,227 @@ export const en = {
     all: 'All documentation',
   },
 
-  openSource: {
-    title: ['Open by default,', 'built to be extended.'],
+  /** The /ecosystem/ page: what MEDomicsLab builds around MEDomics, then the third-party tools it integrates. */
+  ecosystem: {
+    meta: {
+      title: 'Ecosystem',
+      description: 'The packages and plugins MEDomicsLab develops around MEDomics, and the open-source tools the platform integrates.',
+    },
+    title: ['The MEDomics', 'ecosystem.'],
     intro:
-      'MEDomics is released under the GPL-3.0 license. Its building blocks are standalone open-source packages that you can also use on their own.',
-    root: 'medomics/',
-    items: [
+      'Everything in the MEDomics ecosystem is developed by MEDomicsLab, and it grows as new packages and plugins join the platform. The open-source tools that MEDomics integrates, such as Apache Superset and PyCaret, are developed by others: they are listed at the end of this page.',
+    /** The key under the intro: what each kind of building block is, each linking to its section. */
+    kindsLabel: 'Kinds of building blocks',
+    kinds: [
       {
+        anchor: 'packages',
+        title: 'Package',
+        by: 'By MEDomicsLab',
+        text: 'Both an integration with MEDomics and a standalone application: use it inside the platform, or on its own.',
+      },
+      {
+        anchor: 'plugins',
+        title: 'Plugin',
+        by: 'By MEDomicsLab',
+        text: 'An extension of MEDomics, with no external application: it adds features from inside the platform.',
+      },
+      {
+        anchor: 'tools',
+        title: 'External tool',
+        by: 'By others',
+        text: 'Open-source software developed outside MEDomicsLab and integrated into MEDomics.',
+      },
+    ],
+    /** The ecosystem tree, as it stood on the home page: the platform (mother) and its packages (daughters). */
+    packages: {
+      title: ['MEDomics', 'packages'],
+      intro:
+        'MEDomics is open-source and released under the GPL-3.0 license. Its building blocks are comprised of standalone open-source packages that can also be used on their own.',
+      root: 'medomics/',
+      /** The mother application; `items` are its daughter apps, drawn one level deeper in the tree. */
+      platform: {
         name: 'MEDomics',
+        tag: 'Core platform',
         text: 'The desktop platform: an Electron and React client with Node, Go and Python services.',
         primary: { label: 'GitHub', href: links.github },
         secondary: { label: 'Releases', href: links.releases },
         icon: 'cube',
       },
+      items: [
+        {
+          name: 'MEDfl',
+          text: 'Federated learning for tabular medical data, built on Flower and Optuna, with optional differential privacy.',
+          primary: { label: 'GitHub', href: links.medflRepo },
+          secondary: { label: 'medfl.app', href: links.medfl },
+          icon: 'network',
+        },
+        {
+          name: 'MEDiml',
+          text: 'Radiomics processing and feature extraction, also available as a standalone application.',
+          primary: { label: 'GitHub', href: links.medimlRepo },
+          secondary: { label: 'mediml.app', href: links.mediml },
+          icon: 'disk',
+        },
+        {
+          name: 'MED3pa',
+          tag: 'In progress',
+          text: 'Reliability analysis for deployed models: covariate shift, uncertainty and problematic profiles. Graphical integration is upcoming.',
+          primary: { label: 'GitHub', href: links.med3paRepo },
+          secondary: { label: 'med3pa.app', href: links.med3pa },
+          icon: 'shield',
+        },
+      ],
+    },
+    plugins: {
+      title: ['MEDomics', 'plugins'],
+      intro:
+        'A plugin extends MEDomics from the inside: it adds features to the platform, with no external application of its own. Plugins are coming soon.',
+      items: [
+        {
+          name: 'STARHE',
+          badge: 'In development',
+          icon: 'flask',
+          text: 'The first MEDomics plugin. It builds on research on ultrasound-based deep learning models for the risk stratification and early detection of hepatocellular carcinoma (HCC).',
+          repo: { label: 'GitHub', href: links.starheRepo, note: 'Repository under construction' },
+          paper: {
+            label: 'Paper · JHEP Reports · 2025',
+            title: 'Improving risk stratification and detection of early HCC using ultrasound-based deep learning models',
+            href: links.starhePaper,
+          },
+        },
+      ],
+      /** a dashed placeholder beside the plugins, until there are more of them */
+      next: { title: 'More plugins to come', text: 'New plugins will appear here as they are developed.' },
+    },
+    /** Moved from the About page ("Standing on open source"). */
+    tools: {
+      title: 'External tools',
+      intro:
+        'Open-source projects developed by others and integrated into MEDomics. MEDomics relies on these projects. Thank you to their maintainers.',
+      list: [
+        { name: 'PyCaret', href: links.tools.pycaret },
+        { name: 'scikit-learn', href: links.tools.scikitLearn },
+        { name: 'SHAP', href: links.tools.shap },
+        { name: 'ExplainerDashboard', href: links.tools.explainerDashboard },
+        { name: 'SweetViz', href: links.tools.sweetviz },
+        { name: 'ydata-profiling', href: links.tools.ydataProfiling },
+        { name: 'D-Tale', href: links.tools.dtale },
+        { name: 'Apache Superset', href: links.tools.superset },
+        { name: 'Flower', href: links.tools.flower },
+        { name: 'Optuna', href: links.tools.optuna },
+        { name: 'MongoDB', href: links.tools.mongodb },
+        { name: 'Jupyter', href: links.tools.jupyter },
+        { name: 'Electron', href: links.tools.electron },
+        { name: 'React', href: links.tools.react },
+      ],
+    },
+  },
+
+  /** Summarized, in our own words, from the documentation's Contributing page (links.collaboration). */
+  contributing: {
+    title: ['Contribute', 'to MEDomics'],
+    intro: 'MEDomics is an open-source project developed by the community. We are always looking for collaborators.',
+    pathsLabel: 'Two ways in',
+    paths: [
       {
-        name: 'MEDfl',
-        text: 'Federated learning for tabular medical data, built on Flower and Optuna, with optional differential privacy.',
-        primary: { label: 'GitHub', href: links.medflRepo },
-        secondary: { label: 'medfl.app', href: links.medfl },
-        icon: 'network',
+        icon: 'cube',
+        title: 'Members of the MEDomicsLab organization',
+        text: 'Clone the repository on its develop branch, create your own branch from it, and open a pull request back into develop.',
+        code: 'git clone -b develop https://github.com/MEDomicsLab/MEDomics.git',
       },
       {
-        name: 'MEDiml',
-        text: 'Radiomics processing and feature extraction, also available as a standalone application.',
-        primary: { label: 'GitHub', href: links.medimlRepo },
-        secondary: { label: 'mediml.app', href: links.mediml },
-        icon: 'disk',
+        icon: 'github',
+        title: 'External contributors',
+        text: 'Fork the repository, add the official one as an upstream remote, and work on a feature branch kept in sync with develop.',
+        code: 'git checkout -b feature/your-feature-name',
+      },
+    ],
+    stepsLabel: 'From setup to merge',
+    steps: [
+      {
+        title: 'Learn the architecture',
+        text: 'A map of the files, modules, databases and the link between front end and back end shows where things live.',
       },
       {
-        name: 'MED3pa',
-        text: 'Reliability analysis for deployed models: covariate shift, uncertainty and problematic profiles. Graphical integration is upcoming.',
-        primary: { label: 'GitHub', href: links.med3pa },
-        secondary: null,
-        icon: 'shield',
+        title: 'Set up your machine',
+        text: 'MongoDB Community Edition and its database tools, Node.js LTS through nvm, and Go for the back-end server.',
+      },
+      { title: 'Branch from develop', text: 'Pull the latest develop, then make your changes on a branch of your own.' },
+      {
+        title: 'Commit small',
+        text: 'Short, descriptive commits, each with a prefix: feat:, fix:, docs:, refactor: or test:.',
+      },
+      {
+        title: 'Open a pull request',
+        text: 'Into develop. The code builds and runs without console errors, tests pass, and the description says what changed and why.',
+      },
+      {
+        title: 'Review and merge',
+        text: 'Answer the reviewers on the same branch. Once merged, update your develop and delete the branch.',
+      },
+    ],
+    primary: 'Read the contributing guide',
+    standards: 'Coding standards',
+    issues: 'Open issues',
+  },
+
+  explore: {
+    title: ['More to discover', 'beyond this page'],
+    intro:
+      'The home page is only the start. Five more pages go deeper: the platform module by module, the ecosystem around it, the installers, what the team is building next, and the people behind MEDomics.',
+    visit: 'Visit the page',
+    pages: [
+      {
+        path: 'platform',
+        title: 'Platform',
+        text: 'Every module, layer by layer: data preparation, visual machine learning, evaluation, federated learning and deployment.',
+        highlights: ['Design, development and deployment layers', 'Guardrails on the canvas', 'File types and built-in tools'],
+        tone: 'blue',
+        face: 'canvas',
+      },
+      {
+        path: 'ecosystem',
+        title: 'Ecosystem',
+        text: 'The packages and plugins MEDomicsLab develops around the platform, and the open-source tools MEDomics integrates.',
+        highlights: ['MEDomics packages', 'MEDomics plugins', 'External tools'],
+        tone: 'yellow',
+        face: 'tree',
+      },
+      {
+        path: 'download',
+        title: 'Download',
+        text: 'Installers for Windows, Ubuntu and macOS, with system requirements and step-by-step installation.',
+        highlights: ['Installers for your system', 'System requirements', 'Install and uninstall'],
+        tone: 'green',
+        face: 'table',
+      },
+      {
+        path: 'ongoing',
+        title: 'Ongoing developments',
+        text: 'What the team is building next, from Remote MEDomics to the modules in progress, and the public project board.',
+        highlights: ['Remote MEDomics', 'Modules in progress', 'Public project board'],
+        tone: 'orange',
+        face: 'network',
+      },
+      {
+        path: 'about',
+        title: 'About',
+        text: 'The history of MEDomics, the team and partners who build and support it, and everyone who has contributed to it.',
+        highlights: ['History', 'Team and partners', 'Contributors'],
+        tone: 'red',
+        face: 'form',
       },
     ],
   },
 
   faq: {
-    title: ['Questions,', 'answered.'],
-    intro: 'Can’t find what you need? Ask the community on Discord or open an issue on GitHub.',
+    title: ['Frequently asked', 'questions'],
+    /** The intro carries a link on "open an issue" (links.issues). */
+    intro: {
+      before: 'Can’t find what you need? Ask the community on Discord or ',
+      link: 'open an issue',
+      after: ' on GitHub.',
+    },
     categories: [
       {
         name: 'General',
@@ -241,7 +558,7 @@ export const en = {
           },
           {
             q: 'Which data formats can I use?',
-            a: 'CSV files are the main format. Through Superset you can also query databases and export the results to your workspace. Image, text and time-series extraction modules are temporarily disabled while they are being stabilized.',
+            a: 'CSV files are currently the main format. Through Superset you can also query databases and export the results to your workspace, and the Extraction module turns medical images, text and time-series into tabular data embeddings.',
           },
         ],
       },
@@ -265,15 +582,7 @@ export const en = {
     ],
   },
 
-  finalCta: {
-    title: ['Build your first', 'clinical model', 'today.'],
-    primary: 'Download {version}',
-    secondary: 'Read the docs',
-    sceneTitle: 'Learning module · experiment',
-    sceneLabel:
-      'Animation of the MEDomics Learning module: Dataset, Split, Model (logistic regression), Train model and Analysis nodes are dragged onto the canvas, linked into a pipeline and run. The results panel shows an example ROC curve with an AUC of 0.91, the metrics table and the confusion matrix.',
-    social: { github: 'GitHub', discord: 'Discord', youtube: 'YouTube' },
-  },
+  social: { label: 'MEDomics on GitHub, Discord and YouTube', github: 'GitHub', discord: 'Discord', youtube: 'YouTube' },
 
   footer: {
     contactTitle: 'Get in touch',
@@ -285,7 +594,9 @@ export const en = {
         title: 'Product',
         links: [
           { label: 'Platform', href: 'platform' },
+          { label: 'Ecosystem', href: 'ecosystem' },
           { label: 'Download', href: 'download' },
+          { label: 'Ongoing developments', href: 'ongoing' },
           { label: 'Release notes', href: links.releases },
         ],
       },
@@ -305,6 +616,7 @@ export const en = {
           { label: 'Discord', href: links.discord },
           { label: 'Report an issue', href: links.issues },
           { label: 'Contribute', href: links.collaboration },
+          { label: 'Project board', href: links.projectBoard },
         ],
       },
       {
@@ -332,16 +644,22 @@ export const en = {
       description:
         'The MEDomics modules, layer by layer: data preparation, visual machine learning, evaluation, federated learning and deployment.',
     },
-    title: ['Every stage of a clinical', 'model, in one place.'],
+    title: ['Enhancing the working synergy', 'between clinical researchers', 'and computer scientists.'],
     intro:
-      'MEDomics groups its modules into layers that follow a model’s life. Everything shares one workspace: a DATA folder for datasets and an EXPERIMENTS folder for scenes, models and results.',
+      'The platform consists of an interactive front-end interface linked to a reproducible back-end code package via a code generation feature. It can be deployed on standard research laptops, keeping hardware requirements low. It is designed with three core layers and seven modules:',
+    /** `number`: the core layers are numbered 01–03; the collaboration band between them is not. */
     layers: [
       {
         id: 'design',
+        number: '01',
         tag: 'Design layer',
-        title: 'Prepare and understand your data',
-        text: 'No-code tools turn raw tables into model-ready learning and holdout sets. Destructive changes can be previewed, cancelled, or saved as a non-destructive view.',
+        title: 'Extraction, Input and Exploratory modules',
+        text: 'No-code tools turn raw images, text, time-series and tables into model-ready learning and holdout sets. Destructive changes can be previewed, cancelled, or saved as a non-destructive view.',
         modules: [
+          {
+            name: 'Extraction module',
+            text: 'Extract tabular data embeddings from medical images, text and time-series, ready to be merged with clinical tables.',
+          },
           {
             name: 'Input module',
             text: 'Merge, clean, one-hot encode, drop duplicates, create subsets and holdout sets, tag rows and columns, and reduce features with PCA or Spearman correlation.',
@@ -360,8 +678,9 @@ export const en = {
       },
       {
         id: 'development',
+        number: '02',
         tag: 'Development layer',
-        title: 'Build and evaluate visual ML pipelines',
+        title: 'Learning, Evaluation and Federated Learning modules',
         text: 'The Learning module is a node canvas organized in Initialization, Training and Analysis boxes. A pipeline only runs when it is complete, and nodes placed in the wrong box turn red.',
         modules: [
           {
@@ -376,15 +695,20 @@ export const en = {
             name: 'Evaluation module',
             text: 'Test a saved model on a holdout set or an external cohort, with predictions, confidence scores and an ExplainerDashboard of SHAP explanations.',
           },
+          {
+            name: 'Federated Learning module (MEDfl)',
+            text: 'Simulate training across hospitals on a visual canvas: networks of nodes, aggregation strategies, Optuna optimization and per-node results.',
+          },
         ],
         shots: ['canvas', 'results'],
         doc: links.learningModule,
       },
       {
         id: 'collaborate',
-        tag: 'Collaboration',
-        title: 'Share models, code and experiments',
-        text: 'Models, notebooks and federated experiments are designed to leave your machine without the patient data behind them.',
+        number: '',
+        tag: 'Across the layers · Collaboration',
+        title: 'Share code, models and pipelines',
+        text: 'Models, notebooks and pipelines are designed to leave your machine without the patient data behind them.',
         modules: [
           {
             name: '.medmodel files',
@@ -395,8 +719,12 @@ export const en = {
             text: 'Any pipeline becomes a Jupyter notebook that opens in the built-in Jupyter or in VS Code.',
           },
           {
-            name: 'Federated learning (MEDfl)',
-            text: 'Simulate training across hospitals on a visual canvas: networks of nodes, aggregation strategies, Optuna optimization and per-node results.',
+            name: 'Exported pipelines',
+            text: 'Save and export graphical ML pipelines, so that collaborators can import them back in MEDomics.',
+          },
+          {
+            name: 'Real-world federated learning',
+            text: 'Move from simulation to federated experiments across institutions, where raw patient data stays at each site.',
           },
         ],
         shots: ['notebook'],
@@ -404,8 +732,9 @@ export const en = {
       },
       {
         id: 'deployment',
+        number: '03',
         tag: 'Deployment layer',
-        title: 'Turn a model into predictions',
+        title: 'Application module',
         text: 'The Application module loads a .medmodel and asks only for the variables the model needs. Missing optional values are filled by the model’s own preprocessing.',
         modules: [
           { name: 'Single patient', text: 'A form with one field per model variable returns a predicted class and its confidence.' },
@@ -436,25 +765,33 @@ export const en = {
       { name: 'Remote MEDomics', text: 'Connect over SSH and work on a workspace that lives on a server.' },
       { name: 'Viewers', text: 'Data tables, images, JSON and an output log with progress.' },
     ],
-    comingBack: 'Image, text and time-series extraction and MEDprofiles are temporarily disabled while they pass stability checks.',
+    comingBack: {
+      text: 'MEDprofiles and the graphical integration of MED3pa are in progress.',
+      link: 'See ongoing developments',
+    },
   },
 
   download: {
     meta: {
       title: 'Download',
-      description: 'Download MEDomics for Windows, Ubuntu and macOS. System requirements, installation steps and Remote MEDomics.',
+      description: 'Download MEDomics {version} for Windows, Ubuntu and macOS. System requirements and installation steps.',
     },
     title: ['Download', 'MEDomics.'],
     intro:
       'Free and open source. The installer sets up the application, a bundled Python environment and a local database in your home folder.',
+    /** Under the intro; {version} and {date} come from the latest release on GitHub (releases.json). */
+    latestNote: 'Latest release: MEDomics {version}, released {date}.',
+    releaseNotes: 'Release notes',
     versionLabel: 'Version',
     latestTag: 'latest',
     os: {
-      windows: { name: 'Windows', note: 'Windows 10 and 11', button: 'Download .exe' },
-      linux: { name: 'Ubuntu', note: 'Ubuntu 22.04 and 24.04', button: 'Download .deb' },
-      mac: { name: 'macOS', note: 'Two steps: environment, then app', button: 'Step 1 · .pkg', button2: 'Step 2 · .dmg' },
+      // {ext}: the format of the installer the button downloads (.exe, .deb, .pkg, .dmg), read from its file name
+      windows: { name: 'Windows', note: 'Windows 10 and 11', button: 'Download {ext}' },
+      linux: { name: 'Ubuntu', note: 'Ubuntu 22.04 and 24.04', button: 'Download {ext}' },
+      mac: { name: 'macOS', note: 'Two steps: environment, then app', button: 'Step 1 · {ext}', button2: 'Step 2 · {ext}' },
     },
     unavailable: 'Not available for this version',
+    detected: 'Your system',
     allReleases: 'All releases on GitHub',
     reqTitle: 'System requirements',
     reqHead: ['', 'Minimum', 'Recommended'],
@@ -466,13 +803,10 @@ export const en = {
       ['GPU', 'Not required', 'Optional, for federated training'],
     ],
     stepsTitle: 'Install & uninstall',
+    /** {file} (Windows, Ubuntu), {pkg} and {dmg} (macOS): the latest release's installer file names. */
     steps: {
       windows: {
-        install: [
-          'Download the .exe installer.',
-          'Run it and follow the prompts.',
-          'Launch MEDomics and choose an empty folder as your workspace.',
-        ],
+        install: ['Download {file}.', 'Run it and follow the prompts.', 'Launch MEDomics and choose an empty folder as your workspace.'],
         uninstall: [
           'Uninstall MEDomics from Windows Settings → Apps.',
           'Delete the .medomics folder in your user folder to remove the Python environment and database.',
@@ -480,16 +814,16 @@ export const en = {
       },
       linux: {
         install: [
-          'Download the .deb package.',
-          'Install it with: sudo apt install ./MEDomics-<version>-ubuntu.deb',
+          'Download {file}.',
+          'Install it with: sudo apt install ./{file}',
           'Launch MEDomics and choose an empty folder as your workspace.',
         ],
         uninstall: ['Run: sudo apt remove medomics-platform', 'Delete ~/.medomics to remove the Python environment and database.'],
       },
       mac: {
         install: [
-          'Install the .pkg first: it sets up the Python environment and the database.',
-          'Then open the .dmg and drag MEDomics to Applications.',
+          'Install {pkg} first: it sets up the Python environment and the database.',
+          'Then open {dmg} and drag MEDomics to Applications.',
           'The app is not signed yet: if macOS blocks it, go to System Settings → Privacy & Security → Open Anyway.',
         ],
         uninstall: ['Move MEDomics from Applications to the Trash.', 'Delete ~/.medomics to remove the Python environment and database.'],
@@ -497,6 +831,22 @@ export const en = {
     },
     installLabel: 'Install',
     uninstallLabel: 'Uninstall',
+    remoteMoved: {
+      text: 'Looking for Remote MEDomics? Its server and client packages are on the Ongoing developments page.',
+      link: 'Go to Remote MEDomics',
+    },
+  },
+
+  ongoing: {
+    meta: {
+      title: 'Ongoing developments',
+      description:
+        'What the MEDomics team is building next: Remote MEDomics, MEDprofiles, the graphical integration of MED3pa, and the public project board.',
+    },
+    title: ['Ongoing', 'developments.'],
+    intro:
+      'MEDomics is under active development. This page gathers the features that are in progress, and the project board shows what the team is working on and its planning.',
+    boardCta: 'Open the project board',
     remote: {
       title: 'Remote MEDomics',
       badge: 'In progress',
@@ -505,10 +855,40 @@ export const en = {
       client: 'Client package',
       guide: 'Connection guide',
     },
+    progressTitle: 'In progress',
+    progressIntro: 'Features that exist in code or as standalone packages, and are on their way into the platform.',
+    progress: [
+      {
+        name: 'Extraction module',
+        badge: 'Temporarily disabled',
+        text: 'Extracts tabular data embeddings from medical images, text and time-series, ready to be merged with clinical tables. It is temporarily disabled while work continues to ensure its stability, and will be accessible again in a future release.',
+        link: { label: 'Read the guide', href: links.extractionModule },
+        icon: 'disk',
+      },
+      {
+        name: 'MEDprofiles',
+        badge: 'Temporarily disabled',
+        text: 'Builds patient profiles from a master table of extracted data and shows them over time in the MEDprofiles Viewer, by class and date. It is disabled while it passes stability checks, and will return in a future release.',
+        link: { label: 'Read the guide', href: links.medprofiles },
+        icon: 'table',
+      },
+      {
+        name: 'MED3pa graphical integration',
+        badge: 'Upcoming',
+        text: 'MED3pa analyses the reliability of models in deployment: confidence estimation and the identification of disadvantaged patient profiles. It is available today as a Python package; its graphical integration into MEDomics is in progress.',
+        link: { label: 'MED3pa on GitHub', href: links.med3paRepo },
+        icon: 'shield',
+      },
+    ],
+    board: {
+      title: 'Follow the project board',
+      text: 'Issues, features and milestones are planned in public on GitHub. See what is being built now, what comes next, and where you can help.',
+      contribute: 'Contribute',
+    },
   },
 
   about: {
-    meta: { title: 'About', description: 'Who builds MEDomics, who supports it, and the open-source tools it relies on.' },
+    meta: { title: 'About', description: 'Who builds MEDomics, who supports it, and everyone who has contributed to it.' },
     title: ['Built by researchers,', 'for researchers.'],
     intro:
       'MEDomics is developed to bring clinicians and computer scientists onto the same platform, so that heterogeneous medical data can become personalized, trustworthy predictive models.',
@@ -519,55 +899,48 @@ export const en = {
     labText:
       'MEDomics is developed and maintained by MEDomicsLab, the research lab behind the platform. Visit the lab’s website to meet the team and explore its research.',
     labCta: 'Visit medomicslab.com',
-    leadsTitle: 'Project leads',
-    leads: [
-      { name: 'Martin Vallières', role: 'Co-lead · McGill University' },
-      { name: 'Olivier Morin', role: 'Co-lead · University of California, San Francisco' },
+    contactTitle: 'Contact',
+    /** written out on purpose, not a mailto link */
+    contact: 'medomics.info[at]gmail.com',
+    leadsTitle: 'Project lead',
+    leads: [{ name: 'Martin Vallières', role: 'Lead · McGill University', href: links.team.vallieres }],
+    devsTitle: 'Main developers',
+    devs: [
+      { name: 'Simon Provost', role: 'Main developer', href: links.team.provost },
+      { name: 'Mahdi Loutfi', role: 'Main developer', href: links.team.loutfi },
     ],
+    /** "Special thanks to Nicolas Longchamps and Guillaume Blain who initiated…", each name linking to their team page */
+    thanks: {
+      before: 'Special thanks to ',
+      people: [
+        { name: 'Nicolas Longchamps', href: links.team.longchamps },
+        { name: 'Guillaume Blain', href: links.team.blain },
+      ],
+      and: ' and ',
+      after: ' who initiated the design of the platform in 2022.',
+    },
     supportTitle: 'Support & partners',
     support: [
-      { name: 'McGill University', role: 'Development' },
-      { name: 'Université de Sherbrooke', role: 'Development' },
-      { name: 'Unité de soutien SSA Québec', role: 'Funding' },
-      { name: 'Réseau-1 Québec', role: 'Partner' },
-      { name: 'medomics.ai', role: 'Partner' },
+      { name: 'McGill University', role: 'Development', href: links.mcgill },
+      { name: 'Université de Sherbrooke', role: 'Development', href: links.usherbrooke },
+      { name: 'Unité de soutien SSA Québec', role: 'Funding', href: links.ssa },
+      { name: 'medomics.ai', role: 'Partner', href: links.medomicsAi },
     ],
-    toolsTitle: 'Standing on open source',
-    toolsIntro: 'MEDomics relies on these projects. Thank you to their maintainers.',
-    tools: [
-      'PyCaret',
-      'scikit-learn',
-      'SHAP',
-      'ExplainerDashboard',
-      'SweetViz',
-      'ydata-profiling',
-      'D-Tale',
-      'Apache Superset',
-      'Flower',
-      'Optuna',
-      'MongoDB',
-      'Jupyter',
-      'Electron',
-      'React',
-    ],
-    contribute: 'Contribute on GitHub',
-    designTitle: 'Design credit',
-    designIntro: 'This website’s design is recreated from nualt.fr. We say so plainly here and in the README.',
-    design: [
-      {
-        title: 'What comes from nualt.fr',
-        text: 'We studied nualt.fr closely and rebuilt its design language for MEDomics: the two-colour palette (the same cobalt blue and ivory values), the blueprint grid of hairlines, the page structure and the order of its sections, the header that changes colour over blue sections, the pinned scroll scene under the hero, the particle streams along dotted lines, the buttons that fill with pixels, the rolling-letter headings, the falling pixel blocks, the browser window with a repository tree, the numbered FAQ boxes and the isometric line-drawing style. Spacing, type sizes and animation timings were measured from it.',
-      },
-      {
-        title: 'What is our own',
-        text: 'All text, the MEDomics content and screenshots, every illustration, icon, cursor and animation drawing (generated from scratch in code), and all of the source code, which was written for this site. The original heading typeface is replaced by General Sans; no logo, image or file from nualt.fr is used.',
-      },
-      {
-        title: 'No affiliation',
-        text: 'MEDomics and MEDomicsLab are not affiliated with nualt.fr, and this recreation does not imply its endorsement.',
-      },
-    ],
-    designLink: 'Visit nualt.fr',
+    contributorsTitle: 'Contributors',
+    contributorsIntro: 'Everyone who has committed to the MEDomics repository on GitHub. Thank you.',
+    /**
+     * The list itself is fetched from GitHub at build time (src/content/contributors.json, most commits
+     * first, each person's GitHub profile name, else their login). These overrides only adjust it:
+     * `names` for people whose profile has no name or another spelling, `hidden` for logins to leave out
+     * (a second account, for instance).
+     */
+    contributorOverrides: {
+      names: { MahdiAll99: 'Mahdi Loutfi', Sari27: 'Sarah Denis' } as Record<string, string>,
+      hidden: [] as string[],
+    },
+    contributorsLink: 'See the contributors on GitHub',
+    /** The tile that closes the grid: an open slot asking who is missing, linking to the contributing guide (links.collaboration). */
+    contributorsCta: { title: 'Can’t find your name?', text: 'One pull request away' },
   },
 
   legal: {
@@ -580,6 +953,7 @@ export const en = {
       body: [
         'This website does not use cookies, analytics or tracking scripts, and it does not collect personal information.',
         'Links to GitHub, YouTube, Discord and the documentation lead to third-party services with their own privacy policies.',
+        'The intro video is embedded from YouTube and loads only when you open it. YouTube may then set cookies under its own privacy policy.',
         'The MEDomics application runs on your own computer or on a server you control. Data you open in it stays in your workspace.',
       ],
     },

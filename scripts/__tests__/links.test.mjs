@@ -39,7 +39,7 @@ test('resolveInternal resolves relative links and plain files', () => {
 });
 
 test('resolveInternal keeps same-page fragments on the current page', () => {
-  const r = resolveInternal('#get-started', '/en/', OUT);
+  const r = resolveInternal('#faq', '/en/', OUT);
   assert.equal(r.file, join(OUT, 'en', 'index.html'));
-  assert.equal(r.fragment, 'get-started');
+  assert.equal(r.fragment, 'faq');
 });

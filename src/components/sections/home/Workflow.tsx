@@ -3,24 +3,19 @@ import type { Dict } from '@/content/types';
 import { Section, SplitHeader, Lines } from '@/components/layout/Section';
 import { ParticleFans } from '@/components/canvas/ParticleFans';
 import { StepIcon, type StepIconName } from '@/components/illustrations/iso/Iso';
-import { FAN_INPUTS, FAN_GHOSTS, FAN_OUTPUTS } from '@/content/fans';
+import { FAN_INPUTS, FAN_OUTPUTS } from '@/content/fans';
 
 const ICONS: StepIconName[] = ['prepare', 'explore', 'learn', 'evaluate'];
 /** Icons and cards share one grid so each drop line lands on its card: 90% of the content width (the fans use the sides), 12px gaps. */
 const STEP_GRID = 'mx-auto grid w-[90%] grid-cols-4 gap-3';
 
-function Chips({ label, items, ghost = [] }: { label: string; items: string[]; ghost?: string[] }) {
+function Chips({ label, items }: { label: string; items: string[] }) {
   return (
     <div>
       <p className="font-pixel text-[0.8125rem] uppercase tracking-wider text-muted">{label}</p>
       <ul className="mt-3 flex flex-wrap gap-2">
         {items.map((t) => (
           <li key={t} className="border border-fg px-2 py-1 font-pixel text-[0.8125rem]">
-            {t}
-          </li>
-        ))}
-        {ghost.map((t) => (
-          <li key={t} className="border border-dashed border-guide px-2 py-1 font-pixel text-[0.8125rem] text-muted">
             {t}
           </li>
         ))}
@@ -33,20 +28,20 @@ export function Workflow({ dict }: { dict: Dict }) {
   const w = dict.workflow;
   return (
     <Section id="workflow" label={w.title.join(' ')}>
-      <SplitHeader title={<Lines lines={w.title} />} intro={w.intro} />
+      <SplitHeader title={<Lines lines={w.title} />} intro={<Lines lines={w.intro} />} />
 
       {/* Desktop: particle fans converge on the four steps.
           Geometry (rem, so it follows the fluid root; px values are at 1900px wide):
-          - fan box 26rem (~455px) with the icon row at its middle (13rem): the fans spread
-            ±13rem around the icons, since the canvas fills its box;
+          - fan box 22rem (~385px) with the icon centre 9rem from its top, so the row sits close
+            to the text; the fans spread evenly around the icon line, as far as the top allows (±8rem);
           - drop lines start 1.625rem (~29px) under the icon box and stop 0.9rem (~16px) above the cards;
           - cards start 11.5rem (~202px) below the icon centre, overlapping the fan box by 1.5rem. */}
       <div
-        className="relative mt-12 hidden h-[26rem] lg:block"
+        className="relative mt-8 hidden h-[22rem] lg:block"
         style={{ '--fan-font': 'var(--font-pixel-face), monospace' } as CSSProperties}
       >
         <ParticleFans className="absolute inset-0 h-full w-full" />
-        <div className="container-x absolute inset-x-0 top-[9.5rem]">
+        <div className="container-x absolute inset-x-0 top-[5.5rem]">
           <div className={STEP_GRID}>
             {w.steps.map((s, i) => (
               <div key={s.title} className="flex flex-col items-center">
@@ -72,7 +67,7 @@ export function Workflow({ dict }: { dict: Dict }) {
 
       {/* Mobile / tablet: inputs → timeline → outputs */}
       <div className="container-x mt-12 lg:hidden">
-        <Chips label={w.inputsLabel} items={FAN_INPUTS} ghost={FAN_GHOSTS} />
+        <Chips label={w.inputsLabel} items={FAN_INPUTS} />
         <ol className="relative mt-8">
           <span aria-hidden className="dotted-y absolute left-[2.4375rem] top-0 bottom-0" />
           {w.steps.map((s, i) => (

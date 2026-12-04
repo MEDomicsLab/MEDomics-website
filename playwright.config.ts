@@ -20,7 +20,7 @@ export default defineConfig({
   },
   webServer: {
     command: `node scripts/serve.mjs --port=${PORT}`,
-    url: `http://localhost:${PORT}/en/`,
+    url: `http://localhost:${PORT}/`,
     reuseExistingServer: !process.env.CI,
     timeout: 30_000,
   },

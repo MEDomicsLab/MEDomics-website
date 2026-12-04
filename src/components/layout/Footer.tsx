@@ -3,7 +3,7 @@ import { SmartLink } from '@/components/ui/SmartLink';
 import { LogoMark } from '@/components/illustrations/LogoMark';
 import { PixelStrip } from '@/components/illustrations/PixelStrip';
 
-export function Footer({ dict, locale }: { dict: Dict; locale: string }) {
+export function Footer({ dict }: { dict: Dict }) {
   const f = dict.footer;
   return (
     <footer data-tone="blue" className="dark-navy on-blue relative overflow-hidden bg-bg text-fg">
@@ -15,7 +15,7 @@ export function Footer({ dict, locale }: { dict: Dict; locale: string }) {
             <p className="mt-4 text-[0.9375rem] text-muted">{f.contactText}</p>
             <p className="mt-6 text-[0.9375rem]">
               {f.lab.before}
-              <SmartLink href={f.lab.href} locale={locale} className="underline decoration-1 underline-offset-4 hover:decoration-2">
+              <SmartLink href={f.lab.href} className="underline decoration-1 underline-offset-4 hover:decoration-2">
                 {f.lab.label}
               </SmartLink>
             </p>
@@ -27,7 +27,7 @@ export function Footer({ dict, locale }: { dict: Dict; locale: string }) {
               <ul className="mt-4">
                 {col.links.map((l) => (
                   <li key={l.label} className="leading-9">
-                    <SmartLink href={l.href} locale={locale} className="group text-[0.9375rem] text-muted hover:text-fg">
+                    <SmartLink href={l.href} className="group text-[0.9375rem] text-muted hover:text-fg">
                       <span className="lines">{l.label}</span>
                     </SmartLink>
                   </li>

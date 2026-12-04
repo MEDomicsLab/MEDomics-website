@@ -1,8 +1,8 @@
 name: Refresh release data
 
-# Vercel fetches the MEDomics releases on every build (npm run build → scripts/fetch-releases.mjs).
-# This workflow triggers a fresh production build once a week, so a new MEDomics release reaches
-# the download page and release card without anyone pushing to this repository.
+# Vercel fetches the MEDomics releases and contributors on every build (npm run build → scripts/fetch-*.mjs).
+# This workflow triggers a fresh production build once a week, so a new MEDomics release (download page,
+# release card) or contributor (About page) reaches the site without anyone pushing to this repository.
 #
 # Setup (once): Vercel → Project → Settings → Git → Deploy Hooks → create a hook for `main`,
 # then save its URL as the repository secret VERCEL_DEPLOY_HOOK_URL.

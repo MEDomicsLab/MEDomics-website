@@ -1,26 +1,24 @@
 import type { Metadata } from 'next';
-import { getDict } from '@/lib/i18n';
+import { en } from '@/content/en';
 import { pageMeta, SITE_URL } from '@/lib/site';
 import { latest, version, formatDate, installers } from '@/lib/releases';
 import { links } from '@/content/links';
 import { Section, SplitHeader, Lines } from '@/components/layout/Section';
+import { SmartLink } from '@/components/ui/SmartLink';
 import { UpdateToast } from '@/components/layout/UpdateToast';
 import { HeroLayers } from '@/components/sections/home/HeroLayers';
 import { Workflow } from '@/components/sections/home/Workflow';
 import { Proof } from '@/components/sections/home/Proof';
 import { ResourcesBento } from '@/components/sections/home/ResourcesBento';
-import { OpenSource } from '@/components/sections/home/OpenSource';
 import { FaqList } from '@/components/sections/home/Faq';
-import { FinalCta } from '@/components/sections/home/FinalCta';
+import { Contribute } from '@/components/sections/home/Contribute';
+import { Explore } from '@/components/sections/home/Explore';
+import { SocialStrip } from '@/components/sections/home/SocialStrip';
 
-export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
-  const { locale } = await params;
-  return pageMeta(locale, '', { description: getDict(locale).meta.description });
-}
+export const metadata: Metadata = pageMeta('', { description: en.meta.description });
 
-export default async function Home({ params }: { params: Promise<{ locale: string }> }) {
-  const { locale } = await params;
-  const d = getDict(locale);
+export default function Home() {
+  const d = en;
   const v = version(latest);
   const ins = latest ? installers(latest) : null;
   const jsonLd = {
@@ -28,7 +26,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
     '@type': 'SoftwareApplication',
     name: 'MEDomics',
     description: d.meta.description,
-    url: `${SITE_URL}/${locale}/`,
+    url: `${SITE_URL}/`,
     applicationCategory: 'HealthApplication',
     applicationSubCategory: 'Machine learning for medical research',
     operatingSystem: 'Windows 10, Windows 11, Ubuntu 22.04, Ubuntu 24.04, macOS',
@@ -43,23 +41,31 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
 
   return (
     <>
-      <HeroLayers
-        dict={d}
-        locale={locale}
-        release={{ version: v, date: latest ? formatDate(latest.date, locale) : '', url: latest?.url ?? links.releases }}
-      />
+      <HeroLayers dict={d} release={{ version: v, date: latest ? formatDate(latest.date) : '', url: latest?.url ?? links.releases }} />
       <Workflow dict={d} />
-      <Proof dict={d} locale={locale} />
-      <ResourcesBento dict={d} locale={locale} />
-      <OpenSource dict={d} locale={locale} />
+      <Proof dict={d} />
+      <ResourcesBento dict={d} />
+      <Contribute dict={d} />
+      <Explore dict={d} />
       <Section id="faq" label={d.faq.title.join(' ')}>
-        <SplitHeader title={<Lines lines={d.faq.title} />} intro={d.faq.intro} />
+        <SplitHeader
+          title={<Lines lines={d.faq.title} />}
+          intro={
+            <>
+              {d.faq.intro.before}
+              <SmartLink href={links.issues} className="underline decoration-1 underline-offset-4 hover:decoration-2">
+                {d.faq.intro.link}
+              </SmartLink>
+              {d.faq.intro.after}
+            </>
+          }
+        />
         <div className="container-x mt-12">
           <FaqList categories={d.faq.categories} />
         </div>
       </Section>
-      <FinalCta dict={d} locale={locale} version={v} />
-      {latest && <UpdateToast dict={d} locale={locale} version={v} date={latest.date} />}
+      <SocialStrip dict={d} />
+      {latest && <UpdateToast dict={d} version={v} date={latest.date} />}
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
     </>
   );

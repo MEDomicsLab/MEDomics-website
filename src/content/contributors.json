@@ -1,0 +1,60 @@
+{
+  "fetchedAt": "2026-12-04T17:48:45.411Z",
+  "contributors": [
+    {
+      "login": "MahdiAll99",
+      "name": null,
+      "contributions": 597
+    },
+    {
+      "login": "NicoLongfield",
+      "name": "Nicolas Longchamps",
+      "contributions": 263
+    },
+    {
+      "login": "Sari27",
+      "name": "Sarah DENIS",
+      "contributions": 159
+    },
+    {
+      "login": "CharlesOIpperciel",
+      "name": "Charles-Olivier Ipperciel",
+      "contributions": 141
+    },
+    {
+      "login": "Blain354",
+      "name": "Blain",
+      "contributions": 135
+    },
+    {
+      "login": "AndreanneAllaire",
+      "name": "Andy",
+      "contributions": 62
+    },
+    {
+      "login": "Pyropingouin",
+      "name": "Cédrik Lampron",
+      "contributions": 27
+    },
+    {
+      "login": "m-alexparent",
+      "name": "Marc-Alexandre Parent",
+      "contributions": 17
+    },
+    {
+      "login": "mvallieres",
+      "name": "Martin Vallières",
+      "contributions": 10
+    },
+    {
+      "login": "mariemkallel16",
+      "name": "Mariem Kallel",
+      "contributions": 3
+    },
+    {
+      "login": "M-AParent",
+      "name": null,
+      "contributions": 1
+    }
+  ]
+}

@@ -29,7 +29,7 @@ export function resolveInternal(ref, fromPath, outDir) {
   const url = new URL(ref, `http://site${fromPath}`);
   let path = decodeURIComponent(url.pathname);
   const fragment = url.hash ? decodeURIComponent(url.hash.slice(1)) : '';
-  // trailingSlash: true → /en/about/ is served from /en/about/index.html
+  // trailingSlash: true → /about/ is served from /about/index.html
   if (path.endsWith('/')) path += 'index.html';
   return { file: join(outDir, ...path.split('/').filter(Boolean)), path: url.pathname, fragment };
 }
