@@ -51,8 +51,62 @@ const rectTop = (z: number, x: number, y: number, w: number, d: number, fill = '
   />
 );
 
+type P2 = [number, number];
+
+/** Any polygon drawn on the top face at height z. */
+const shape = (z: number, p: P2[], fill = 'none') => <polygon points={onTop(z, p)} fill={fill} {...S} />;
+
+/** A circle on the top face, as a polygon (it projects to an ellipse). */
+const circle = (cx: number, cy: number, r: number, n = 32): P2[] =>
+  Array.from({ length: n }, (_, i) => {
+    const a = (2 * Math.PI * i) / n;
+    return [cx + r * Math.cos(a), cy + r * Math.sin(a)];
+  });
+
+/** A gear outline: `teeth` trapezoid teeth between radii rIn and rOut, one of them at angle 0. */
+function gear(cx: number, cy: number, rIn: number, rOut: number, teeth: number): P2[] {
+  const p = (2 * Math.PI) / teeth;
+  const at = (r: number, a: number): P2 => [cx + r * Math.cos(a), cy + r * Math.sin(a)];
+  return Array.from({ length: teeth }, (_, k) => {
+    const a = k * p;
+    return [at(rIn, a - p * 0.3), at(rOut, a - p * 0.16), at(rOut, a + p * 0.16), at(rIn, a + p * 0.3)];
+  }).flat();
+}
+
+/** A convex polygon cut to the band lo ≤ x ≤ hi (Sutherland–Hodgman, two edges). */
+function clipX(poly: P2[], lo: number, hi: number): P2[] {
+  const cut = (ps: P2[], inside: (p: P2) => boolean, edge: number) => {
+    const out: P2[] = [];
+    ps.forEach((p, i) => {
+      const q = ps[(i + 1) % ps.length];
+      if (inside(p)) out.push(p);
+      if (inside(p) !== inside(q)) out.push([edge, p[1] + ((edge - p[0]) / (q[0] - p[0])) * (q[1] - p[1])]);
+    });
+    return out;
+  };
+  return cut(
+    cut(poly, (p) => p[0] >= lo, lo),
+    (p) => p[0] <= hi,
+    hi,
+  );
+}
+
+/** A person seen from the front: a round head over half-ellipse shoulders, `s` times the full size (56 wide, 70 tall). */
+function person(z: number, cx: number, top: number, s: number, fill: string) {
+  const body = Array.from({ length: 17 }, (_, i): P2 => {
+    const t = Math.PI + (Math.PI * i) / 16;
+    return [cx + 28 * s * Math.cos(t), top + 70 * s + 34 * s * Math.sin(t)];
+  });
+  return (
+    <g>
+      {shape(z, body, fill)}
+      {shape(z, circle(cx, top + 16 * s, 14 * s), fill)}
+    </g>
+  );
+}
+
 /* ───────── top-face sketches for a 200×200 plate ───────── */
-export type Face = 'table' | 'canvas' | 'network' | 'form' | 'shap' | 'play' | 'tree';
+export type Face = 'table' | 'canvas' | 'network' | 'form' | 'shap' | 'play' | 'tree' | 'download' | 'build' | 'team';
 
 export function FaceDrawing({ face, z }: { face: Face; z: number }) {
   switch (face) {
@@ -205,6 +259,86 @@ export function FaceDrawing({ face, z }: { face: Face; z: number }) {
               {rectTop(z, 92, y - 9, 72, 18)}
             </g>
           ))}
+        </g>
+      );
+    case 'download':
+      // a file coming down into a tray, above a segmented progress bar (three of five segments done)
+      return (
+        <g>
+          {rectTop(z, 88, 28, 24, 52, 'currentColor')}
+          {shape(
+            z,
+            [
+              [62, 78],
+              [138, 78],
+              [100, 116],
+            ],
+            'currentColor',
+          )}
+          {line(z, [
+            [50, 100],
+            [50, 128],
+            [150, 128],
+            [150, 100],
+          ])}
+          {rectTop(z, 28, 144, 144, 24)}
+          {[0, 1, 2, 3, 4].map((i) => (
+            <g key={i}>{rectTop(z, 32 + i * 28, 148, 24, 16, i < 3 ? 'currentColor' : 'none')}</g>
+          ))}
+        </g>
+      );
+    case 'build': {
+      // work in progress: two meshing gears (the big one's tooth at -30° sits in the small one's gap at 150°)
+      // above a progress bar whose done part is hazard tape, cut square at the bar's ends
+      const bar = { x: 28, y: 140, w: 144, h: 24, done: 92 };
+      const stripes: P2[][] = [];
+      for (let x = bar.x - bar.h; x < bar.x + bar.done; x += 16) {
+        const s = clipX(
+          [
+            [x, bar.y + bar.h],
+            [x + 8, bar.y + bar.h],
+            [x + 8 + bar.h, bar.y],
+            [x + bar.h, bar.y],
+          ],
+          bar.x,
+          bar.x + bar.done,
+        );
+        if (s.length > 2) stripes.push(s);
+      }
+      return (
+        <g>
+          {shape(z, gear(70, 78, 34, 44, 12))}
+          {shape(z, circle(70, 78, 12), 'currentColor')}
+          {shape(z, gear(122, 48, 16, 24, 6), 'currentColor')}
+          {shape(z, circle(122, 48, 6), FILL)}
+          {rectTop(z, bar.x, bar.y, bar.w, bar.h)}
+          {stripes.map((s, i) => (
+            <g key={i}>{shape(z, s, 'currentColor')}</g>
+          ))}
+          {line(z, [
+            [bar.x + bar.done, bar.y],
+            [bar.x + bar.done, bar.y + bar.h],
+          ])}
+        </g>
+      );
+    }
+    case 'team':
+      // the people behind it: three side by side (the middle one solid), above a card of text
+      return (
+        <g>
+          {person(z, 48, 40, 0.8, FILL)}
+          {person(z, 152, 40, 0.8, FILL)}
+          {person(z, 100, 26, 1, 'currentColor')}
+          {rectTop(z, 28, 112, 144, 60)}
+          {rectTop(z, 38, 124, 50, 10, 'currentColor')}
+          {line(z, [
+            [38, 146],
+            [162, 146],
+          ])}
+          {line(z, [
+            [38, 158],
+            [128, 158],
+          ])}
         </g>
       );
     case 'play':
