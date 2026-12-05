@@ -32,12 +32,18 @@ test.describe('the visitor’s OS', () => {
 
   test('comes first and stands out; the other installers step back', async ({ page }) => {
     await page.goto('/download/');
-    const cells = page.locator('#installers [aria-live] > div');
-    await expect(cells.first().locator('h2')).toHaveText('macOS');
-    await expect(cells.first()).toHaveClass(/on-blue/);
-    await expect(cells.first()).toContainText('Your system');
-    await expect(cells.nth(1)).toHaveClass(/bg-raised/);
-    await expect(cells.nth(2)).toHaveClass(/bg-raised/);
+    const grid = page.locator('#installers [aria-live]');
+    // first: a blue card that tilts (the holder never moves; its face carries the look)
+    const mine = grid.locator(':scope > [data-tilt]').first().locator('[data-tilt-face]');
+    await expect(grid.locator(':scope > *').first()).toHaveAttribute('data-tilt');
+    await expect(mine.locator('h2')).toHaveText('macOS');
+    await expect(mine).toHaveClass(/contrib-card/);
+    await expect(mine).toHaveClass(/on-blue/);
+    await expect(mine).toContainText('Your system');
+    // the others: raised cells, ruled together beside it
+    const others = grid.locator('.bg-raised');
+    await expect(others).toHaveCount(2);
+    await expect(others.locator('h2')).toHaveText(['Windows', 'Ubuntu']);
   });
 });
 
