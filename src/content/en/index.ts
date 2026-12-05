@@ -454,6 +454,64 @@ export const en = {
     primary: 'Read the contributing guide',
     standards: 'Coding standards',
     issues: 'Open issues',
+    /**
+     * The island beside the buttons: an outside contributor's route, one step at a time.
+     * Each step has a first line (a command to copy, a link, or a status) and a note under it.
+     */
+    route: {
+      label: 'Contributing from outside MEDomicsLab, step by step',
+      roledescription: 'carousel',
+      step: 'Step',
+      prev: 'Previous step',
+      next: 'Next step',
+      goTo: 'Step {n}: {title}',
+      status: 'Step {n} of {total}: {title}',
+      copy: 'Copy the command',
+      copied: 'Copied',
+      tip: 'Tip',
+      steps: [
+        {
+          icon: 'fork',
+          tone: 'blue',
+          title: 'Fork the repository',
+          code: 'gh repo fork MEDomicsLab/MEDomics --clone',
+          note: 'Clones your fork too, with the official repository as upstream.',
+        },
+        {
+          icon: 'branch',
+          tone: 'orange',
+          title: 'Create a branch',
+          code: 'git checkout -b feature/your-feature-name',
+          note: 'Work on your own branch, kept in sync with develop.',
+        },
+        {
+          icon: 'shield',
+          tone: 'yellow',
+          title: 'Make your changes',
+          // commits after the GitKraken template: a type(scope): summary line, then one bullet per change
+          code: 'git commit -m "feat(scope): summary" -m "- change"',
+          note: 'type(scope): summary, then one bullet per change.',
+          link: { label: 'Coding standards', href: links.codingStandards },
+        },
+        {
+          icon: 'pr',
+          tone: 'red',
+          title: 'Open a pull request',
+          code: 'gh pr create --base develop',
+          note: 'Request a reviewer:',
+          noteCode: 'gh pr edit --add-reviewer <login>',
+          tip: true,
+        },
+        {
+          icon: 'check',
+          tone: 'green',
+          title: 'Wait for approval',
+          status: 'Awaiting review',
+          link: { label: 'Open pull requests', href: links.pulls },
+          note: 'Answer reviews on the same branch until it is merged into develop.',
+        },
+      ],
+    },
   },
 
   explore: {

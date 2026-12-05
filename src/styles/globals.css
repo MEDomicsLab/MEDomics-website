@@ -1280,3 +1280,397 @@ html[data-theme='dark'] .ps {
 [data-tilting] > [data-tilt-face] {
   filter: brightness(1.02);
 }
+
+/*
+ * Contribute island (home, ContributeIsland): an outside contributor's steps in a floating island
+ * after the iPhone's Dynamic Island: a true capsule, 88px tall with half-circle ends (radius 44px),
+ * the arrows sitting on the ends' centres, as far from the edge as from the top (concentric). Light
+ * theme: a navy island on the blue section; dark theme: the contributor cards' blue on the navy one.
+ * --isl-cut trims the right end: 100% − 88px leaves a circle (the closed state), 0 the full width;
+ * registered, so it can transition.
+ */
+@property --isl-cut {
+  syntax: '<length-percentage>';
+  inherits: false;
+  initial-value: 0px;
+}
+.isl-root {
+  --isl-pad: 24px;
+  --isl-btn: 40px;
+  --isl-gap: 16px;
+  --isl-tile: 56px;
+  --isl-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@media (max-width: 639px) {
+  .isl-root {
+    --isl-pad: 16px;
+    --isl-btn: 32px;
+    --isl-gap: 12px;
+    --isl-tile: 40px;
+  }
+}
+.isl-shadow {
+  filter: drop-shadow(0 12px 22px rgb(0 0 0 / 0.35));
+}
+.isl {
+  /* the contributor cards' grainy mesh, recoloured navy */
+  --cc-base: #0b1a2e;
+  --cc-shade: #0d1f37;
+  --cc-core: #16315a;
+  --cc-deep: #050c17;
+  --cc-glow: #2a4f86;
+  --isl-ink: var(--navy);
+  --isl-cut: 0px;
+  display: flex;
+  align-items: center;
+  gap: var(--isl-gap);
+  height: 88px;
+  padding: 0 var(--isl-pad);
+  color: var(--ivory);
+  clip-path: inset(0 var(--isl-cut) 0 0 round 44px);
+  transition: --isl-cut 0.7s var(--isl-ease);
+}
+html[data-theme='dark'] .isl {
+  --cc-base: #0755b5;
+  --cc-shade: #0a47a3;
+  --cc-core: #1565d8;
+  --cc-deep: #052e73;
+  --cc-glow: #4c9bff;
+  --isl-ink: var(--blue);
+}
+
+/* square buttons with one-step corners, filling ivory on hover like the tool chips */
+.isl-btn,
+.isl-copy {
+  flex: none;
+  display: grid;
+  place-items: center;
+  clip-path: polygon(
+    4px 0,
+    calc(100% - 4px) 0,
+    calc(100% - 4px) 4px,
+    100% 4px,
+    100% calc(100% - 4px),
+    calc(100% - 4px) calc(100% - 4px),
+    calc(100% - 4px) 100%,
+    4px 100%,
+    4px calc(100% - 4px),
+    0 calc(100% - 4px),
+    0 4px,
+    4px 4px
+  );
+  transition:
+    background-color 0.2s,
+    color 0.2s,
+    opacity 0.3s,
+    transform 0.4s var(--isl-ease);
+}
+.isl-btn {
+  width: var(--isl-btn);
+  height: var(--isl-btn);
+  background: rgb(244 242 232 / 0.12);
+}
+.isl-btn:hover:not(:disabled) {
+  background: var(--ivory);
+  color: var(--isl-ink);
+}
+.isl-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.isl-btn:focus-visible,
+.isl-copy:focus-visible,
+.isl-dot:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px currentColor;
+}
+
+/* the step tile: a logo colour, one-cell corners, the step's icon in navy */
+.isl-tile {
+  flex: none;
+  width: var(--isl-tile);
+  height: var(--isl-tile);
+  transition: transform 0.6s var(--isl-ease);
+}
+.isl-tile-face {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  background: var(--tone);
+  color: var(--navy);
+  box-shadow: inset 0 0 0 2px rgb(244 242 232 / 0.3);
+  clip-path: polygon(
+    8px 0,
+    calc(100% - 8px) 0,
+    calc(100% - 8px) 8px,
+    100% 8px,
+    100% calc(100% - 8px),
+    calc(100% - 8px) calc(100% - 8px),
+    calc(100% - 8px) 100%,
+    8px 100%,
+    8px calc(100% - 8px),
+    0 calc(100% - 8px),
+    0 8px,
+    8px 8px
+  );
+}
+
+.isl-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  transition:
+    opacity 0.35s,
+    transform 0.45s var(--isl-ease);
+}
+.isl-label {
+  display: flex;
+  align-items: baseline;
+  gap: 0.35em;
+  font-family: var(--font-pixel);
+  font-size: 0.75rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: rgb(244 242 232 / 0.8); /* ≥4.5:1 on the blue island too */
+}
+.isl-title {
+  font-family: var(--font-heading);
+  font-size: 1.25rem;
+  line-height: 1.2;
+}
+@media (max-width: 639px) {
+  .isl-title {
+    font-size: 1rem;
+  }
+}
+
+/* rolling slots: both layers in one clipped cell (see Roll) */
+.isl-roll {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  overflow: hidden;
+}
+.isl-roll > * {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+.isl-in {
+  animation: isl-in 0.24s var(--isl-ease) both;
+}
+.isl-out {
+  animation: isl-out 0.24s var(--isl-ease) both;
+}
+@keyframes isl-in {
+  from {
+    transform: translateY(calc(var(--d) * 105%));
+  }
+}
+@keyframes isl-out {
+  to {
+    transform: translateY(calc(var(--d) * -105%));
+  }
+}
+/* the tile changes last, through a blocky wipe (one step per cell) from the side being travelled to;
+   the old tile stays under it */
+.isl-tile .isl-in {
+  animation: isl-wipe 0.3s steps(7, end) 0.06s both;
+}
+.isl-tile .isl-out {
+  animation: none;
+}
+@keyframes isl-wipe {
+  from {
+    clip-path: inset(0 calc((1 - var(--d)) * 50%) 0 calc((1 + var(--d)) * 50%));
+  }
+}
+
+/* under the island: the step's terminal line, then the progress squares */
+.isl-below {
+  margin-top: 0.75rem;
+  transition:
+    opacity 0.5s,
+    transform 0.6s var(--isl-ease);
+}
+.isl-strip {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 0.75rem;
+  row-gap: 0.15rem;
+  border: 1px solid var(--foreground);
+  padding: 0.6rem 0.6rem 0.6rem 1rem;
+  font-family: var(--font-code);
+}
+.isl-line {
+  grid-column: 1;
+  font-size: 0.8125rem;
+}
+/* the first line has a fixed height: a link's ↗ comes from a fallback font with a taller line box,
+   which would make those steps' boxes taller than the others */
+.isl-line:not(.isl-note) {
+  height: 1.25rem;
+  line-height: 1.25rem;
+}
+.isl-note {
+  font-size: 0.75rem;
+  line-height: 1.125rem;
+  color: var(--foreground-muted);
+}
+/* phones: room for a note on two lines at every step, so the boxes stay one height */
+@media (max-width: 639px) {
+  .isl-note {
+    min-height: 2.25rem;
+  }
+}
+.isl-ellipsis {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.isl-dim {
+  color: var(--foreground-muted);
+}
+.isl-tip {
+  margin-right: 0.5em;
+  padding: 0 0.3em;
+  background: var(--foreground);
+  color: var(--background);
+  font-family: var(--font-pixel);
+  text-transform: uppercase;
+}
+.isl-copy {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  width: 2rem;
+  height: 2rem;
+  background: color-mix(in srgb, var(--foreground) 12%, transparent);
+}
+.isl-copy:hover {
+  background: var(--foreground);
+  color: var(--background);
+}
+.isl-strip:not([data-aside='copy']) .isl-note {
+  grid-column: 1 / -1;
+}
+.isl-status {
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-pixel);
+  font-size: 0.75rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.isl-blink {
+  width: 0.5rem;
+  height: 0.5rem;
+  background: var(--acc-yellow);
+  animation: isl-blink 1.2s steps(1) infinite;
+}
+@keyframes isl-blink {
+  50% {
+    opacity: 0;
+  }
+}
+.isl-dots {
+  display: flex;
+  margin-top: 0.5rem;
+  margin-left: -0.375rem;
+}
+.isl-dot {
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+}
+.isl-dot > span {
+  width: 0.75rem;
+  height: 0.75rem;
+  border: 1px solid var(--foreground);
+  transition:
+    background-color 0.25s,
+    border-color 0.25s,
+    transform 0.25s var(--isl-ease);
+}
+.isl-dot[data-state='done'] > span {
+  background: var(--foreground);
+}
+.isl-dot[data-state='current'] > span {
+  /* the step's colour inside the ivory outline, so the blue step still shows on the blue section */
+  background: var(--tone);
+  transform: scale(1.34);
+}
+.isl-dot[data-state='todo']:hover > span {
+  background: color-mix(in srgb, var(--foreground) 30%, transparent);
+}
+
+/* opening: closed, a circle holding the tile; opening, the right end slides out (0.7s), the tile
+   moves to its place, then the text, arrows and strip come in, one after the other */
+.isl-root[data-state='closed'] .isl {
+  --isl-cut: calc(100% - 88px);
+}
+.isl-root[data-state='closed'] .isl-tile {
+  transform: translateX(calc((88px - var(--isl-tile)) / 2 - var(--isl-pad) - var(--isl-btn) - var(--isl-gap)));
+}
+.isl-root[data-state='closed'] .isl-prev,
+.isl-root[data-state='closed'] .isl-next {
+  opacity: 0;
+  transform: scale(0.6);
+}
+.isl-root[data-state='closed'] .isl-text {
+  opacity: 0;
+  transform: translateY(6px);
+}
+.isl-root[data-state='closed'] .isl-below {
+  opacity: 0;
+  transform: translateY(8px);
+}
+.isl-root[data-state='open'] .isl-prev {
+  transition-delay: 0.3s;
+}
+.isl-root[data-state='open'] .isl-text {
+  transition-delay: 0.3s;
+}
+.isl-root[data-state='open'] .isl-next {
+  transition-delay: 0.5s;
+}
+.isl-root[data-state='open'] .isl-below {
+  transition-delay: 0.55s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .isl,
+  .isl-tile,
+  .isl-text,
+  .isl-below,
+  .isl-btn,
+  .isl-dot > span {
+    transition: none;
+  }
+  .isl-in,
+  .isl-out,
+  .isl-tile .isl-in,
+  .isl-blink {
+    animation: none;
+  }
+  .isl-out {
+    visibility: hidden;
+  }
+}
+
+/* Contribute: the toggle sits beside the island and its six steps open below both, outside the
+   <details>; shown while it is open */
+.contrib-steps {
+  display: none;
+}
+#contribute:has(.contrib-toggle[open]) .contrib-steps {
+  display: block;
+}
