@@ -6,6 +6,7 @@ import { installers, mb, formatDate, extOf, type Release } from '@/lib/release-u
 import { fill } from '@/lib/fill';
 import { Button } from '@/components/ui/Button';
 import { PixelIcon } from '@/components/illustrations/pixel/PixelIcon';
+import { TiltGroup } from '@/components/motion/TiltGroup';
 
 type OS = 'windows' | 'linux' | 'mac';
 const OSES: OS[] = ['windows', 'linux', 'mac'];
@@ -35,15 +36,15 @@ export function DownloadCells({ dict, releases }: { dict: Dict; releases: Releas
   if (!rel) return null;
   const ins = installers(rel);
 
-  const cell = (os: OS) => {
+  /** One installer's contents: name, note, then its download buttons (or the missing-file note). */
+  const body = (os: OS) => {
     const meta = t.os[os];
     const files = os === 'windows' ? [ins.windows] : os === 'linux' ? [ins.linux] : [ins.macPkg, ins.macDmg];
     const labels = os === 'mac' ? [t.os.mac.button, t.os.mac.button2] : [meta.button];
-    // the visitor's OS stands out in blue; once one is detected, the others step back (raised surface, outline buttons)
     const mine = os === detected;
     const muted = detected !== null && !mine;
     return (
-      <div key={os} className={`flex flex-col p-6 ${mine ? 'on-blue bg-bg text-fg' : muted ? 'bg-raised' : 'bg-bg'}`}>
+      <>
         <div className="flex flex-wrap items-start justify-between gap-3">
           <h2 className="text-h3">{meta.name}</h2>
           {mine && <span className="border border-fg px-2 py-1 font-pixel text-[0.75rem] uppercase">{t.detected}</span>}
@@ -73,9 +74,16 @@ export function DownloadCells({ dict, releases }: { dict: Dict; releases: Releas
             ),
           )}
         </div>
-      </div>
+      </>
     );
   };
+
+  // a ruled cell; once an OS is detected, the others step back (raised surface, outline buttons)
+  const cell = (os: OS) => (
+    <div key={os} className={`flex flex-col p-6 ${detected ? 'bg-raised' : 'bg-bg'}`}>
+      {body(os)}
+    </div>
+  );
 
   return (
     <div>
@@ -108,9 +116,27 @@ export function DownloadCells({ dict, releases }: { dict: Dict; releases: Releas
           </svg>
         </div>
       </div>
-      <div className="mt-6 grid gap-px border border-fg bg-fg md:grid-cols-3" aria-live="polite">
-        {(detected ? [detected, ...OSES.filter((o) => o !== detected)] : OSES).map(cell)}
-      </div>
+      {detected ? (
+        // the visitor's OS floats out of the table as a blue card that tilts under the cursor, like the
+        // contributor cards on the About page: the holder never moves (it is the hover target) and tilts
+        // its face (see TiltGroup); the other systems stay ruled cells, side by side in their own box
+        <TiltGroup className="mt-6">
+          <div className="grid gap-3 md:grid-cols-3" aria-live="polite">
+            <div data-tilt className="h-full rounded-[12px]">
+              <div data-tilt-face className="contrib-card on-blue flex h-full flex-col rounded-[12px] p-6 text-fg">
+                {body(detected)}
+              </div>
+            </div>
+            <div className="grid gap-px border border-fg bg-fg md:col-span-2 md:grid-cols-2">
+              {OSES.filter((o) => o !== detected).map(cell)}
+            </div>
+          </div>
+        </TiltGroup>
+      ) : (
+        <div className="mt-6 grid gap-px border border-fg bg-fg md:grid-cols-3" aria-live="polite">
+          {OSES.map(cell)}
+        </div>
+      )}
     </div>
   );
 }
