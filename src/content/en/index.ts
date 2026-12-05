@@ -484,7 +484,7 @@ export const en = {
         text: 'Installers for Windows, Ubuntu and macOS, with system requirements and step-by-step installation.',
         highlights: ['Installers for your system', 'System requirements', 'Install and uninstall'],
         tone: 'green',
-        face: 'table',
+        face: 'download',
       },
       {
         path: 'ongoing',
@@ -492,7 +492,7 @@ export const en = {
         text: 'What the team is building next, from Remote MEDomics to the modules in progress, and the public project board.',
         highlights: ['Remote MEDomics', 'Modules in progress', 'Public project board'],
         tone: 'orange',
-        face: 'network',
+        face: 'build',
       },
       {
         path: 'about',
@@ -500,7 +500,7 @@ export const en = {
         text: 'The history of MEDomics, the team and partners who build and support it, and everyone who has contributed to it.',
         highlights: ['History', 'Team and partners', 'Contributors'],
         tone: 'red',
-        face: 'form',
+        face: 'team',
       },
     ],
   },
