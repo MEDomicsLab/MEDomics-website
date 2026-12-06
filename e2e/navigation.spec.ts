@@ -171,6 +171,9 @@ test.describe('phone menu', () => {
     await expect(sheet.locator('a[href="/ecosystem/"]')).toBeVisible();
     await expect(sheet.locator('a[href="/ecosystem/#plugins"]')).toBeVisible();
     await expect(sheet.getByRole('link', { name: 'Download' }).last()).toBeVisible();
+    for (const name of [/^GitHub/, /^Documentation/]) {
+      await expect(sheet.getByRole('link', { name })).toHaveAttribute('target', '_blank');
+    }
     await page.keyboard.press('Escape');
     await expect(sheet).toBeHidden();
     await expect(page.getByRole('button', { name: 'Open menu' })).toBeFocused();

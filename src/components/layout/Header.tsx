@@ -483,7 +483,7 @@ export function Header({ dict }: { dict: Dict }) {
               aria-describedby={undefined}
             >
               <Dialog.Title className="sr-only">{n.menu}</Dialog.Title>
-              <nav className="flex min-h-full flex-col">
+              <nav className="flex min-h-full flex-col" style={{ '--n': 3 + pageGroups.length } as CSSProperties}>
                 <p className="flex flex-wrap gap-x-4 gap-y-1 border-b border-guide px-5 py-3 text-[0.75rem] text-muted">
                   {(['section', 'page', 'external'] as const).map((k) => (
                     <span key={k} className="inline-flex items-center gap-1.5">
@@ -536,28 +536,28 @@ export function Header({ dict }: { dict: Dict }) {
                     </Accordion.Item>
                   ))}
                 </Accordion.Root>
-                {[
-                  { label: n.docs, to: links.docs, kind: 'external' as const },
-                  { label: n.github, to: links.github, kind: 'external' as const },
-                ].map((r, i) => (
-                  <a
-                    key={r.label}
-                    href={r.to}
-                    className="sheet-row flex items-center justify-between border-b border-guide px-5 py-4 text-[15px]"
-                    // after the 3 menu groups and one group per page
-                    style={{ '--i': i + 3 + pageGroups.length } as CSSProperties}
-                    {...(r.kind === 'external' ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                <div className="sheet-ctas mt-auto grid gap-2.5 p-5">
+                  {[
+                    { label: n.github, to: links.github, icon: <GitHubMark size={18} className="h-auto w-[1.15rem]" /> },
+                    { label: n.docs, to: links.docs, icon: <GitBookMark size={18} className="h-auto w-[1.15rem]" /> },
+                  ].map((c) => (
+                    <a key={c.label} href={c.to} target="_blank" rel="noopener noreferrer" className="sheet-cta group">
+                      {c.icon}
+                      <span>
+                        {c.label}
+                        <span className="sr-only"> {dict.common.external}</span>
+                      </span>
+                      <HoverArrow className="ml-auto" />
+                    </a>
+                  ))}
+                  <Link
+                    href={href('download')}
+                    className="sheet-cta sheet-cta-primary group"
+                    aria-current={on('download') ? 'page' : undefined}
                   >
-                    <span>
-                      {r.label}
-                      {r.kind === 'external' && <span className="sr-only"> {dict.common.external}</span>}
-                    </span>
-                    <Mark kind={r.kind} label={n.kinds[r.kind]} />
-                  </a>
-                ))}
-                <div className="mt-auto p-5 sheet-row" style={{ '--i': 5 + pageGroups.length } as CSSProperties}>
-                  <Link href={href('download')} className="btn w-full">
-                    <span className="btn-label">{n.download}</span>
+                    <PixelIcon name="download" size={18} />
+                    <span>{n.download}</span>
+                    <HoverArrow kind="page" className="ml-auto" />
                   </Link>
                 </div>
               </nav>

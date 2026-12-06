@@ -557,7 +557,7 @@ html[data-nav-instant] .nav-surface * {
   animation: sheet-in 0.7s var(--ease-menu);
 }
 .sheet[data-state='closed'] {
-  animation: sheet-out 0.3s var(--ease-menu) forwards;
+  animation: sheet-out 0.7s var(--ease-menu) forwards;
 }
 @keyframes sheet-in {
   from {
@@ -571,20 +571,67 @@ html[data-nav-instant] .nav-surface * {
 }
 .burger-line {
   transition:
-    transform 0.5s var(--ease-menu),
-    top 0.5s var(--ease-menu);
+    transform 0.4s var(--ease-menu),
+    top 0.4s var(--ease-menu);
 }
 .sheet-row {
   opacity: 0;
   transform: translateY(100%);
-  animation: sheet-row 0.8s var(--ease-menu) forwards;
-  animation-delay: calc(var(--i) * 60ms + 100ms);
+  animation: sheet-row 0.8s var(--ease-menu) both;
+  animation-delay: calc((var(--i) + 1) * 100ms);
+}
+.sheet[data-state='closed'] .sheet-row {
+  animation-name: sheet-row-out;
+  animation-delay: calc((var(--n) - var(--i)) * 100ms);
 }
 @keyframes sheet-row {
   to {
     opacity: 1;
     transform: none;
   }
+}
+@keyframes sheet-row-out {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+}
+.sheet-ctas {
+  opacity: 0;
+  animation: sheet-ctas 0.7s var(--ease-menu) both;
+  animation-delay: calc((var(--n) + 1) * 100ms);
+}
+.sheet[data-state='closed'] .sheet-ctas {
+  animation: none;
+  opacity: 1;
+}
+@keyframes sheet-ctas {
+  to {
+    opacity: 1;
+  }
+}
+.sheet-cta {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 56px;
+  padding: 0.75rem 1.125rem;
+  border: 1px solid var(--guide-color);
+  font-size: 1.0625rem;
+  transition:
+    background-color 0.25s ease,
+    border-color 0.25s ease;
+}
+.sheet-cta:is(:hover, :focus-visible) {
+  background: color-mix(in srgb, var(--foreground) 6%, transparent);
+}
+.sheet-cta-primary {
+  border-color: var(--foreground);
+  background: var(--foreground);
+  color: var(--foreground-inverse);
+}
+.sheet-cta-primary:is(:hover, :focus-visible) {
+  background: color-mix(in srgb, var(--foreground) 88%, var(--background));
 }
 
 /* accordion height (Radix) */
@@ -596,6 +643,12 @@ html[data-nav-instant] .nav-surface * {
 }
 .acc-content[data-state='closed'] {
   animation: acc-up 0.25s var(--ease);
+}
+.sheet .acc-content[data-state='open'] {
+  animation: acc-down 0.8s var(--ease-menu);
+}
+.sheet .acc-content[data-state='closed'] {
+  animation: acc-up 0.8s var(--ease-menu);
 }
 @keyframes acc-down {
   from {
@@ -611,6 +664,22 @@ html[data-nav-instant] .nav-surface * {
   }
   to {
     height: 0;
+  }
+}
+.sheet .acc-content[data-state='open'] > * {
+  animation: acc-fade-in 0.8s var(--ease-menu);
+}
+.sheet .acc-content[data-state='closed'] > * {
+  animation: acc-fade-out 0.8s var(--ease-menu) forwards;
+}
+@keyframes acc-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes acc-fade-out {
+  to {
+    opacity: 0;
   }
 }
 .plus {
@@ -951,7 +1020,8 @@ html:not([data-preloader='on']) .preloader {
   .hl-scroll-chev,
   .hl-scroll-label,
   .page-appear,
-  .sheet-row {
+  .sheet-row,
+  .sheet-ctas {
     animation: none !important;
     opacity: 1;
     transform: none;
