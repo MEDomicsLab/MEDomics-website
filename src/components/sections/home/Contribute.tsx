@@ -20,7 +20,7 @@ import { cn } from '@/lib/cn';
 export function Contribute({ dict }: { dict: Dict }) {
   const c = dict.contributing;
   return (
-    <Section tone="blue" id="contribute" className="dark-navy" label={c.title.join(' ')}>
+    <Section tone="blue" id="contribute" className="dark-ink" label={c.title.join(' ')}>
       <div className={cn('container-x lg:grid-rows-[auto_1fr]', SPLIT_GRID)}>
         <h2 className={cn('text-h2 lg:col-start-1 lg:row-start-1', SPLIT_TITLE)}>
           <Lines lines={c.title} />

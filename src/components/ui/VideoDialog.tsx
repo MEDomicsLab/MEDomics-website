@@ -39,7 +39,7 @@ export function VideoViewer({
         <Dialog.Content
           aria-describedby={undefined}
           data-tone="blue"
-          className="dark-navy on-blue fixed left-1/2 top-1/2 z-[71] -translate-x-1/2 -translate-y-1/2 border border-fg bg-bg text-fg"
+          className="dark-ink on-blue fixed left-1/2 top-1/2 z-[71] -translate-x-1/2 -translate-y-1/2 border border-fg bg-bg text-fg"
           // as wide as the screen allows while the 16:9 player and its bar still fit its height
           style={{ width: 'min(92vw, calc((100svh - 8rem) * 16 / 9))' }}
         >

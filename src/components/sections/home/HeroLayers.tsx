@@ -240,7 +240,7 @@ export function HeroLayers({ dict, release }: { dict: Dict; release: { version: 
             </div>
           </div>
 
-          <div className="hl-field dark-navy on-blue relative flex-1 bg-bg text-fg" data-tone="blue">
+          <div className="hl-field dark-ink on-blue relative flex-1 bg-bg text-fg" data-tone="blue">
             <div className="hl-grid grid h-full lg:grid-cols-[minmax(0,1fr)_var(--hero-aside)]">
               <div className="hl-board relative order-2 lg:order-1 lg:h-auto">
                 <div className="hl-scene container-x py-8 lg:h-full lg:py-6">
@@ -334,7 +334,7 @@ export function HeroLayers({ dict, release }: { dict: Dict; release: { version: 
         </div>
 
         {/* ── Layers ── */}
-        <section id="layers" className="hl-layers dark-navy on-blue bg-bg text-fg" data-tone="blue" aria-labelledby="layers-title">
+        <section id="layers" className="hl-layers dark-ink on-blue bg-bg text-fg" data-tone="blue" aria-labelledby="layers-title">
           <div className="hl-head container-x py-16 lg:py-10">
             <div className={SPLIT_GRID}>
               <h2 id="layers-title" className={`text-h2 ${SPLIT_TITLE}`}>
@@ -423,7 +423,7 @@ export function HeroLayers({ dict, release }: { dict: Dict; release: { version: 
         </section>
       </div>
       {/* pinned scene only: the blue runs on under the pin as far as the stack reaches (--hl-ext) */}
-      <div aria-hidden className="hl-ext dark-navy on-blue border-l border-guide bg-bg" />
+      <div aria-hidden className="hl-ext dark-ink on-blue border-l border-guide bg-bg" />
     </div>
   );
 }

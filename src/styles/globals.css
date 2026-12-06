@@ -7,9 +7,9 @@
   --ivory: #f4f2e8;
   --ivory-2: #f5f0e6;
   --blue-muted: #326daa;
-  /* dark theme: navy takes the place of ivory surfaces */
-  --navy: #0b1a2e;
-  --navy-2: #13263f;
+  /* dark theme: the lab website's dark gray takes the place of ivory surfaces */
+  --ink: #1a1a1a;
+  --ink-2: #202020;
   /* accents from the MEDomics molecule mark (tiles only) */
   --acc-green: #2e9e44;
   --acc-red: #d0383a;
@@ -74,17 +74,17 @@ html[data-nav-on-blue] .nav-surface {
   --guide-color: color-mix(in srgb, var(--blue) 40%, transparent);
 }
 
-/* Dark theme (data-theme is set before paint by the layout script): ivory surfaces become navy,
+/* Dark theme (data-theme is set before paint by the layout script): ivory surfaces become ink,
    blue sections stay blue. Light product islands (screenshots, .ps scene) keep their own colours. */
 html[data-theme='dark'],
 html[data-theme='dark'] .on-blue .off-blue {
   color-scheme: dark;
-  --background: var(--navy);
+  --background: var(--ink);
   --foreground: var(--ivory);
-  --foreground-inverse: var(--navy);
-  --foreground-muted: color-mix(in srgb, var(--ivory) 75%, var(--navy)); /* ≈9:1 on navy */
+  --foreground-inverse: var(--ink);
+  --foreground-muted: color-mix(in srgb, var(--ivory) 75%, var(--ink)); /* ≈9:1 on ink */
   --guide-color: color-mix(in srgb, var(--ivory) 40%, transparent);
-  --raised: var(--navy-2);
+  --raised: var(--ink-2);
 }
 .theme-sun,
 html[data-theme='dark'] .theme-moon {
@@ -841,13 +841,13 @@ html:not([data-preloader='on']) .preloader {
 .iso-plate[data-state='top'] .iso-face {
   transition-delay: 0s;
 }
-/* dark theme: solid plates turn navy with an ivory sketch (ghost outlines are already ivory) */
+/* dark theme: solid plates turn ink with an ivory sketch (ghost outlines are already ivory) */
 html[data-theme='dark'] .iso-plate .iso-side {
-  fill: var(--navy);
+  fill: var(--ink);
   stroke: var(--ivory);
 }
 html[data-theme='dark'] .iso-plate .iso-shade {
-  fill: color-mix(in srgb, var(--ivory) 12%, var(--navy));
+  fill: color-mix(in srgb, var(--ivory) 12%, var(--ink));
 }
 html[data-theme='dark'] .iso-plate .iso-face {
   color: var(--ivory);
@@ -856,63 +856,63 @@ html[data-theme='dark'] .iso-plate[data-state='ghost'] .iso-side {
   fill: transparent;
 }
 
-/* dark theme: resource tiles (RhombusTile) dim their colour field and draw a navy plate */
+/* dark theme: resource tiles (RhombusTile) dim their colour field and draw a ink plate */
 .tile-dim {
   display: none;
 }
 html[data-theme='dark'] .tile-dim {
   display: block;
-  background: var(--navy);
+  background: var(--ink);
   opacity: 0.45;
 }
 html[data-theme='dark'] .tile-art {
-  --background: var(--navy);
+  --background: var(--ink);
   --foreground: var(--ivory);
   color: var(--ivory);
 }
 
-/* dark theme: the layers accordion card ("One workspace") sits on navy instead of blue */
+/* dark theme: the layers accordion card ("One workspace") sits on ink instead of blue */
 html[data-theme='dark'] .layer-box {
-  --background: var(--navy);
+  --background: var(--ink);
   --foreground: var(--ivory);
-  --foreground-inverse: var(--navy);
-  --foreground-muted: color-mix(in srgb, var(--ivory) 75%, var(--navy));
+  --foreground-inverse: var(--ink);
+  --foreground-muted: color-mix(in srgb, var(--ivory) 75%, var(--ink));
   --guide-color: color-mix(in srgb, var(--ivory) 40%, transparent);
   background: var(--background);
   color: var(--foreground);
 }
 
-/* dark theme: navy button on the blue "Learn it step by step" card */
-html[data-theme='dark'] .btn-navy {
-  --btn-bg: var(--navy);
+/* dark theme: ink button on the blue "Learn it step by step" card */
+html[data-theme='dark'] .btn-ink {
+  --btn-bg: var(--ink);
   --btn-fg: var(--ivory);
   --btn-fill: var(--ivory);
-  --btn-fg-hover: var(--navy);
-  border-color: var(--navy);
+  --btn-fg-hover: var(--ink);
+  border-color: var(--ink);
 }
 
-/* dark theme: blue sections marked .dark-navy (hero field, final CTA, footer) become navy;
+/* dark theme: blue sections marked .dark-ink (hero field, final CTA, footer) become ink;
    their buttons take the identity blue */
-html[data-theme='dark'] .dark-navy {
-  --background: var(--navy);
+html[data-theme='dark'] .dark-ink {
+  --background: var(--ink);
   --foreground: var(--ivory);
-  --foreground-inverse: var(--navy);
-  --foreground-muted: color-mix(in srgb, var(--ivory) 75%, var(--navy));
+  --foreground-inverse: var(--ink);
+  --foreground-muted: color-mix(in srgb, var(--ivory) 75%, var(--ink));
   --guide-color: color-mix(in srgb, var(--ivory) 40%, transparent);
 }
-html[data-theme='dark'] .dark-navy .btn {
+html[data-theme='dark'] .dark-ink .btn {
   --btn-bg: var(--blue);
   --btn-fg: var(--ivory);
   --btn-fill: var(--ivory);
   --btn-fg-hover: var(--blue);
   border-color: var(--blue);
 }
-/* dark theme: hero intro band and the navy block field no longer differ in colour, so a rule splits them
+/* dark theme: hero intro band and the ink block field no longer differ in colour, so a rule splits them
    (inset shadow, not a border: adds no height, so the pinned scene's measurements stay the same) */
 html[data-theme='dark'] .hl-band {
   box-shadow: inset 0 -1px 0 var(--ivory);
 }
-html[data-theme='dark'] .dark-navy .btn-secondary {
+html[data-theme='dark'] .dark-ink .btn-secondary {
   --btn-bg: transparent;
   --btn-fill: var(--blue);
   --btn-fg-hover: var(--ivory);
@@ -1200,19 +1200,19 @@ html[data-theme='dark'] .dark-navy .btn-secondary {
   font-family: var(--font-body);
   background: var(--ps-canvas);
 }
-/* dark theme: the app mock-up switches to a navy-tinted dark UI */
+/* dark theme: the app mock-up switches to a neutral dark UI, on the dark theme's gray */
 html[data-theme='dark'] .ps {
-  --ps-canvas: #0e1c30;
-  --ps-surface: #16273f;
-  --ps-surface-2: #12223a;
-  --ps-dot: #2b3d57;
-  --ps-rail: #12223a;
-  --ps-line: #2a3b54;
-  --ps-node: #16273f;
-  --ps-node-line: #3a4d69;
-  --ps-text: #e2e8f0;
-  --ps-mute: #94a3b8;
-  --ps-diag: #64748b;
+  --ps-canvas: #151515;
+  --ps-surface: #202020;
+  --ps-surface-2: #1b1b1b;
+  --ps-dot: #363636;
+  --ps-rail: #1b1b1b;
+  --ps-line: #303030;
+  --ps-node: #202020;
+  --ps-node-line: #444444;
+  --ps-text: #e8e8e6;
+  --ps-mute: #a3a3a0;
+  --ps-diag: #747472;
 }
 .ps-compact {
   display: none;
@@ -1276,9 +1276,9 @@ html[data-theme='dark'] .ps {
   transition: filter 0.25s var(--ease);
 }
 
-/* The same mesh in the molecule's accents (Ongoing, project progress), each darkened with navy so
+/* The same mesh in the molecule's accents (Ongoing, project progress), each darkened with ink so
    ivory text keeps ≥ 5.7:1 on the base and ≥ 4.4:1 on the light core; the muted line ≥ 4.9:1. Yellow
-   is too light for ivory: navy ink instead (≥ 5:1). Blue keeps the default above. */
+   is too light for ivory: ink instead (≥ 5:1). Blue keeps the default above. */
 .contrib-card[data-cc='green'] {
   --cc-base: #20693b;
   --cc-shade: #1d5f39;
@@ -1331,7 +1331,7 @@ html[data-theme='dark'] .ps {
  * Contribute island (home, ContributeIsland): an outside contributor's steps in a floating island
  * after the iPhone's Dynamic Island: a true capsule, 88px tall with half-circle ends (radius 44px),
  * the arrows sitting on the ends' centres, as far from the edge as from the top (concentric). Light
- * theme: a navy island on the blue section; dark theme: the contributor cards' blue on the navy one.
+ * theme: an ink island on the blue section; dark theme: the contributor cards' blue on the ink one.
  * --isl-cut trims the right end: 100% − 88px leaves a circle (the closed state), 0 the full width;
  * registered, so it can transition.
  */
@@ -1359,13 +1359,13 @@ html[data-theme='dark'] .ps {
   filter: drop-shadow(0 12px 22px rgb(0 0 0 / 0.35));
 }
 .isl {
-  /* the contributor cards' grainy mesh, recoloured navy */
-  --cc-base: #0b1a2e;
-  --cc-shade: #0d1f37;
-  --cc-core: #16315a;
-  --cc-deep: #050c17;
-  --cc-glow: #2a4f86;
-  --isl-ink: var(--navy);
+  /* the contributor cards' grainy mesh, recoloured ink */
+  --cc-base: #1a1a1a;
+  --cc-shade: #1f1f1f;
+  --cc-core: #2b2b2b;
+  --cc-deep: #0d0d0d;
+  --cc-glow: #454545;
+  --isl-ink: var(--ink);
   --isl-cut: 0px;
   display: flex;
   align-items: center;
@@ -1431,7 +1431,7 @@ html[data-theme='dark'] .isl {
   box-shadow: inset 0 0 0 2px currentColor;
 }
 
-/* the step tile: a logo colour, one-cell corners, the step's icon in navy */
+/* the step tile: a logo colour, one-cell corners, the step's icon in ink */
 .isl-tile {
   flex: none;
   width: var(--isl-tile);
@@ -1444,7 +1444,7 @@ html[data-theme='dark'] .isl {
   width: 100%;
   height: 100%;
   background: var(--tone);
-  color: var(--navy);
+  color: var(--ink);
   box-shadow: inset 0 0 0 2px rgb(244 242 232 / 0.3);
   clip-path: polygon(
     8px 0,

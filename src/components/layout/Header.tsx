@@ -69,8 +69,8 @@ function useNavSwap(ref: React.RefObject<HTMLElement | null>, pathname: string, 
       // skip the header itself and the first-visit preloader overlay, so the page beneath decides
       const hit = document.elementsFromPoint(window.innerWidth / 2, y).find((el) => !header.contains(el) && !el.closest('.preloader'));
       const zone = hit?.closest('[data-tone]');
-      // blue sections marked .dark-navy turn navy in the dark theme, so the header treats them as ivory
-      const tone = html.dataset.theme === 'dark' && zone?.classList.contains('dark-navy') ? 'ivory' : zone?.getAttribute('data-tone');
+      // blue sections marked .dark-ink turn ink in the dark theme, so the header treats them as ivory
+      const tone = html.dataset.theme === 'dark' && zone?.classList.contains('dark-ink') ? 'ivory' : zone?.getAttribute('data-tone');
       if (tone === 'blue') html.setAttribute('data-nav-on-blue', '');
       else html.removeAttribute('data-nav-on-blue');
     };
