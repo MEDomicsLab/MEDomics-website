@@ -5,7 +5,7 @@ import type { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { FULL_MOTION } from '@/lib/motion';
 import { anchorFor, getLenis, scrollToY, setAnchor } from '@/lib/lenis';
 import { fill } from '@/lib/fill';
-import { dissolve, resetDissolve } from '@/lib/dissolve';
+import { dissolve, recolorDissolve, resetDissolve } from '@/lib/dissolve';
 import { RollingText } from '@/components/motion/RollingText';
 import { MaskLines, MaskWords, indexLines } from '@/components/motion/Masks';
 import { FallingBlocks } from '@/components/canvas/FallingBlocks';
@@ -179,10 +179,13 @@ export function HeroLayers({ dict, release }: { dict: Dict; release: { version: 
       const offLenis = getLenis()?.on('scroll', ScrollTrigger.update);
       const refresh = () => ScrollTrigger.refresh();
       window.addEventListener('md:refresh', refresh);
+      const recolor = () => [dzCard, dzArrow, blocks].forEach(recolorDissolve);
+      window.addEventListener('md:theme', recolor);
       document.fonts?.ready.then(() => alive && refresh());
 
       teardown = () => {
         window.removeEventListener('md:refresh', refresh);
+        window.removeEventListener('md:theme', recolor);
         offLenis?.();
         setAnchor('layers', null);
         trigger.kill();
