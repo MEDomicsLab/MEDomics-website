@@ -9,7 +9,7 @@ import type { Dict } from '@/content/types';
 import { links } from '@/content/links';
 import { href } from '@/lib/url';
 import { scrollToY } from '@/lib/lenis';
-import { LogoMark } from '@/components/illustrations/LogoMark';
+import { Logo } from '@/components/brand/Logo';
 import { GitHubMark } from '@/components/illustrations/GitHubMark';
 import { GitBookMark } from '@/components/illustrations/GitBookMark';
 import { PixelIcon } from '@/components/illustrations/pixel/PixelIcon';
@@ -28,14 +28,9 @@ function Chevron() {
 
 function Brand() {
   return (
-    <span className="inline-flex items-center gap-[0.55rem]">
-      <span className="logo-color">
-        <LogoMark size={26} className="h-auto w-[1.7rem]" />
-      </span>
-      <span className="logo-mono">
-        <LogoMark size={26} mono className="h-auto w-[1.7rem]" />
-      </span>
-      <span className="font-heading text-[1.3rem] leading-none tracking-[-0.01em]">MEDomics</span>
+    <span className="inline-flex items-center gap-[0.45rem]">
+      <Logo sizes="40px" priority className="w-[2rem]" />
+      <span className="font-heading text-[1.3rem] leading-none tracking-[-0.03em]">MEDomics</span>
     </span>
   );
 }

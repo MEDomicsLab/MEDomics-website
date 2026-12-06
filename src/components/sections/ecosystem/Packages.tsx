@@ -7,7 +7,7 @@ import { PixelIcon } from '@/components/illustrations/pixel/PixelIcon';
 import type { IconName } from '@/components/illustrations/pixel/icons';
 import { TreePulses } from '@/components/motion/TreePulses';
 import { TiltGroup } from '@/components/motion/TiltGroup';
-import { LogoMark } from '@/components/illustrations/LogoMark';
+import { Logo } from '@/components/brand/Logo';
 import { cn } from '@/lib/cn';
 
 type Content = Dict['ecosystem']['packages'];
@@ -38,7 +38,7 @@ export function Packages({ content: o }: { content: Content }) {
         <WindowFrame shadow className="reveal" title="github.com/MEDomicsLab">
           <div className="p-5 sm:p-8 lg:p-10">
             <div className="flex items-center gap-3">
-              <LogoMark size={30} />
+              <Logo sizes="40px" className="w-[2.4rem]" />
               <span className="font-pixel text-[clamp(1.25rem,2vw,1.625rem)]">{o.root}</span>
             </div>
             <div className="relative mt-4 ml-[0.875rem]">

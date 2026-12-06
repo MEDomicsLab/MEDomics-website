@@ -7,6 +7,7 @@ import { Section, SplitHeader, Lines } from '@/components/layout/Section';
 import { Button, TertiaryLink } from '@/components/ui/Button';
 import { SmartLink } from '@/components/ui/SmartLink';
 import { Shot } from '@/components/ui/Shot';
+import { Logo } from '@/components/brand/Logo';
 import { GitHubMark } from '@/components/illustrations/GitHubMark';
 import { PixelField } from '@/components/illustrations/PixelField';
 import { TiltGroup } from '@/components/motion/TiltGroup';
@@ -70,7 +71,7 @@ export default function AboutPage() {
               <p className="mt-3 text-center font-pixel text-[0.8125rem] text-muted">2024 · MEDomicsLab</p>
             </div>
             <div className="bg-bg p-6">
-              <Shot name="logo" sizes="300px" className="mx-auto max-w-[16rem]" />
+              <Logo variant="full" sizes="256px" label="MEDomics logo" className="mx-auto block w-full max-w-[16rem]" />
               <p className="mt-3 text-center font-pixel text-[0.8125rem] text-muted">Today · MEDomics</p>
             </div>
           </div>

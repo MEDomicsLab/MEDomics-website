@@ -8,6 +8,7 @@
     "build": "next build && node scripts/postexport.mjs",
     "serve": "node scripts/serve.mjs",
     "images": "node scripts/optimize-images.mjs",
+    "logo": "node scripts/make-logo.mjs",
     "capture": "node scripts/capture.mjs",
     "typecheck": "next typegen && tsc --noEmit",
     "lint": "eslint .",

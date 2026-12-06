@@ -174,30 +174,5 @@
         "w": 640
       }
     ]
-  },
-  "logo": {
-    "width": 700,
-    "height": 700,
-    "alt": "MEDomics logo",
-    "avif": [
-      {
-        "src": "/images/logo-320.avif",
-        "w": 320
-      },
-      {
-        "src": "/images/logo-640.avif",
-        "w": 640
-      }
-    ],
-    "webp": [
-      {
-        "src": "/images/logo-320.webp",
-        "w": 320
-      },
-      {
-        "src": "/images/logo-640.webp",
-        "w": 640
-      }
-    ]
   }
 }
