@@ -175,7 +175,7 @@ src/components/
   layout/      Header (cells, mega-menus, nav swap, phone sheet), Footer, Preloader, Section, UpdateToast
   motion/      SmoothScroll (Lenis), RollingText, Reveals, DrawBox, Masks, TreePulses
   canvas/      FallingBlocks (hero board), ParticleFans (workflow)
-  illustrations/  iso/ (isometric kit), pixel/ (bitmap icons), LogoMark, GitHubMark, PixelBoardStrip…
+  illustrations/  iso/ (isometric kit), pixel/ (bitmap icons), GitHubMark, PixelBoardStrip…
   sections/    home/ (HeroLayers, PipelineScene, Workflow, Proof, ResourcesBento, Contribute, Explore, Faq, SocialStrip), ecosystem/ (Packages), download/, ongoing/ (ProgressStats), platform/, LegalPage
   ui/          Button (+ PixelFill), SmartLink, Shot (picture) + WindowFrame
 src/content/   en/ (all copy), links.ts, releases.json, contributors.json and progress.json (+ _schemas/), images.json, fans.ts
@@ -204,7 +204,6 @@ docs/          README assets, repository setup
 <br>
 
 - The canonical docs domain (`medomicslab.gitbook.io` vs `medomicslab.gitbook.io`).
-- Approval of the flat SVG logo rendition (`src/components/illustrations/LogoMark.tsx`), or an official vector.
 - The Privacy and Terms pages are **draft text** until the team's own texts are provided.
 - Partner logos for the About page (files and permission).
 - Missing screenshots: Evaluation/SHAP dashboard, MEDfl canvas, Application form, Superset.

@@ -878,6 +878,70 @@ html:not([data-preloader='on']) .preloader {
   white-space: nowrap;
 }
 
+.ft-heading {
+  padding-bottom: 0.5rem;
+  margin-bottom: 1rem;
+  border-bottom: 1px solid currentColor;
+  font-size: 1.0625rem;
+  letter-spacing: -0.01em;
+}
+.ft-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding-left: 0.875rem;
+  border-left: 1px solid currentColor;
+  font-size: 0.9375rem;
+  line-height: 1.25;
+}
+@media (min-width: 1024px) {
+  .ft-list {
+    min-height: 12rem;
+  }
+}
+.ft-word {
+  container-type: inline-size;
+  padding-top: 4rem;
+  padding-bottom: 0.4rem;
+}
+.ft-word > span {
+  display: block;
+  margin-left: -0.065em;
+  font-family: var(--font-heading);
+  font-size: calc(100cqw / 4.515);
+  font-weight: 600;
+  letter-spacing: -0.045em;
+  line-height: 0.75;
+  white-space: nowrap;
+  text-box: trim-both cap alphabetic;
+}
+@supports (animation-timeline: view()) {
+  @media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+    .site-footer {
+      view-timeline: --footer block;
+    }
+    .ft-grid,
+    .ft-col,
+    .ft-word {
+      animation: ft-rise linear both;
+      animation-timeline: --footer;
+      animation-range: entry 0% entry 100%;
+    }
+    .ft-grid,
+    .ft-word {
+      --ft-rise: 50px;
+    }
+  }
+}
+@keyframes ft-rise {
+  from {
+    translate: 0 var(--ft-rise, 50px);
+  }
+  to {
+    translate: 0 0;
+  }
+}
+
 /* ───────────────────────── 9. Iso stack ───────────────────────── */
 /* Plates: the top one is solid ivory with a blue sketch; covered ones fade to an ivory outline
    on blue; plates not reached yet wait off to the upper right (they land down-left along the

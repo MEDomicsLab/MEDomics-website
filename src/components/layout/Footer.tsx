@@ -1,34 +1,49 @@
 import type { Dict } from '@/content/types';
+import { isExternal } from '@/lib/url';
 import { SmartLink } from '@/components/ui/SmartLink';
-import { LogoMark } from '@/components/illustrations/LogoMark';
+import { HoverArrow } from '@/components/ui/HoverArrow';
+import { Logo } from '@/components/brand/Logo';
 import { PixelStrip } from '@/components/illustrations/PixelStrip';
 
 export function Footer({ dict }: { dict: Dict }) {
   const f = dict.footer;
   return (
-    <footer data-tone="blue" className="dark-ink on-blue relative overflow-hidden bg-bg text-fg">
+    <footer data-tone="blue" className="site-footer dark-ink on-blue relative overflow-hidden bg-bg text-fg">
       <PixelStrip accents className="absolute inset-y-0 left-0 hidden w-[72px] sm:block lg:w-[96px]" seed={11} />
-      <div className="container-x relative pt-16 pb-10 sm:pl-[calc(var(--gutter)+56px)] lg:pl-[calc(var(--gutter)+3.5rem)]">
-        <div className="grid gap-12 lg:grid-cols-[1.3fr_repeat(4,1fr)] lg:gap-8">
-          <div>
-            <h2 className="text-h3">{f.contactTitle}</h2>
-            <p className="mt-4 text-[0.9375rem] text-muted">{f.contactText}</p>
-            <p className="mt-6 text-[0.9375rem]">
-              {f.lab.before}
-              <SmartLink href={f.lab.href} className="underline decoration-1 underline-offset-4 hover:decoration-2">
-                {f.lab.label}
-              </SmartLink>
-            </p>
-            <p className="mt-1 text-[0.9375rem]">{f.location}</p>
+      <div className="container-x relative pt-10 pb-4 sm:pl-[calc(var(--gutter)+56px)] lg:pl-[calc(var(--gutter)+3.5rem)]">
+        <div className="ft-grid grid grid-cols-2 gap-x-5 gap-y-10 pb-10 lg:grid-cols-[minmax(4.5rem,0.4fr)_1.35fr_repeat(4,1fr)] lg:gap-5">
+          <div className="col-span-2 lg:col-span-1">
+            <Logo sizes="96px" className="w-[4.5rem] lg:w-full lg:max-w-[6.5rem]" />
           </div>
-          {f.columns.map((col) => (
-            <nav key={col.title} aria-label={col.title}>
-              <h2 className="text-h4">{col.title}</h2>
-              <ul className="mt-4">
+
+          <div className="ft-col col-span-2 sm:col-span-1" style={{ '--ft-rise': '50px' } as React.CSSProperties}>
+            <h2 className="ft-heading">{f.contactTitle}</h2>
+            <div className="ft-list">
+              <p className="text-muted">{f.contactText}</p>
+              <p className="mt-3">
+                {f.lab.before}
+                <SmartLink href={f.lab.href} className="group whitespace-nowrap">
+                  <span className="lines">{f.lab.label}</span> <HoverArrow />
+                </SmartLink>
+              </p>
+              <p className="text-muted">{f.location}</p>
+            </div>
+          </div>
+
+          {f.columns.map((col, i) => (
+            <nav
+              key={col.title}
+              aria-label={col.title}
+              className="ft-col"
+              style={{ '--ft-rise': `${[100, 170, 240, 300][i] ?? 300}px` } as React.CSSProperties}
+            >
+              <h2 className="ft-heading">{col.title}</h2>
+              <ul className="ft-list">
                 {col.links.map((l) => (
-                  <li key={l.label} className="leading-9">
-                    <SmartLink href={l.href} className="group text-[0.9375rem] text-muted hover:text-fg">
+                  <li key={l.label}>
+                    <SmartLink href={l.href} className="group inline-flex items-baseline gap-1.5">
                       <span className="lines">{l.label}</span>
+                      {isExternal(l.href) && <HoverArrow className="text-[0.8125rem] text-muted" />}
                     </SmartLink>
                   </li>
                 ))}
@@ -37,16 +52,14 @@ export function Footer({ dict }: { dict: Dict }) {
           ))}
         </div>
 
-        <div className="mt-20 flex flex-col gap-8 border-t border-guide pt-8 lg:flex-row lg:items-end lg:justify-between">
-          <div className="flex items-end gap-4" aria-hidden>
-            <LogoMark mono size={84} className="hidden h-auto w-[clamp(5rem,8vw,10rem)] sm:block" />
-            <span className="font-heading text-[clamp(3.5rem,13vw,20rem)] leading-[0.8] tracking-[-0.03em]">MEDomics</span>
-          </div>
-          <ul className="flex flex-col gap-1 text-caption text-muted lg:items-end">
-            {f.legal.map((l) => (
-              <li key={l}>{l}</li>
-            ))}
-          </ul>
+        <div className="ft-word" aria-hidden>
+          <span>MEDomics</span>
+        </div>
+
+        <div className="flex flex-col gap-1 border-t border-fg pt-2.5 text-[0.8125rem] sm:flex-row sm:justify-between sm:gap-6">
+          {f.legal.map((l) => (
+            <p key={l}>{l}</p>
+          ))}
         </div>
       </div>
     </footer>
