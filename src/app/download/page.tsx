@@ -46,8 +46,8 @@ export default function DownloadPage() {
           role="region"
           aria-label={`${t.reqTitle}: ${t.reqHead[1]} / ${t.reqHead[2]}`}
         >
-          <table className="w-full min-w-[35rem] border border-fg text-left text-[0.9375rem]">
-            <thead>
+          <table className="w-full border border-fg text-left text-[0.9375rem] sm:min-w-[35rem]">
+            <thead className="max-sm:sr-only">
               <tr className="border-b border-fg">
                 {t.reqHead.map((h, i) => (
                   <th key={i} scope="col" className="px-5 py-3 font-pixel text-[0.8125rem] font-normal uppercase tracking-wider">
@@ -58,12 +58,18 @@ export default function DownloadPage() {
             </thead>
             <tbody>
               {t.req.map((row) => (
-                <tr key={row[0]} className="border-b border-dotted border-fg last:border-b-0">
-                  <th scope="row" className="px-5 py-4 font-normal">
+                <tr key={row[0]} className="border-b border-dotted border-fg last:border-b-0 max-sm:grid max-sm:grid-cols-2 max-sm:pb-4">
+                  <th scope="row" className="px-5 py-4 font-normal max-sm:col-span-2 max-sm:px-4 max-sm:pb-2">
                     {row[0]}
                   </th>
-                  <td className="px-5 py-4">{row[1]}</td>
-                  <td className="px-5 py-4">{row[2]}</td>
+                  {[row[1], row[2]].map((v, i) => (
+                    <td key={i} className="px-5 py-4 max-sm:px-4 max-sm:py-0">
+                      <span aria-hidden className="mb-1 block font-pixel text-[0.6875rem] uppercase tracking-wider text-muted sm:hidden">
+                        {t.reqHead[i + 1]}
+                      </span>
+                      {v}
+                    </td>
+                  ))}
                 </tr>
               ))}
             </tbody>

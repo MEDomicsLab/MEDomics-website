@@ -162,6 +162,12 @@ html[data-theme='dark'] .theme-sun {
     font-family: var(--font-heading);
     font-weight: 400;
     letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+  p,
+  li,
+  dd {
+    text-wrap: pretty;
   }
   ::selection {
     background: var(--foreground);
@@ -353,6 +359,19 @@ section[data-tone='ivory'] + section[data-tone='ivory'].section-y {
 .link-tertiary:focus-visible::after {
   transform: scaleX(1);
 }
+.tap {
+  position: relative;
+}
+@media (pointer: coarse) {
+  .link-tertiary::before,
+  .ft-list a::before,
+  .tap::before {
+    content: '';
+    position: absolute;
+    inset: -12px -6px;
+  }
+}
+
 .hover-arrow {
   transition:
     rotate 0.45s var(--ease-settle),
@@ -893,6 +912,17 @@ html:not([data-preloader='on']) .preloader {
   border-left: 1px solid currentColor;
   font-size: 0.9375rem;
   line-height: 1.25;
+}
+.ft-list a {
+  position: relative;
+}
+@media (pointer: coarse) {
+  .ft-list {
+    gap: 0.875rem;
+  }
+  .ft-list a::before {
+    inset: -7px -4px;
+  }
 }
 @media (min-width: 1024px) {
   .ft-list {
@@ -1495,7 +1525,7 @@ html[data-theme='dark'] .ps {
 @media (max-width: 639px) {
   .isl-root {
     --isl-pad: 16px;
-    --isl-btn: 32px;
+    --isl-btn: 40px;
     --isl-gap: 12px;
     --isl-tile: 40px;
   }

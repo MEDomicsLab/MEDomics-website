@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { Fragment, type ReactNode } from 'react';
 import { cn } from '@/lib/cn';
 
 export function Section({
@@ -60,14 +60,18 @@ export function SplitHeader({
   );
 }
 
-/** Title lines rendered as explicit line breaks. */
+/**
+ * Title lines: set as written on wide screens; on phones and tablets they flow as one balanced
+ * sentence instead, so a forced break never leaves a word alone on its line.
+ */
 export function Lines({ lines }: { lines: readonly string[] }) {
   return (
     <>
       {lines.map((l, i) => (
-        <span key={i} className="block">
-          {l}
-        </span>
+        <Fragment key={i}>
+          {i > 0 && ' '}
+          <span className="lg:block">{l}</span>
+        </Fragment>
       ))}
     </>
   );

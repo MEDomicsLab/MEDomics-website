@@ -99,9 +99,9 @@ export function Packages({ content: o }: { content: Content }) {
 /**
  * One width for every card button, so GitHub and website buttons match across the tree and line up
  * in columns. 8rem fits the longest label (med3pa.app, 7.83rem with padding); widen it if a longer
- * label is added. max-w-full keeps a button inside the narrowest phone cards.
+ * label is added. On phones the buttons share the card's width instead, in equal columns.
  */
-const CARD_BTN = 'w-32 max-w-full';
+const CARD_BTN = 'w-full sm:w-32';
 
 /**
  * A card's text, its optional pixel tag above it ("Core platform", "In progress"…), and its buttons.
@@ -124,7 +124,7 @@ function Card({ app, className, bare = false }: { app: App; className?: string; 
         )}
         <p className="text-body">{app.text}</p>
       </div>
-      <div className="flex flex-none flex-wrap gap-2">
+      <div className="grid flex-none auto-cols-fr grid-flow-col gap-2 sm:flex sm:flex-wrap">
         <Button href={app.primary.href} icon={<GitHubMark size={13} />} className={CARD_BTN}>
           {app.primary.label}
         </Button>

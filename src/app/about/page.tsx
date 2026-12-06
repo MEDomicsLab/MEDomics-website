@@ -39,9 +39,12 @@ function People({ title, list }: { title: string; list: readonly Person[] }) {
       <h2 className="text-h2">{title}</h2>
       <ul className="mt-8 border-t border-fg">
         {list.map((p) => (
-          <li key={p.name} className="reveal flex flex-wrap items-baseline justify-between gap-2 border-b border-dotted border-fg py-5">
+          <li
+            key={p.name}
+            className="reveal relative flex flex-wrap items-baseline justify-between gap-2 border-b border-dotted border-fg py-5"
+          >
             {p.href ? (
-              <SmartLink href={p.href} className="group text-h4">
+              <SmartLink href={p.href} className="group text-h4 after:absolute after:inset-0">
                 <span className="lines">{p.name}</span> <HoverArrow />
               </SmartLink>
             ) : (

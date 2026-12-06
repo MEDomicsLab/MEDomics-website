@@ -53,7 +53,7 @@ export default function OngoingPage() {
                   <span className="font-pixel text-[0.8125rem] text-muted">{p.rel!.tag}</span>
                   <span className="ml-auto flex flex-wrap gap-3">
                     {p.rel!.assets.map((a) => (
-                      <a key={a.name} href={a.url} className="group text-[0.8125rem]" download>
+                      <a key={a.name} href={a.url} className="tap group text-[0.8125rem]" download>
                         <span className="lines">{a.os === 'mac' ? 'macOS' : a.os === 'linux' ? 'Linux' : 'Windows'}</span>{' '}
                         <span className="text-muted">({mb(a.size)})</span>
                       </a>
