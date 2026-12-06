@@ -125,7 +125,7 @@ type Kind = 'section' | 'page' | 'external';
 const MARK: Record<Kind, string> = { section: '#', page: '→', external: '↗' };
 
 /** Panel widths in rem, so each panel can be kept inside the viewport before it renders. */
-const PANEL_REM: Record<string, number> = { platform: 60, ecosystem: 52, resources: 54, more: 50 };
+const PANEL_REM: Record<string, number> = { platform: 60, ecosystem: 60, resources: 54, more: 50 };
 
 function Mark({ kind, label, className = '' }: { kind: Kind; label: string; className?: string }) {
   if (kind !== 'section') return <HoverArrow kind={kind} className={`text-[0.875rem] text-muted ${className}`} />;
@@ -364,10 +364,15 @@ export function Header({ dict }: { dict: Dict }) {
                 <span className="lines">{n.ecosystem}</span>
                 <Chevron />
               </NavigationMenu.Trigger>
-              <NavigationMenu.Content className="nm-content w-[52rem] max-w-[100vw]">
+              <NavigationMenu.Content className="nm-content w-[60rem] max-w-[100vw]">
                 <div className="grid grid-cols-[17rem_1fr]">
                   <MenuIntro {...n.ecosystemIntro} kinds={n.kinds} seed={11} legend={['page', 'section']} />
-                  <EntryGrid entries={ecosystem} dict={dict} />
+                  <div>
+                    <div className="border-b border-guide">
+                      <MenuLink e={ecosystem[0]} dict={dict} />
+                    </div>
+                    <EntryGrid entries={ecosystem.slice(1)} dict={dict} />
+                  </div>
                 </div>
               </NavigationMenu.Content>
             </NavigationMenu.Item>
