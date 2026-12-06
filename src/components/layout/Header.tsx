@@ -37,6 +37,45 @@ function Brand() {
   );
 }
 
+function useBarHighlight() {
+  const bar = useRef<HTMLDivElement>(null);
+  const block = useRef<HTMLSpanElement>(null);
+  const lit = useRef<HTMLElement | null>(null);
+  const spot = (cell: HTMLElement | null) => {
+    const b = block.current;
+    const host = bar.current;
+    if (!b || !host || !cell || cell === lit.current) return;
+    const snap = !lit.current;
+    lit.current = cell;
+    const r = cell.getBoundingClientRect();
+    const h = host.getBoundingClientRect();
+    b.toggleAttribute('data-snap', snap);
+    b.style.setProperty('--hl-x', `${r.left - h.left}px`);
+    b.style.setProperty('--hl-w', `${r.width}px`);
+    if (snap) void b.offsetWidth;
+    b.removeAttribute('data-snap');
+    b.setAttribute('data-on', '');
+  };
+  const unspot = () => {
+    lit.current = null;
+    block.current?.removeAttribute('data-on');
+  };
+  const cellOf = (t: EventTarget | null) => (t instanceof Element ? t.closest<HTMLElement>('.nav-cell') : null);
+  const handlers = {
+    onPointerOver: (e: React.PointerEvent) => {
+      if (e.pointerType === 'mouse') spot(cellOf(e.target));
+    },
+    onPointerLeave: unspot,
+    onFocus: (e: React.FocusEvent) => {
+      if (e.target instanceof Element && e.target.matches(':focus-visible')) spot(cellOf(e.target));
+    },
+    onBlur: (e: React.FocusEvent) => {
+      if (!cellOf(e.relatedTarget)) unspot();
+    },
+  };
+  return { bar, block, handlers };
+}
+
 /** Header palette follows whatever section sits under its bottom edge (pin-proof hit test). */
 function useNavSwap(ref: React.RefObject<HTMLElement | null>, pathname: string, forceIvory: boolean) {
   useEffect(() => {
@@ -230,6 +269,7 @@ export function Header({ dict }: { dict: Dict }) {
   const [rOffset, setROffset] = useState(0);
   const rRootRef = useRef<HTMLElement>(null);
   useNavSwap(ref, pathname, open);
+  const { bar: barRef, block: hlRef, handlers: hlHandlers } = useBarHighlight();
   useEffect(() => followSystemTheme(), []);
 
   // close the mobile sheet when the route changes (adjusting state during render, not in an effect)
@@ -318,7 +358,8 @@ export function Header({ dict }: { dict: Dict }) {
       <a href="#main" className="sr-only-focusable absolute left-2 top-2 z-[60] bg-fg px-3 py-2 text-inv">
         {n.skip}
       </a>
-      <div className="flex h-full">
+      <div ref={barRef} className="nav-bar relative flex h-full" {...hlHandlers}>
+        <span ref={hlRef} aria-hidden className="nav-hl" />
         <Link
           href={href()}
           aria-label={n.home}
@@ -433,10 +474,7 @@ export function Header({ dict }: { dict: Dict }) {
 
           {/* overflow-hidden clips the slide-down so the panel never passes over its own
               trigger (which would make Radix see a pointer-leave and close the menu) */}
-          <div
-            className="absolute top-full z-50 overflow-hidden transition-[left] duration-300 ease-out"
-            style={{ left: offset } as CSSProperties}
-          >
+          <div className="nm-dock absolute top-full z-50 overflow-hidden" style={{ left: offset } as CSSProperties}>
             <NavigationMenu.Viewport className="nm-viewport -ml-px overflow-hidden border border-t-0 border-guide bg-bg" />
           </div>
         </NavigationMenu.Root>
@@ -464,7 +502,7 @@ export function Header({ dict }: { dict: Dict }) {
               </NavigationMenu.Content>
             </NavigationMenu.Item>
           </NavigationMenu.List>
-          <div className="absolute top-full z-50 overflow-hidden" style={{ left: rOffset } as CSSProperties}>
+          <div className="nm-dock absolute top-full z-50 overflow-hidden" style={{ left: rOffset } as CSSProperties}>
             <NavigationMenu.Viewport className="nm-viewport -ml-px overflow-hidden border border-t-0 border-guide bg-bg" />
           </div>
         </NavigationMenu.Root>
@@ -511,18 +549,14 @@ export function Header({ dict }: { dict: Dict }) {
             aria-label={open ? n.close : n.menu}
           >
             <span className="relative block h-3 w-5" aria-hidden>
-              <span
-                className={`absolute left-0 h-px w-5 bg-current transition-transform duration-300 ${open ? 'top-1.5 rotate-45' : 'top-0.5'}`}
-              />
-              <span
-                className={`absolute left-0 h-px w-5 bg-current transition-transform duration-300 ${open ? 'top-1.5 -rotate-45' : 'top-2.5'}`}
-              />
+              <span className={`burger-line absolute left-0 h-px w-5 bg-current ${open ? 'top-1.5 rotate-45' : 'top-0.5'}`} />
+              <span className={`burger-line absolute left-0 h-px w-5 bg-current ${open ? 'top-1.5 -rotate-45' : 'top-2.5'}`} />
             </span>
           </Dialog.Trigger>
           <Dialog.Portal>
             <Dialog.Content
               data-tone="ivory"
-              className="fixed inset-x-0 bottom-0 top-[var(--header-h)] z-40 overflow-y-auto bg-bg text-fg lg:hidden"
+              className="sheet fixed inset-x-0 bottom-0 top-[var(--header-h)] z-40 overflow-y-auto bg-bg text-fg lg:hidden"
               aria-describedby={undefined}
             >
               <Dialog.Title className="sr-only">{n.menu}</Dialog.Title>

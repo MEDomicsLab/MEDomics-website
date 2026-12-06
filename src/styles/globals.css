@@ -39,6 +39,8 @@
   --ease-roll: cubic-bezier(0.32, 0, 0.16, 1);
   --ease-trace: cubic-bezier(0.65, 0, 0.35, 1);
   --ease-settle: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-menu: cubic-bezier(0.43, 0.195, 0.02, 1);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --nav-swap: 0.4s var(--ease);
 }
 @media (min-width: 640px) {
@@ -385,87 +387,147 @@ html[data-nav-instant] .nav-surface * {
   transition: none !important;
 }
 
+.nav-bar .nav-cell {
+  position: relative;
+}
+.nav-hl {
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  width: var(--hl-w, 0px);
+  translate: var(--hl-x, 0px) 0;
+  background: color-mix(in srgb, var(--foreground) 7%, transparent);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 0.3s ease,
+    translate 0.55s var(--ease-out-expo),
+    width 0.55s var(--ease-out-expo),
+    background-color var(--nav-swap);
+}
+.nav-hl[data-on] {
+  opacity: 1;
+}
+.nav-hl[data-snap] {
+  transition: opacity 0.3s ease;
+}
+.nav-bar .group:hover .lines {
+  background-size: 0% 1px;
+}
+.nav-bar [aria-current='page'] .lines,
+.nav-bar [data-active] .lines {
+  background-size: 100% 1px;
+}
 .nav-cta {
   font-size: 0.9375rem;
 }
 
 .chev {
-  transition: transform 0.3s ease-out;
+  transition: transform 0.5s var(--ease-menu);
 }
 /* direct child only: an open Dialog/Item ancestor must not flip every chevron inside it */
 [data-state='open'] > .chev {
   transform: rotate(180deg);
 }
 
+.nm-dock {
+  transition: left 0.6s var(--ease-menu);
+}
 .nm-viewport {
-  transform-origin: top left;
   height: var(--radix-navigation-menu-viewport-height);
   width: var(--radix-navigation-menu-viewport-width);
   transition:
-    width 0.3s ease-out,
-    height 0.3s ease-out;
+    width 0.5s var(--ease-menu),
+    height 0.5s var(--ease-menu);
 }
 .nm-viewport[data-state='open'] {
-  animation: nm-in 0.25s ease-out;
+  animation: nm-in 0.8s var(--ease-menu);
 }
 .nm-viewport[data-state='closed'] {
-  animation: nm-out 0.15s ease-out forwards;
+  animation: nm-out 0.35s var(--ease-menu) forwards;
 }
 .nm-content[data-motion='from-start'] {
-  animation: nm-from-start 0.25s ease-out;
+  animation: nm-from-start 0.5s var(--ease-menu);
 }
 .nm-content[data-motion='from-end'] {
-  animation: nm-from-end 0.25s ease-out;
+  animation: nm-from-end 0.5s var(--ease-menu);
 }
 .nm-content[data-motion='to-start'] {
-  animation: nm-to-start 0.25s ease-out forwards;
+  animation: nm-to-start 0.3s var(--ease-menu) forwards;
 }
 .nm-content[data-motion='to-end'] {
-  animation: nm-to-end 0.25s ease-out forwards;
+  animation: nm-to-end 0.3s var(--ease-menu) forwards;
 }
 @keyframes nm-in {
   from {
-    transform: translateY(-100%);
+    opacity: 0;
+    clip-path: inset(0 50% 100% 50%);
   }
   to {
-    transform: translateY(0);
+    opacity: 1;
+    clip-path: inset(0 0 0 0);
   }
 }
 @keyframes nm-out {
+  from {
+    clip-path: inset(0 0 0 0);
+  }
   to {
     opacity: 0;
+    clip-path: inset(0 0 100% 0);
   }
 }
 @keyframes nm-from-start {
   from {
     opacity: 0;
-    transform: translateX(-2rem);
+    transform: translateX(-1.5rem);
   }
 }
 @keyframes nm-from-end {
   from {
     opacity: 0;
-    transform: translateX(2rem);
+    transform: translateX(1.5rem);
   }
 }
 @keyframes nm-to-start {
   to {
     opacity: 0;
-    transform: translateX(-2rem);
+    transform: translateX(-1.5rem);
   }
 }
 @keyframes nm-to-end {
   to {
     opacity: 0;
-    transform: translateX(2rem);
+    transform: translateX(1.5rem);
   }
 }
 
+.sheet[data-state='open'] {
+  animation: sheet-in 0.7s var(--ease-menu);
+}
+.sheet[data-state='closed'] {
+  animation: sheet-out 0.3s var(--ease-menu) forwards;
+}
+@keyframes sheet-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes sheet-out {
+  to {
+    opacity: 0;
+  }
+}
+.burger-line {
+  transition:
+    transform 0.5s var(--ease-menu),
+    top 0.5s var(--ease-menu);
+}
 .sheet-row {
   opacity: 0;
-  transform: translateY(8px);
-  animation: sheet-row 0.35s var(--ease) forwards;
-  animation-delay: calc(var(--i) * 45ms + 60ms);
+  transform: translateY(100%);
+  animation: sheet-row 0.8s var(--ease-menu) forwards;
+  animation-delay: calc(var(--i) * 60ms + 100ms);
 }
 @keyframes sheet-row {
   to {
@@ -736,6 +798,18 @@ html:not([data-preloader='on']) .preloader {
     animation: none !important;
     opacity: 1;
     transform: none;
+  }
+  .nm-viewport,
+  .nm-content,
+  .sheet {
+    animation: none !important;
+  }
+  .nm-dock,
+  .nm-viewport,
+  .nav-hl,
+  .burger-line,
+  .chev {
+    transition: none;
   }
 }
 
