@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { cn } from '@/lib/cn';
 import { SmartLink } from './SmartLink';
 import { PixelFill } from './PixelFill';
+import { HoverArrow } from '@/components/ui/HoverArrow';
 
 type Variant = 'primary' | 'secondary';
 
@@ -39,17 +40,17 @@ export function TertiaryLink({
   href,
   children,
   className,
-  arrow = '↗',
+  arrow = 'external',
 }: {
   href: string;
   children: ReactNode;
   className?: string;
-  arrow?: string;
+  arrow?: 'external' | 'page';
 }) {
   return (
     <SmartLink href={href} className={cn('link-tertiary', className)}>
       {children}
-      <span aria-hidden>{arrow}</span>
+      <HoverArrow kind={arrow} />
     </SmartLink>
   );
 }

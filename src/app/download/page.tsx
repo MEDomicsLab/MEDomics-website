@@ -77,7 +77,7 @@ export default function DownloadPage() {
           <InstallTabs dict={d} release={latest} />
           <p className="mt-10 flex flex-wrap items-center gap-x-4 gap-y-2 border border-dashed border-guide p-4 text-[0.875rem]">
             <span>{t.remoteMoved.text}</span>
-            <TertiaryLink href="ongoing#remote" arrow="→">
+            <TertiaryLink href="ongoing#remote" arrow="page">
               {t.remoteMoved.link}
             </TertiaryLink>
           </p>

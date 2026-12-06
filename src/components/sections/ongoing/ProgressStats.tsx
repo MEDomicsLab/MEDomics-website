@@ -9,6 +9,7 @@ import { RollingNumber } from '@/components/motion/RollingNumber';
 import { SmartLink } from '@/components/ui/SmartLink';
 import { PixelIcon } from '@/components/illustrations/pixel/PixelIcon';
 import type { IconName } from '@/components/illustrations/pixel/icons';
+import { HoverArrow } from '@/components/ui/HoverArrow';
 
 type Stat = {
   /** the contributor cards' mesh in one of the molecule's accents, or GitHub's merged purple (globals.css, data-cc) */
@@ -113,9 +114,7 @@ export function ProgressStats({ stats, className }: { stats: Dict['ongoing']['st
                 <span className="flex items-start gap-2 font-pixel text-[0.75rem] uppercase tracking-wider">
                   <PixelIcon name={s.icon} size={12} className="mt-[0.1em] flex-none" />
                   <span className="lines min-w-0">{s.label}</span>
-                  <span aria-hidden className="ml-auto max-sm:hidden">
-                    ↗
-                  </span>
+                  <HoverArrow className="ml-auto max-sm:hidden" />
                 </span>
                 <RollingNumber value={s.value} delay={i * 90} className="mt-5 block font-pixel text-[2.5rem] leading-none sm:text-[3rem]" />
                 <span className="mt-2 font-code text-[0.75rem] text-muted">{s.sub}</span>

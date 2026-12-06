@@ -351,6 +351,24 @@ section[data-tone='ivory'] + section[data-tone='ivory'].section-y {
 .link-tertiary:focus-visible::after {
   transform: scaleX(1);
 }
+.hover-arrow {
+  transition:
+    rotate 0.45s var(--ease-settle),
+    translate 0.45s var(--ease-settle);
+}
+:is(.group, a, button):is(:hover, :focus-visible) .hover-arrow[data-kind='external'],
+.group:focus-within:has(:focus-visible) .hover-arrow[data-kind='external'] {
+  rotate: 45deg;
+}
+:is(.group, a, button):is(:hover, :focus-visible) .hover-arrow[data-kind='page'],
+.group:focus-within:has(:focus-visible) .hover-arrow[data-kind='page'] {
+  translate: 0.2em 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hover-arrow {
+    transition: none;
+  }
+}
 
 /* ───────────────────────── 5. Header & menus ───────────────────────── */
 .nav-surface,

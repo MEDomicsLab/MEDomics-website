@@ -11,6 +11,7 @@ import { Logo } from '@/components/brand/Logo';
 import { GitHubMark } from '@/components/illustrations/GitHubMark';
 import { PixelField } from '@/components/illustrations/PixelField';
 import { TiltGroup } from '@/components/motion/TiltGroup';
+import { HoverArrow } from '@/components/ui/HoverArrow';
 
 export const metadata: Metadata = pageMeta('about', en.about.meta);
 
@@ -41,7 +42,7 @@ function People({ title, list }: { title: string; list: readonly Person[] }) {
           <li key={p.name} className="reveal flex flex-wrap items-baseline justify-between gap-2 border-b border-dotted border-fg py-5">
             {p.href ? (
               <SmartLink href={p.href} className="group text-h4">
-                <span className="lines">{p.name}</span> <span aria-hidden>↗</span>
+                <span className="lines">{p.name}</span> <HoverArrow />
               </SmartLink>
             ) : (
               <span className="text-h4">{p.name}</span>
@@ -82,7 +83,7 @@ export default function AboutPage() {
             <p className="mt-4">{a.labText}</p>
             <div className="mt-6">
               <Button href={links.lab} variant="secondary">
-                {a.labCta} ↗
+                {a.labCta} <HoverArrow />
               </Button>
             </div>
             <h2 className="mt-12 text-h3">{a.contactTitle}</h2>
@@ -154,9 +155,7 @@ export default function AboutPage() {
                         <span className="lines block truncate text-[1.0625rem]">{a.contributorsCta.title}</span>
                         <span className="flex items-center gap-1.5 font-code text-[0.75rem] text-muted">
                           {a.contributorsCta.text}
-                          <span aria-hidden className="transition-transform duration-300 group-hover:translate-x-1">
-                            →
-                          </span>
+                          <HoverArrow />
                         </span>
                       </span>
                     </span>

@@ -9,6 +9,7 @@ import { PixelIcon } from '@/components/illustrations/pixel/PixelIcon';
 import type { IconName } from '@/components/illustrations/pixel/icons';
 import { HospitalNet } from '@/components/illustrations/iso/Iso';
 import { ProgressStats } from '@/components/sections/ongoing/ProgressStats';
+import { HoverArrow } from '@/components/ui/HoverArrow';
 
 export const metadata: Metadata = pageMeta('ongoing', en.ongoing.meta);
 
@@ -30,7 +31,7 @@ export default function OngoingPage() {
         <SplitHeader as="h1" title={<Lines lines={o.title} />} intro={o.intro}>
           <div className="mt-6">
             <Button href={links.projectBoard} variant="secondary" icon={<PixelIcon name="nodes" size={24} />}>
-              {o.boardCta} ↗
+              {o.boardCta} <HoverArrow />
             </Button>
           </div>
         </SplitHeader>
@@ -103,10 +104,10 @@ export default function OngoingPage() {
           </div>
           <div className="flex flex-wrap gap-2 lg:col-span-5 lg:justify-end">
             <Button href={links.projectBoard} icon={<PixelIcon name="nodes" size={24} />}>
-              {o.boardCta} ↗
+              {o.boardCta} <HoverArrow />
             </Button>
             <Button href={links.collaboration} variant="secondary">
-              {o.board.contribute} ↗
+              {o.board.contribute} <HoverArrow />
             </Button>
           </div>
         </div>

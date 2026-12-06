@@ -3,6 +3,7 @@ import { Section, SplitHeader, Lines } from '@/components/layout/Section';
 import { SmartLink } from '@/components/ui/SmartLink';
 import { RhombusTile } from '@/components/illustrations/RhombusTile';
 import type { Face } from '@/components/illustrations/iso/Iso';
+import { HoverArrow } from '@/components/ui/HoverArrow';
 
 type Tone = 'blue' | 'green' | 'orange' | 'red' | 'yellow';
 
@@ -50,9 +51,7 @@ export function Explore({ dict }: { dict: Dict }) {
               </ul>
               <span className="flex items-end justify-between px-6 pb-6 pt-6 font-pixel text-[0.8125rem] uppercase tracking-wider">
                 {e.visit}
-                <span aria-hidden className="transition-transform duration-300 group-hover:translate-x-1">
-                  →
-                </span>
+                <HoverArrow kind="page" className="text-[1rem]" />
               </span>
             </SmartLink>
           </li>

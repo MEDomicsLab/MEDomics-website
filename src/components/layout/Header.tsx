@@ -10,6 +10,7 @@ import { links } from '@/content/links';
 import { href } from '@/lib/url';
 import { scrollToY } from '@/lib/lenis';
 import { Logo } from '@/components/brand/Logo';
+import { HoverArrow } from '@/components/ui/HoverArrow';
 import { GitHubMark } from '@/components/illustrations/GitHubMark';
 import { GitBookMark } from '@/components/illustrations/GitBookMark';
 import { PixelIcon } from '@/components/illustrations/pixel/PixelIcon';
@@ -99,6 +100,7 @@ const MARK: Record<Kind, string> = { section: '#', page: '→', external: '↗' 
 const PANEL_REM: Record<string, number> = { overview: 52, platform: 60, ecosystem: 52, resources: 54, more: 50 };
 
 function Mark({ kind, label, className = '' }: { kind: Kind; label: string; className?: string }) {
+  if (kind !== 'section') return <HoverArrow kind={kind} className={`text-[0.875rem] text-muted ${className}`} />;
   return (
     <span aria-hidden title={label} className={`font-pixel text-[0.875rem] leading-none text-muted ${className}`}>
       {MARK[kind]}
@@ -134,7 +136,7 @@ function MenuIntro({
           {legend.map((k) => (
             <li key={k} className="flex items-center gap-2">
               <span aria-hidden className="inline-flex w-4 justify-center font-pixel text-[0.875rem] text-fg">
-                {MARK[k]}
+                {k === 'section' ? MARK[k] : <HoverArrow kind={k} />}
               </span>
               {kinds[k]}
             </li>
@@ -537,8 +539,8 @@ export function Header({ dict }: { dict: Dict }) {
                 <p className="flex flex-wrap gap-x-4 gap-y-1 border-b border-guide px-5 py-3 text-[0.75rem] text-muted">
                   {(['section', 'page', 'external'] as const).map((k) => (
                     <span key={k} className="inline-flex items-center gap-1.5">
-                      <span aria-hidden className="font-pixel text-fg">
-                        {MARK[k]}
+                      <span aria-hidden className="inline-flex font-pixel text-fg">
+                        {k === 'section' ? MARK[k] : <HoverArrow kind={k} />}
                       </span>
                       {n.kinds[k]}
                     </span>
