@@ -61,6 +61,7 @@
 | Every outbound URL                    | [`src/content/links.ts`](src/content/links.ts)                          | One line per link: the docs domain, GitHub, Discord, YouTube, MEDomicsLab…                                                                                                                                                                 |
 | Releases (version, dates, installers) | [`src/content/releases.json`](src/content/releases.json)                | **Generated** by `npm run build` from the public GitHub Releases API. Never edit by hand. Validated by `npm run lint:releases`                                                                                                             |
 | Contributors (About page)             | [`src/content/contributors.json`](src/content/contributors.json)        | **Generated** by `npm run build` from the GitHub API (most commits first, profile names). Never edit by hand: adjust names or hide an account with `about.contributorOverrides` in `en/index.ts`. Validated by `npm run lint:contributors` |
+| Project progress (Ongoing page)       | [`src/content/progress.json`](src/content/progress.json)                | **Generated** by `npm run build` from the GitHub API (open and closed issues, merged pull requests, milestones). Never edit by hand. Validated by `npm run lint:progress`                                                                  |
 | Screenshots                           | [`src/content/images.json`](src/content/images.json) + `public/images/` | **Generated** by `npm run images` from the original captures (AVIF + WebP, title bars cropped, personal paths masked)                                                                                                                      |
 | Particle-fan labels                   | [`src/content/fans.ts`](src/content/fans.ts)                            | Only shipped inputs are solid; disabled modules appear as faint "ghosts"                                                                                                                                                                   |
 
@@ -89,7 +90,7 @@ On Windows Git Bash, prefix route arguments with `MSYS_NO_PATHCONV=1` so `/about
 
 ```bash
 npm run check        # typecheck, ESLint (0 warnings), Prettier, markdownlint, knip, unused assets,
-                     # production licences, releases.json and contributors.json schemas, unit tests of the scripts
+                     # production licences, releases.json, contributors.json and progress.json schemas, unit tests of the scripts
 npm run check:links  # after a build: every internal href/src/#fragment and sitemap URL resolves
 npm run size         # after a build: JS ≤ 300 KB and CSS ≤ 15 KB (brotli)
 npm run check:full   # all of the above + build + the Playwright suite
@@ -175,9 +176,9 @@ src/components/
   motion/      SmoothScroll (Lenis), RollingText, Reveals, DrawBox, Masks, TreePulses
   canvas/      FallingBlocks (hero board), ParticleFans (workflow)
   illustrations/  iso/ (isometric kit), pixel/ (bitmap icons), LogoMark, GitHubMark, PixelBoardStrip…
-  sections/    home/ (HeroLayers, PipelineScene, Workflow, Proof, ResourcesBento, Contribute, Explore, Faq, SocialStrip), ecosystem/ (Packages), download/, platform/, LegalPage
+  sections/    home/ (HeroLayers, PipelineScene, Workflow, Proof, ResourcesBento, Contribute, Explore, Faq, SocialStrip), ecosystem/ (Packages), download/, ongoing/ (ProgressStats), platform/, LegalPage
   ui/          Button (+ PixelFill), SmartLink, Shot (picture) + WindowFrame
-src/content/   en/ (all copy), links.ts, releases.json and contributors.json (+ _schemas/), images.json, fans.ts
+src/content/   en/ (all copy), links.ts, releases.json, contributors.json and progress.json (+ _schemas/), images.json, fans.ts
 src/lib/       url, fill, site (SEO), releases, iso projection, seeded RNG, motion gates, dissolve, lenis, gsap (lazy)
 scripts/       build helpers, check/ (custom quality gates), lib/ (+ __tests__/), serve.mjs
 e2e/           Playwright specs

@@ -1,0 +1,19 @@
+{
+  "fetchedAt": "2026-12-05T23:56:03.612Z",
+  "progress": {
+    "issues": {
+      "open": 122,
+      "closed": 244,
+      "enhancements": 15,
+      "bugs": 6
+    },
+    "pulls": {
+      "open": 2,
+      "merged": 175
+    },
+    "milestones": {
+      "reached": 9,
+      "active": 6
+    }
+  }
+}

@@ -6,6 +6,8 @@ import { Button } from '@/components/ui/Button';
 import { SmartLink } from '@/components/ui/SmartLink';
 import { GitHubMark } from '@/components/illustrations/GitHubMark';
 import { PixelIcon } from '@/components/illustrations/pixel/PixelIcon';
+import { PixelField } from '@/components/illustrations/PixelField';
+import { TiltGroup } from '@/components/motion/TiltGroup';
 import type { IconName } from '@/components/illustrations/pixel/icons';
 import { Packages } from '@/components/sections/ecosystem/Packages';
 
@@ -56,38 +58,55 @@ export default function EcosystemPage() {
 
       <Section id="plugins" label={pl.title.join(' ')}>
         <SplitHeader title={<Lines lines={pl.title} />} intro={pl.intro} />
-        <ul className="container-x mt-12 grid gap-6 lg:grid-cols-2">
-          {pl.items.map((it) => (
-            <li key={it.name} className="reveal flex flex-col border border-fg p-6 lg:p-8">
-              <div className="flex flex-wrap items-center gap-3">
-                <PixelIcon name={it.icon as IconName} size={24} />
-                <h3 className="text-h3">{it.name}</h3>
-                <span className={TAG}>{it.badge}</span>
-              </div>
-              <p className="mt-4 text-body">{it.text}</p>
-              <SmartLink href={it.paper.href} className="group mt-6 block border-t border-dashed border-guide pt-4">
-                <span className="block font-pixel text-[0.75rem] uppercase tracking-wider text-muted">{it.paper.label}</span>
-                <span className="mt-1.5 block">
-                  <span className="lines">{it.paper.title}</span> <span aria-hidden>↗</span>
-                </span>
-              </SmartLink>
-              <div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-2 pt-6">
-                <Button href={it.repo.href} icon={<GitHubMark size={13} />}>
-                  {it.repo.label}
-                </Button>
-                <span className="font-pixel text-[0.8125rem] text-muted">{it.repo.note}</span>
+        {/* TiltGroup: the open slot tilts under the cursor, like the cards on the About page */}
+        <TiltGroup className="container-x mt-12">
+          <ul className="grid gap-6 lg:grid-cols-2">
+            {pl.items.map((it) => (
+              <li key={it.name} className="reveal flex flex-col border border-fg p-6 lg:p-8">
+                <div className="flex flex-wrap items-center gap-3">
+                  <PixelIcon name={it.icon as IconName} size={24} />
+                  <h3 className="text-h3">{it.name}</h3>
+                  <span className={TAG}>{it.badge}</span>
+                </div>
+                <p className="mt-4 text-body">{it.text}</p>
+                <SmartLink href={it.paper.href} className="group mt-6 block border-t border-dashed border-guide pt-4">
+                  <span className="block font-pixel text-[0.75rem] uppercase tracking-wider text-muted">{it.paper.label}</span>
+                  <span className="mt-1.5 block">
+                    <span className="lines">{it.paper.title}</span> <span aria-hidden>↗</span>
+                  </span>
+                </SmartLink>
+                <div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-2 pt-6">
+                  <Button href={it.repo.href} icon={<GitHubMark size={13} />}>
+                    {it.repo.label}
+                  </Button>
+                  <span className="font-pixel text-[0.8125rem] text-muted">{it.repo.note}</span>
+                </div>
+              </li>
+            ))}
+            {/* the open slot, as on the About page's contributors list: a dashed rounded outline on the page's
+              own colour, with the footer's pixel field beside the text; the list is meant to grow.
+              The holder never moves (it is the hover target) and tilts its face (see TiltGroup). */}
+            <li className="reveal">
+              <div data-tilt className="h-full rounded-[12px]">
+                <div
+                  data-tilt-face
+                  className="flex h-full min-h-[4.5rem] overflow-hidden rounded-[12px] border border-dashed border-fg bg-bg"
+                >
+                  {/* the About tile mirrored: the field on the left (dense at the card's edge, thinning toward
+                      the text), in its own box holding whole squares only (none in the rounded corners);
+                      more rows than on About, since this slot can be as tall as a plugin card */}
+                  <PixelField seed={21} rows={32} side="left" roundLeft className="pointer-events-none min-w-0 flex-1 text-fg" />
+                  <div className="flex min-w-0 max-w-[22rem] flex-none basis-[60%] items-center p-5 pl-6">
+                    <div className="min-w-0">
+                      <h3 className="text-[1.0625rem]">{pl.next.title}</h3>
+                      <p className="font-code text-[0.75rem] text-muted">{pl.next.text}</p>
+                    </div>
+                  </div>
+                </div>
               </div>
             </li>
-          ))}
-          {/* an empty slot drawn in dashes: the list is meant to grow */}
-          <li className="flex flex-col justify-center border border-dashed border-guide p-6 text-muted lg:p-8">
-            <span aria-hidden className="font-pixel text-[1.5rem] leading-none text-fg">
-              +
-            </span>
-            <h3 className="mt-4 text-h4 text-fg">{pl.next.title}</h3>
-            <p className="mt-2 text-body">{pl.next.text}</p>
-          </li>
-        </ul>
+          </ul>
+        </TiltGroup>
       </Section>
 
       <Section id="tools" label={t.title}>

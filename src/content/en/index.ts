@@ -454,6 +454,64 @@ export const en = {
     primary: 'Read the contributing guide',
     standards: 'Coding standards',
     issues: 'Open issues',
+    /**
+     * The island beside the buttons: an outside contributor's route, one step at a time.
+     * Each step has a first line (a command to copy, a link, or a status) and a note under it.
+     */
+    route: {
+      label: 'Contributing from outside MEDomicsLab, step by step',
+      roledescription: 'carousel',
+      step: 'Step',
+      prev: 'Previous step',
+      next: 'Next step',
+      goTo: 'Step {n}: {title}',
+      status: 'Step {n} of {total}: {title}',
+      copy: 'Copy the command',
+      copied: 'Copied',
+      tip: 'Tip',
+      steps: [
+        {
+          icon: 'fork',
+          tone: 'blue',
+          title: 'Fork the repository',
+          code: 'gh repo fork MEDomicsLab/MEDomics --clone',
+          note: 'Clones your fork too, with the official repository as upstream.',
+        },
+        {
+          icon: 'branch',
+          tone: 'orange',
+          title: 'Create a branch',
+          code: 'git checkout -b feature/your-feature-name',
+          note: 'Work on your own branch, kept in sync with develop.',
+        },
+        {
+          icon: 'shield',
+          tone: 'yellow',
+          title: 'Make your changes',
+          // commits after the GitKraken template: a type(scope): summary line, then one bullet per change
+          code: 'git commit -m "feat(scope): summary" -m "- change"',
+          note: 'type(scope): summary, then one bullet per change.',
+          link: { label: 'Coding standards', href: links.codingStandards },
+        },
+        {
+          icon: 'pr',
+          tone: 'red',
+          title: 'Open a pull request',
+          code: 'gh pr create --base develop',
+          note: 'Request a reviewer:',
+          noteCode: 'gh pr edit --add-reviewer <login>',
+          tip: true,
+        },
+        {
+          icon: 'check',
+          tone: 'green',
+          title: 'Wait for approval',
+          status: 'Awaiting review',
+          link: { label: 'Open pull requests', href: links.pulls },
+          note: 'Answer reviews on the same branch until it is merged into develop.',
+        },
+      ],
+    },
   },
 
   explore: {
@@ -484,7 +542,7 @@ export const en = {
         text: 'Installers for Windows, Ubuntu and macOS, with system requirements and step-by-step installation.',
         highlights: ['Installers for your system', 'System requirements', 'Install and uninstall'],
         tone: 'green',
-        face: 'table',
+        face: 'download',
       },
       {
         path: 'ongoing',
@@ -492,7 +550,7 @@ export const en = {
         text: 'What the team is building next, from Remote MEDomics to the modules in progress, and the public project board.',
         highlights: ['Remote MEDomics', 'Modules in progress', 'Public project board'],
         tone: 'orange',
-        face: 'network',
+        face: 'build',
       },
       {
         path: 'about',
@@ -500,7 +558,7 @@ export const en = {
         text: 'The history of MEDomics, the team and partners who build and support it, and everyone who has contributed to it.',
         highlights: ['History', 'Team and partners', 'Contributors'],
         tone: 'red',
-        face: 'form',
+        face: 'team',
       },
     ],
   },
@@ -847,6 +905,19 @@ export const en = {
     intro:
       'MEDomics is under active development. This page gathers the features that are in progress, and the project board shows what the team is working on and its planning.',
     boardCta: 'Open the project board',
+    /**
+     * The progress cards under the title: counts from GitHub ({…} filled in by the page). The
+     * no-break spaces ( ) keep each count with its words when a narrow card wraps the line.
+     */
+    stats: {
+      label: 'Project progress',
+      source: 'From GitHub, as of {date}',
+      closed: { label: 'Closed issues', sub: 'of {total} opened' },
+      open: { label: 'Open issues', sub: '{enhancements} enhancements · {bugs} bugs' },
+      merged: { label: 'Merged PRs', sub: '{open} still open' },
+      milestones: { label: 'Milestones', sub: 'reached · {active} in progress' },
+      releases: { label: 'Releases', sub: 'latest {tag}' },
+    },
     remote: {
       title: 'Remote MEDomics',
       badge: 'In progress',

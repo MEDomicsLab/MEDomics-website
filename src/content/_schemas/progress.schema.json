@@ -1,0 +1,50 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "MEDomics project progress",
+  "description": "Written by scripts/fetch-progress.mjs from the public GitHub API of MEDomicsLab/MEDomics (issue searches and milestones). null when it has never been fetched.",
+  "type": "object",
+  "required": ["fetchedAt", "progress"],
+  "additionalProperties": false,
+  "definitions": {
+    "count": { "type": "integer", "minimum": 0 }
+  },
+  "properties": {
+    "fetchedAt": { "type": ["string", "null"], "format": "date-time" },
+    "progress": {
+      "type": ["object", "null"],
+      "required": ["issues", "pulls", "milestones"],
+      "additionalProperties": false,
+      "properties": {
+        "issues": {
+          "type": "object",
+          "required": ["open", "closed", "enhancements", "bugs"],
+          "additionalProperties": false,
+          "properties": {
+            "open": { "$ref": "#/definitions/count" },
+            "closed": { "$ref": "#/definitions/count" },
+            "enhancements": { "$ref": "#/definitions/count" },
+            "bugs": { "$ref": "#/definitions/count" }
+          }
+        },
+        "pulls": {
+          "type": "object",
+          "required": ["open", "merged"],
+          "additionalProperties": false,
+          "properties": {
+            "open": { "$ref": "#/definitions/count" },
+            "merged": { "$ref": "#/definitions/count" }
+          }
+        },
+        "milestones": {
+          "type": "object",
+          "required": ["reached", "active"],
+          "additionalProperties": false,
+          "properties": {
+            "reached": { "$ref": "#/definitions/count" },
+            "active": { "$ref": "#/definitions/count" }
+          }
+        }
+      }
+    }
+  }
+}

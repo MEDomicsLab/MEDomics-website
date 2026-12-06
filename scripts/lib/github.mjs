@@ -23,25 +23,29 @@ export function readJson(file) {
 
 /**
  * Writes `{ fetchedAt, [key]: items }`, unless the items are unchanged: local builds then keep the
- * working tree clean (fetchedAt only moves when the data does).
+ * working tree clean (fetchedAt only moves when the data does). `items` is a list, or one object.
  */
 export async function save(file, key, items) {
+  const what = Array.isArray(items) ? `${items.length} ${key}` : key;
   const previous = await readJson(file);
   if (previous && JSON.stringify(previous[key]) === JSON.stringify(items)) {
-    console.log(`[${key}] ${items.length} ${key}, unchanged`);
+    console.log(`[${key}] ${what}, unchanged`);
     return;
   }
   await writeFile(file, JSON.stringify({ fetchedAt: new Date().toISOString(), [key]: items }, null, 2) + '\n');
-  console.log(`[${key}] ${items.length} ${key} written`);
+  console.log(`[${key}] ${what} written`);
 }
 
-/** When the API cannot be reached: keep the committed copy, or write an empty one so the build still works. */
-export async function keep(file, key, err) {
+/**
+ * When the API cannot be reached: keep the committed copy, or write `empty` (an empty list unless
+ * given) so the build still works.
+ */
+export async function keep(file, key, err, empty = []) {
   try {
     await readFile(file);
     console.warn(`[${key}] fetch failed (${err.message}); keeping committed copy`);
   } catch {
-    await writeFile(file, JSON.stringify({ fetchedAt: null, [key]: [] }, null, 2) + '\n');
+    await writeFile(file, JSON.stringify({ fetchedAt: null, [key]: empty }, null, 2) + '\n');
     console.warn(`[${key}] fetch failed (${err.message}); wrote empty fallback`);
   }
 }

@@ -30,7 +30,7 @@ jobs:
           cache: npm
       - run: npm ci --no-audit --no-fund
       # typecheck, ESLint (0 warnings), Prettier, markdownlint, knip, unused assets,
-      # licences, releases.json schema, unit tests of the scripts
+      # licences, releases/contributors/progress schemas, unit tests of the scripts
       - run: npm run check
 
   build:

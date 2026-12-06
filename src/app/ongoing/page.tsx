@@ -8,10 +8,14 @@ import { Button, TertiaryLink } from '@/components/ui/Button';
 import { PixelIcon } from '@/components/illustrations/pixel/PixelIcon';
 import type { IconName } from '@/components/illustrations/pixel/icons';
 import { HospitalNet } from '@/components/illustrations/iso/Iso';
+import { ProgressStats } from '@/components/sections/ongoing/ProgressStats';
 
 export const metadata: Metadata = pageMeta('ongoing', en.ongoing.meta);
 
-/** Work in progress: Remote MEDomics (moved from Download), features on their way, and the public project board. */
+/**
+ * Work in progress: the project's progress from GitHub (under the title), Remote MEDomics (moved
+ * from Download), features on their way, and the public project board.
+ */
 export default function OngoingPage() {
   const d = en;
   const o = d.ongoing;
@@ -30,6 +34,7 @@ export default function OngoingPage() {
             </Button>
           </div>
         </SplitHeader>
+        <ProgressStats stats={o.stats} className="mt-14 lg:mt-20" />
       </Section>
 
       <Section tone="blue" id="remote" label={o.remote.title}>

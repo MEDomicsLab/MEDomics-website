@@ -6,6 +6,7 @@ import { GitHubMark } from '@/components/illustrations/GitHubMark';
 import { PixelIcon } from '@/components/illustrations/pixel/PixelIcon';
 import type { IconName } from '@/components/illustrations/pixel/icons';
 import { TreePulses } from '@/components/motion/TreePulses';
+import { TiltGroup } from '@/components/motion/TiltGroup';
 import { LogoMark } from '@/components/illustrations/LogoMark';
 import { cn } from '@/lib/cn';
 
@@ -55,14 +56,16 @@ export function Packages({ content: o }: { content: Content }) {
                       <PixelIcon name={p.icon as IconName} size={ICON} />
                       <h3 className="text-h3">{p.name}</h3>
                     </div>
-                    <div className="relative">
-                      <span
-                        aria-hidden
-                        className="hatch absolute inset-0 translate-x-[0.625rem] translate-y-[0.625rem] text-fg opacity-70"
-                      />
-                      {/* inverted palette: the one solid card in the tree */}
-                      <Card app={p} className="on-blue relative h-full bg-bg text-fg lg:px-5 lg:py-6" />
-                    </div>
+                    {/* the one solid card in the tree: blue, floating and tilting under the cursor like the
+                        contributor cards on the About page; the holder never moves (it is the hover target)
+                        and tilts its face (see TiltGroup) */}
+                    <TiltGroup>
+                      <div data-tilt className="h-full rounded-[12px]">
+                        <div data-tilt-face className="contrib-card on-blue h-full rounded-[12px] text-fg">
+                          <Card app={p} bare className="h-full lg:px-5 lg:py-6" />
+                        </div>
+                      </div>
+                    </TiltGroup>
                   </div>
 
                   {/* the daughter apps */}
@@ -100,10 +103,19 @@ export function Packages({ content: o }: { content: Content }) {
  */
 const CARD_BTN = 'w-32 max-w-full';
 
-/** A card's text, its optional pixel tag above it ("Core platform", "In progress"…), and its buttons. */
-function Card({ app, className }: { app: App; className?: string }) {
+/**
+ * A card's text, its optional pixel tag above it ("Core platform", "In progress"…), and its buttons.
+ * `bare`: no outline, for a card laid on a face that carries its own look.
+ */
+function Card({ app, className, bare = false }: { app: App; className?: string; bare?: boolean }) {
   return (
-    <div className={cn('flex min-w-0 flex-col gap-4 border border-fg p-4 sm:flex-row sm:items-center sm:justify-between', className)}>
+    <div
+      className={cn(
+        'flex min-w-0 flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between',
+        !bare && 'border border-fg',
+        className,
+      )}
+    >
       <div className="flex flex-col gap-3">
         {app.tag && (
           <span className="self-start border border-fg px-2 py-1 font-pixel text-[0.75rem] uppercase leading-none tracking-wider">
