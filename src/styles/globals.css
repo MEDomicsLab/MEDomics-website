@@ -1303,6 +1303,15 @@ html[data-theme='dark'] .ps {
   --cc-glow: #d96061;
   --foreground-muted: #eddfd6;
 }
+/* GitHub's merged purple (#8957e5), deepened so ivory text keeps 5:1 */
+.contrib-card[data-cc='purple'] {
+  --cc-base: #7246c4;
+  --cc-shade: #6a40b6;
+  --cc-core: #8251dc;
+  --cc-deep: #3b2566;
+  --cc-glow: #a77ef0;
+  --foreground-muted: #ebe3f5;
+}
 .contrib-card[data-cc='yellow'] {
   --cc-base: #c9a40a;
   --cc-shade: #be9a07;

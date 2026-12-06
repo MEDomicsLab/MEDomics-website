@@ -11,8 +11,8 @@ import { PixelIcon } from '@/components/illustrations/pixel/PixelIcon';
 import type { IconName } from '@/components/illustrations/pixel/icons';
 
 type Stat = {
-  /** the contributor cards' mesh in one of the molecule's accents (globals.css, data-cc) */
-  tone: 'green' | 'orange' | 'red' | 'blue' | 'yellow';
+  /** the contributor cards' mesh in one of the molecule's accents, or GitHub's merged purple (globals.css, data-cc) */
+  tone: 'green' | 'orange' | 'red' | 'purple' | 'blue' | 'yellow';
   icon: IconName;
   label: string;
   value: number;
@@ -43,8 +43,8 @@ function Bar({ share }: { share: number }) {
 /**
  * Project progress (Ongoing, under the title): five counts from GitHub, read at build time
  * (scripts/fetch-progress.mjs, src/lib/progress.ts; releases from releases.json). Each is a floating
- * card in the contributor cards' style, one accent each (green for what is done, red for open issues,
- * orange for pull requests), tilting under the cursor; its number rolls in like an
+ * card in the contributor cards' style, one accent each (green for what is done, orange for open issues,
+ * GitHub's merged purple for pull requests), tilting under the cursor; its number rolls in like an
  * odometer. Each card opens the matching list on GitHub. Left out when the counts were never fetched.
  * Desktop: one row of five; phones and tablets: two columns, the last card across both.
  */
@@ -64,7 +64,7 @@ export function ProgressStats({ stats, className }: { stats: Dict['ongoing']['st
       share: opened ? issues.closed / opened : undefined,
     },
     {
-      tone: 'red',
+      tone: 'orange',
       icon: 'issue',
       label: stats.open.label,
       value: issues.open,
@@ -72,7 +72,7 @@ export function ProgressStats({ stats, className }: { stats: Dict['ongoing']['st
       href: links.issues,
     },
     {
-      tone: 'orange',
+      tone: 'purple',
       icon: 'pr',
       label: stats.merged.label,
       value: pulls.merged,
