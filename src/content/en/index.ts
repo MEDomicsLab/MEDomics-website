@@ -680,7 +680,10 @@ export const en = {
         ],
       },
     ],
-    legal: ['© MEDomics contributors', 'Software licensed under GPL-3.0'],
+    legal: {
+      copyright: { before: '© ', label: 'MEDomicsLab', href: 'http://medomicslab.com/' },
+      license: 'Software licensed under GPL-3.0',
+    },
   },
 
   toast: {

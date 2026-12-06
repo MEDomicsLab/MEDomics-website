@@ -57,9 +57,13 @@ export function Footer({ dict }: { dict: Dict }) {
         </div>
 
         <div className="flex flex-col gap-1 border-t border-fg pt-2.5 text-[0.8125rem] sm:flex-row sm:justify-between sm:gap-6">
-          {f.legal.map((l) => (
-            <p key={l}>{l}</p>
-          ))}
+          <p>
+            {f.legal.copyright.before}
+            <SmartLink href={f.legal.copyright.href} className="underline underline-offset-2">
+              {f.legal.copyright.label}
+            </SmartLink>
+          </p>
+          <p>{f.legal.license}</p>
         </div>
       </div>
     </footer>

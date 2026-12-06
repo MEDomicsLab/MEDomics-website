@@ -1141,6 +1141,7 @@ html:not([data-preloader='on']) .preloader {
   container-type: inline-size;
   padding-top: 4rem;
   padding-bottom: 0.4rem;
+  pointer-events: none;
 }
 .ft-word > span {
   display: block;
