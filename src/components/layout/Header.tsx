@@ -11,6 +11,7 @@ import { href } from '@/lib/url';
 import { scrollToY } from '@/lib/lenis';
 import { Logo } from '@/components/brand/Logo';
 import { HoverArrow } from '@/components/ui/HoverArrow';
+import { toggleTheme, followSystemTheme } from '@/lib/theme';
 import { GitHubMark } from '@/components/illustrations/GitHubMark';
 import { GitBookMark } from '@/components/illustrations/GitBookMark';
 import { PixelIcon } from '@/components/illustrations/pixel/PixelIcon';
@@ -34,17 +35,6 @@ function Brand() {
       <span className="font-heading text-[1.3rem] leading-none tracking-[-0.03em]">MEDomics</span>
     </span>
   );
-}
-
-/** Flips data-theme and remembers it; the icon swap is pure CSS so it never mismatches hydration. */
-function toggleTheme() {
-  const html = document.documentElement;
-  const next = html.dataset.theme === 'dark' ? 'light' : 'dark';
-  html.dataset.theme = next;
-  try {
-    localStorage.setItem('md-theme', next);
-  } catch {}
-  window.dispatchEvent(new Event('md:theme'));
 }
 
 /** Header palette follows whatever section sits under its bottom edge (pin-proof hit test). */
@@ -240,6 +230,7 @@ export function Header({ dict }: { dict: Dict }) {
   const [rOffset, setROffset] = useState(0);
   const rRootRef = useRef<HTMLElement>(null);
   useNavSwap(ref, pathname, open);
+  useEffect(() => followSystemTheme(), []);
 
   // close the mobile sheet when the route changes (adjusting state during render, not in an effect)
   const [shownPath, setShownPath] = useState(pathname);

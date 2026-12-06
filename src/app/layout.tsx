@@ -34,8 +34,9 @@ export const viewport: Viewport = {
 };
 
 /**
- * Runs before paint: picks the theme (saved choice, else the system setting) and decides whether
- * the first-visit preloader plays (home page only, once per session, never with reduced motion).
+ * Runs before paint: picks the theme (a forced choice, else the system setting; see lib/theme.ts)
+ * and decides whether the first-visit preloader plays (home page only, once per session, never with
+ * reduced motion).
  */
 const PRELOADER_GATE = `(function(){var d=document.documentElement,t;try{t=localStorage.getItem('md-theme')}catch(e){}d.setAttribute('data-theme',t==='dark'||t==='light'?t:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');try{var home=location.pathname==='/';var seen=sessionStorage.getItem('md-pre');var rm=matchMedia('(prefers-reduced-motion: reduce)').matches;d.setAttribute('data-preloader',(home&&!seen&&!rm)?'on':'off');}catch(e){}})();`;
 
