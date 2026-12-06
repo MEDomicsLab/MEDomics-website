@@ -20,12 +20,12 @@ test.describe('desktop header', () => {
     await page.goto('/');
     await settle(page);
     const targets = new Set<string>();
-    for (const name of ['Overview', 'Platform', 'Ecosystem', 'More']) {
+    for (const name of ['Platform', 'Ecosystem', 'More']) {
       await header(page).getByRole('button', { name }).click();
       for (const h of await page.locator('.nm-viewport a').evaluateAll((as) => as.map((a) => a.getAttribute('href')!))) targets.add(h);
       await page.keyboard.press('Escape');
     }
-    expect(targets.size).toBeGreaterThan(20);
+    expect(targets.size).toBeGreaterThan(15);
     for (const t of targets) {
       const [path, hash] = t.split('#');
       await page.goto(path);
@@ -46,17 +46,17 @@ test.describe('desktop header', () => {
     }
   });
 
-  test('a #hash link from another page lands on its home section', async ({ page }) => {
+  test('a #hash link from another page lands on its section', async ({ page }) => {
     await page.goto('/about/');
     await settle(page);
-    await header(page).getByRole('button', { name: 'Overview' }).click();
+    await header(page).getByRole('button', { name: 'Platform' }).click();
     await page
       .locator('.nm-viewport')
-      .getByRole('link', { name: /^Contribute/ })
+      .getByRole('link', { name: /^Guardrails/ })
       .click();
-    await expect(page).toHaveURL(/^https?:\/\/[^/]+\/#contribute$/);
+    await expect(page).toHaveURL(/\/platform\/#guardrails$/);
     await expect
-      .poll(() => page.evaluate(() => Math.round(document.getElementById('contribute')!.getBoundingClientRect().top)), { timeout: 8_000 })
+      .poll(() => page.evaluate(() => Math.round(document.getElementById('guardrails')!.getBoundingClientRect().top)), { timeout: 8_000 })
       .toBeLessThan(120);
   });
 
@@ -76,17 +76,20 @@ test.describe('desktop header', () => {
       .toBeLessThan(120);
   });
 
-  test('the Layers entry lands on the layers of the pinned scene, from any page', async ({ page }) => {
-    for (const path of ['/', '/about/']) {
-      await page.goto(path);
-      await settle(page);
-      await header(page).getByRole('button', { name: 'Overview' }).click();
-      await page
-        .locator('.nm-viewport')
-        .getByRole('link', { name: /^Layers/ })
-        .click();
-      await expect.poll(() => page.locator('.hl').getAttribute('data-in'), { timeout: 10_000 }).toBe('true');
-    }
+  test('the home page table of contents follows the scroll and leads to each section', async ({ page }) => {
+    await page.goto('/');
+    await settle(page);
+    const toc = page.getByRole('navigation', { name: 'Home page sections' });
+    await expect(page.locator('.hl')).toHaveClass(/is-pinned/);
+    await toc.hover();
+    await toc.getByRole('link', { name: 'Layers' }).click();
+    await expect.poll(() => page.locator('.hl').getAttribute('data-in'), { timeout: 10_000 }).toBe('true');
+    await toc.hover();
+    await toc.getByRole('link', { name: 'FAQ' }).click();
+    await expect
+      .poll(() => page.evaluate(() => Math.round(document.getElementById('faq')!.getBoundingClientRect().top)), { timeout: 8_000 })
+      .toBeLessThan(120);
+    await expect(toc.getByRole('link', { name: 'FAQ' })).toHaveAttribute('aria-current', 'location');
   });
 
   test('header links navigate and the new page opens at the top', async ({ page }) => {

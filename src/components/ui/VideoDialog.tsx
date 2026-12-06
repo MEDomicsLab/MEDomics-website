@@ -9,10 +9,9 @@ import { YouTubeEmbed } from './YouTubeEmbed';
 
 /**
  * The video in a viewer over the page. The player exists only while the viewer is open (nothing
- * loads from YouTube before that) and waits for the reader to press play. Controlled, so any
- * trigger can open it, including one inside a menu that closes as the viewer opens.
+ * loads from YouTube before that) and waits for the reader to press play.
  */
-export function VideoViewer({
+function VideoViewer({
   open,
   onOpenChange,
   title,

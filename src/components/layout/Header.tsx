@@ -18,7 +18,6 @@ import { PixelIcon } from '@/components/illustrations/pixel/PixelIcon';
 import type { IconName } from '@/components/illustrations/pixel/icons';
 import { PixelMosaic } from '@/components/illustrations/PixelMosaic';
 import { PixelFill } from '@/components/ui/PixelFill';
-import { VideoViewer } from '@/components/ui/VideoDialog';
 
 function Chevron() {
   return (
@@ -126,7 +125,7 @@ type Kind = 'section' | 'page' | 'external';
 const MARK: Record<Kind, string> = { section: '#', page: '→', external: '↗' };
 
 /** Panel widths in rem, so each panel can be kept inside the viewport before it renders. */
-const PANEL_REM: Record<string, number> = { overview: 52, platform: 60, ecosystem: 52, resources: 54, more: 50 };
+const PANEL_REM: Record<string, number> = { platform: 60, ecosystem: 52, resources: 54, more: 50 };
 
 function Mark({ kind, label, className = '' }: { kind: Kind; label: string; className?: string }) {
   if (kind !== 'section') return <HoverArrow kind={kind} className={`text-[0.875rem] text-muted ${className}`} />;
@@ -210,33 +209,6 @@ function MenuLink({ e, dict, compact = false }: { e: Entry; dict: Dict; compact?
   );
 }
 
-/**
- * A small banner for the intro video, drawn in Figma ("Website banners" page) and exported as a PNG.
- * It is a self-contained blue card, so it reads on the ivory, blue and navy menu backgrounds alike.
- */
-function VideoBanner({ label, title, onOpen }: { label: string; title: string; onOpen: () => void }) {
-  return (
-    <button
-      type="button"
-      onClick={onOpen}
-      aria-label={`${label}: ${title}`}
-      className="mt-6 block w-full outline-offset-2 outline-fg transition-transform duration-200 hover:-translate-y-0.5 hover:outline focus-visible:outline motion-reduce:transition-none motion-reduce:hover:translate-y-0"
-    >
-      <picture>
-        <img
-          src="/images/nav/intro-video-banner@2x.png"
-          srcSet="/images/nav/intro-video-banner@2x.png 2x, /images/nav/intro-video-banner@3x.png 3x"
-          alt=""
-          width={224}
-          height={96}
-          decoding="async"
-          className="block h-auto w-full"
-        />
-      </picture>
-    </button>
-  );
-}
-
 /** Two-column list of entries separated by dashed hairlines. */
 function EntryGrid({ entries, dict }: { entries: Entry[]; dict: Dict }) {
   const rows = Math.ceil(entries.length / 2);
@@ -261,7 +233,6 @@ export function Header({ dict }: { dict: Dict }) {
   const rootRef = useRef<HTMLElement>(null);
   const [open, setOpen] = useState(false);
   const [menu, setMenu] = useState('');
-  const [video, setVideo] = useState(false);
   const [offset, setOffset] = useState(0);
   const listRef = useRef<HTMLUListElement>(null);
   // Resources sits on the right, in a menu of its own
@@ -305,12 +276,6 @@ export function Header({ dict }: { dict: Dict }) {
   const on = (path: string) => pathname.replace(/\/$/, '') === href(path).replace(/\/$/, '');
 
   /* Every destination, once: the desktop menus and the phone sheet are both built from these. */
-  const overview: Entry[] = n.overviewItems.map((it) => ({
-    kind: 'section',
-    title: it.title,
-    text: it.text,
-    to: href(`#${it.anchor}`),
-  }));
   const platform: Entry[] = [
     {
       kind: 'page',
@@ -376,34 +341,6 @@ export function Header({ dict }: { dict: Dict }) {
 
         <NavigationMenu.Root ref={rootRef} value={menu} onValueChange={onMenuChange} className="relative hidden lg:flex" delayDuration={80}>
           <NavigationMenu.List ref={listRef} className="flex h-full">
-            <NavigationMenu.Item value="overview">
-              <NavigationMenu.Trigger data-menu="overview" className={`${cell} group gap-[0.5rem]`}>
-                <span className="lines">{n.overview}</span>
-                <Chevron />
-              </NavigationMenu.Trigger>
-              <NavigationMenu.Content className="nm-content w-[52rem] max-w-[100vw]">
-                <div className="grid grid-cols-[17rem_1fr]">
-                  {/* the intro video banner sits at the bottom, in place of the pixel mosaic */}
-                  <MenuIntro
-                    {...n.overviewIntro}
-                    kinds={n.kinds}
-                    seed={5}
-                    legend={['section']}
-                    footer={
-                      <VideoBanner
-                        {...n.videoBanner}
-                        onOpen={() => {
-                          setMenu('');
-                          setVideo(true);
-                        }}
-                      />
-                    }
-                  />
-                  <EntryGrid entries={overview} dict={dict} />
-                </div>
-              </NavigationMenu.Content>
-            </NavigationMenu.Item>
-
             <NavigationMenu.Item value="platform">
               <NavigationMenu.Trigger data-menu="platform" className={`${cell} group gap-[0.5rem]`}>
                 <span className="lines">{n.platform}</span>
@@ -573,7 +510,6 @@ export function Header({ dict }: { dict: Dict }) {
                 </p>
                 <Accordion.Root type="single" collapsible>
                   {[
-                    { key: 'overview', label: n.overview, items: overview },
                     { key: 'platform', label: n.platform, items: platform },
                     { key: 'ecosystem', label: n.ecosystem, items: ecosystem },
                     { key: 'resources', label: n.resources, items: resources },
@@ -622,8 +558,8 @@ export function Header({ dict }: { dict: Dict }) {
                     key={r.label}
                     href={r.to}
                     className="sheet-row flex items-center justify-between border-b border-guide px-5 py-4 text-[15px]"
-                    // after the 4 menu groups and one group per page
-                    style={{ '--i': i + 4 + pages.length } as CSSProperties}
+                    // after the 3 menu groups and one group per page
+                    style={{ '--i': i + 3 + pages.length } as CSSProperties}
                     {...(r.kind === 'external' ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
                   >
                     <span>
@@ -633,7 +569,7 @@ export function Header({ dict }: { dict: Dict }) {
                     <Mark kind={r.kind} label={n.kinds[r.kind]} />
                   </a>
                 ))}
-                <div className="mt-auto p-5 sheet-row" style={{ '--i': 6 + pages.length } as CSSProperties}>
+                <div className="mt-auto p-5 sheet-row" style={{ '--i': 5 + pages.length } as CSSProperties}>
                   <Link href={href('download')} className="btn w-full">
                     <span className="btn-label">{n.download}</span>
                   </Link>
@@ -643,8 +579,6 @@ export function Header({ dict }: { dict: Dict }) {
           </Dialog.Portal>
         </Dialog.Root>
       </div>
-      {/* outside the menu, which closes as the viewer opens */}
-      <VideoViewer open={video} onOpenChange={setVideo} title={dict.video.title} close={dict.video.close} src={links.introVideoEmbed} />
     </header>
   );
 }
