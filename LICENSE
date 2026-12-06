@@ -24,8 +24,8 @@ SOFTWARE.
 
 Design credit
 
-The visual design of this website is recreated from nualt.fr
-(https://nualt.fr/). That design remains the work of its authors and is not
-covered by the MIT License above; it keeps its own terms. The MIT License
-applies only to the source code written for this site. See the Design Credit
-section of README.md.
+The visual design of this website is inspired by nualt.fr (https://nualt.fr/).
+It does not reproduce that design identically and does not reuse its source
+code: the source code in this repository was written for this site, and only
+that code is covered by the MIT License above. MEDomics and MEDomicsLab are
+not affiliated with nualt.fr. See the Design Credit section of README.md.
