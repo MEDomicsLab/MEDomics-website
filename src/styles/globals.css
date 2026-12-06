@@ -1312,14 +1312,14 @@ html[data-theme='dark'] .ps {
   --cc-glow: #a77ef0;
   --foreground-muted: #ebe3f5;
 }
+/* a deep gold, so the ivory text keeps 4.5:1 like the other cards */
 .contrib-card[data-cc='yellow'] {
-  --cc-base: #c9a40a;
-  --cc-shade: #be9a07;
-  --cc-core: #d8b422;
-  --cc-deep: #a68604;
-  --cc-glow: #f3d75a;
-  --foreground: var(--navy);
-  --foreground-muted: #313627;
+  --cc-base: #7f6000;
+  --cc-shade: #755800;
+  --cc-core: #8c6a00;
+  --cc-deep: #4a3800;
+  --cc-glow: #d3a82c;
+  --foreground-muted: #f1e8c9;
 }
 
 /* Tilt on hover (TiltGroup): the hovered card lightens a touch, as in the reference */
