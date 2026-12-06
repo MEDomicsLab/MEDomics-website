@@ -905,6 +905,19 @@ export const en = {
     intro:
       'MEDomics is under active development. This page gathers the features that are in progress, and the project board shows what the team is working on and its planning.',
     boardCta: 'Open the project board',
+    /**
+     * The progress cards under the title: counts from GitHub ({…} filled in by the page). The
+     * no-break spaces ( ) keep each count with its words when a narrow card wraps the line.
+     */
+    stats: {
+      label: 'Project progress',
+      source: 'From GitHub, as of {date}',
+      closed: { label: 'Closed issues', sub: 'of {total} opened' },
+      open: { label: 'Open issues', sub: '{enhancements} enhancements · {bugs} bugs' },
+      merged: { label: 'Merged PRs', sub: '{open} still open' },
+      milestones: { label: 'Milestones', sub: 'reached · {active} in progress' },
+      releases: { label: 'Releases', sub: 'latest {tag}' },
+    },
     remote: {
       title: 'Remote MEDomics',
       badge: 'In progress',

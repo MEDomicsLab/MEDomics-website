@@ -33,6 +33,10 @@ export const links = {
   releases: `${GH}/releases`,
   issues: `${GH}/issues`,
   pulls: `${GH}/pulls`,
+  /** Filtered lists behind the Ongoing page's progress cards. */
+  issuesClosed: `${GH}/issues?q=is%3Aissue%20is%3Aclosed`,
+  pullsMerged: `${GH}/pulls?q=is%3Apr%20is%3Amerged`,
+  milestones: `${GH}/milestones?state=closed`,
   discussions: `${GH}/discussions`,
   license: `${GH}/blob/main/LICENSE`,
   discord: 'https://discord.com/invite/ZbaGj8E6mP',

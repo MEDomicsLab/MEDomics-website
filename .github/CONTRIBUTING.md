@@ -85,7 +85,7 @@ Commits inside your branch can be named freely, since they are squashed, but des
 
 ## <img src="../docs/assets/icons/flask.svg" width="28" alt="" align="absmiddle"> What a change must keep true
 
-- **Content goes in `src/content/`**, not in components: copy in `en/index.ts`, links in `links.ts`. Never edit the generated `releases.json`, `contributors.json` or `images.json` by hand.
+- **Content goes in `src/content/`**, not in components: copy in `en/index.ts`, links in `links.ts`. Never edit the generated `releases.json`, `contributors.json`, `progress.json` or `images.json` by hand.
 - **No promise the app does not keep.** Do not advertise disabled modules (extraction, MEDprofiles) as available.
 - **Accessibility**: every page passes axe with no serious or critical violation, interactive elements are reachable by keyboard with a visible focus ring, and decorative graphics are `aria-hidden`.
 - **Motion has a fallback**: anything that moves respects `prefers-reduced-motion` and shows a static final state. Heavy effects stay behind the desktop gate in `src/lib/motion.ts`.

@@ -1276,6 +1276,43 @@ html[data-theme='dark'] .ps {
   transition: filter 0.25s var(--ease);
 }
 
+/* The same mesh in the molecule's accents (Ongoing, project progress), each darkened with navy so
+   ivory text keeps ≥ 5.7:1 on the base and ≥ 4.4:1 on the light core; the muted line ≥ 4.9:1. Yellow
+   is too light for ivory: navy ink instead (≥ 5:1). Blue keeps the default above. */
+.contrib-card[data-cc='green'] {
+  --cc-base: #20693b;
+  --cc-shade: #1d5f39;
+  --cc-core: #257c3e;
+  --cc-deep: #184a36;
+  --cc-glow: #58b169;
+  --foreground-muted: #dfe4d7;
+}
+.contrib-card[data-cc='orange'] {
+  --cc-base: #9c4424;
+  --cc-shade: #8b3f25;
+  --cc-core: #ba4d22;
+  --cc-deep: #583029;
+  --cc-glow: #e6794c;
+  --foreground-muted: #ebe1d4;
+}
+.contrib-card[data-cc='red'] {
+  --cc-base: #a93238;
+  --cc-shade: #993037;
+  --cc-core: #c43639;
+  --cc-deep: #522532;
+  --cc-glow: #d96061;
+  --foreground-muted: #eddfd6;
+}
+.contrib-card[data-cc='yellow'] {
+  --cc-base: #c9a40a;
+  --cc-shade: #be9a07;
+  --cc-core: #d8b422;
+  --cc-deep: #a68604;
+  --cc-glow: #f3d75a;
+  --foreground: var(--navy);
+  --foreground-muted: #313627;
+}
+
 /* Tilt on hover (TiltGroup): the hovered card lightens a touch, as in the reference */
 [data-tilting] > [data-tilt-face] {
   filter: brightness(1.02);
