@@ -229,6 +229,6 @@ MEDomics and MEDomicsLab are not affiliated with nualt.fr, and this recreation d
 
 ## <a id="license"></a><img src="docs/assets/icons/scale.svg" width="32" alt="" /> License
 
-The website's code is released under the [MIT License](LICENSE). The fonts keep their own licences (see [`src/fonts/licenses`](src/fonts/licenses)), and the MEDomics name, logo and application screenshots belong to the MEDomics project. The MEDomics application itself is licensed under GPL-3.0 in [its own repository](https://github.com/MEDomicsLab/MEDomics).
+The website's code is released under the [MIT License](LICENSE). The fonts keep their own licences and are not covered by the MIT License: Geist Pixel and Geist Mono under the OFL (see [`src/fonts/licenses`](src/fonts/licenses)). The MEDomics name, logo and application screenshots belong to the MEDomics project. The MEDomics application itself is licensed under GPL-3.0 in [its own repository](https://github.com/MEDomicsLab/MEDomics).
 
 Developed and maintained by [MEDomicsLab](https://www.medomicslab.com/).

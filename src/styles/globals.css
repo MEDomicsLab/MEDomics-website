@@ -104,8 +104,8 @@ html[data-theme='dark'] .theme-sun {
   --color-ivory: var(--ivory);
   --color-raised: var(--raised);
 
-  --font-heading: var(--font-heading-face), 'General Sans', Manrope, Arial, sans-serif;
-  --font-body: var(--font-body-face), Inter, Arial, sans-serif;
+  --font-heading: var(--font-sans-face), 'PPnMTL', 'Helvetica Neue', Arial, sans-serif;
+  --font-body: var(--font-sans-face), 'PPnMTL', 'Helvetica Neue', Arial, sans-serif;
   --font-pixel: var(--font-pixel-face), 'Geist Pixel', ui-monospace, monospace;
   --font-code: var(--font-code-face), 'Geist Mono', ui-monospace, monospace;
 
@@ -159,7 +159,7 @@ html[data-theme='dark'] .theme-sun {
   h4 {
     font-family: var(--font-heading);
     font-weight: 400;
-    font-feature-settings: 'ss01';
+    letter-spacing: -0.025em;
   }
   ::selection {
     background: var(--foreground);

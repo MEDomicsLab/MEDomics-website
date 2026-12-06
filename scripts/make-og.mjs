@@ -21,13 +21,13 @@ for (let x = 0; x < 40; x++) {
 }
 
 const html = `<!doctype html><html><head><style>
-@font-face{font-family:H;src:url(${font('GeneralSans-Regular.woff2')})}
-@font-face{font-family:B;src:url(${font('Inter-latin.woff2')})}
+@font-face{font-family:H;src:url(${font('PPnMTL-Regular.woff2')})}
+@font-face{font-family:B;src:url(${font('PPnMTL-Regular.woff2')})}
 @font-face{font-family:P;src:url(${font('GeistPixel-Square.woff2')})}
 *{margin:0;box-sizing:border-box}
 body{width:1200px;height:630px;background:#F4F2E8;color:#0755B5;font-family:B;position:relative;overflow:hidden}
 .top{position:absolute;inset:0 0 auto 0;height:56px;border-bottom:1px solid rgba(7,85,181,.4);display:flex;align-items:center;padding:0 40px;gap:12px;font-family:H;font-size:24px}
-h1{position:absolute;left:40px;top:120px;font-family:H;font-weight:400;font-size:84px;line-height:1.02;letter-spacing:-.01em}
+h1{position:absolute;left:40px;top:120px;font-family:H;font-weight:400;font-size:84px;line-height:1.02;letter-spacing:-.03em}
 p{position:absolute;right:40px;top:132px;width:330px;font-size:20px;line-height:1.5}
 .tag{position:absolute;right:40px;top:300px;font-family:P;font-size:20px;border:1px solid #0755B5;padding:6px 10px}
 .board{position:absolute;left:0;right:0;bottom:0;height:200px;background:#0755B5}
