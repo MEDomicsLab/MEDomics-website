@@ -125,7 +125,7 @@ type Kind = 'section' | 'page' | 'external';
 const MARK: Record<Kind, string> = { section: '#', page: '→', external: '↗' };
 
 /** Panel widths in rem, so each panel can be kept inside the viewport before it renders. */
-const PANEL_REM: Record<string, number> = { platform: 60, ecosystem: 60, resources: 54, more: 50 };
+const PANEL_REM: Record<string, number> = { platform: 60, ecosystem: 60, resources: 54 };
 
 function Mark({ kind, label, className = '' }: { kind: Kind; label: string; className?: string }) {
   if (kind !== 'section') return <HoverArrow kind={kind} className={`text-[0.875rem] text-muted ${className}`} />;
@@ -180,14 +180,14 @@ function MenuIntro({
 type Entry = { kind: Kind; title: string; text?: string; to: string; icon?: string; current?: boolean };
 
 /** One menu link: icon (optional), title and line of text, then the destination marker. */
-function MenuLink({ e, dict, compact = false }: { e: Entry; dict: Dict; compact?: boolean }) {
+function MenuLink({ e, dict }: { e: Entry; dict: Dict }) {
   const external = e.kind === 'external';
-  const cls = `group flex h-full items-start gap-4 ${compact ? 'px-5 py-3' : 'px-5 py-4'} hover:bg-[color-mix(in_srgb,var(--foreground)_5%,transparent)]`;
+  const cls = `group flex h-full items-start gap-4 px-5 py-4 hover:bg-[color-mix(in_srgb,var(--foreground)_5%,transparent)]`;
   const inner = (
     <>
       {e.icon && <PixelIcon name={e.icon as IconName} size={22} className="mt-0.5 flex-none" />}
       <span className="min-w-0 flex-1">
-        <span className={`lines font-heading ${compact ? 'text-[1rem]' : 'text-[1.0625rem]'}`}>{e.title}</span>
+        <span className="lines font-heading text-[1.0625rem]">{e.title}</span>
         {e.text && <span className="mt-1 block text-[0.8125rem] text-muted">{e.text}</span>}
       </span>
       <Mark kind={e.kind} label={dict.nav.kinds[e.kind]} className="mt-1" />
@@ -307,13 +307,13 @@ export function Header({ dict }: { dict: Dict }) {
     to: it.href,
     icon: it.icon,
   }));
-  const pages = n.morePages.map((pg) => ({
-    path: pg.path,
-    page: { kind: 'page' as const, title: pg.title, to: href(pg.path), current: on(pg.path) },
-    sections: pg.sections.map((sec) => ({ kind: 'section' as const, title: sec.title, to: href(`${pg.path}#${sec.anchor}`) })),
-  }));
-  // About has its own link in the bar, before More; the phone sheet still lists every page
-  const morePanel = pages.filter((pg) => pg.path !== 'about');
+  // Download is the button at the end of the bar (and of the phone sheet), so it is no group of its own
+  const pageGroups = n.pages
+    .filter((pg) => pg.path !== 'download')
+    .map((pg) => ({
+      page: { kind: 'page' as const, title: pg.title, to: href(pg.path), current: on(pg.path) },
+      sections: pg.sections.map((sec) => ({ kind: 'section' as const, title: sec.title, to: href(`${pg.path}#${sec.anchor}`) })),
+    }));
 
   // rem: the header grows with the fluid root size like the rest of the page
   const cell = 'nav-cell flex h-full items-center border-r border-guide px-[0.8rem] text-[0.875rem] xl:px-[1.1rem] xl:text-[0.9375rem]';
@@ -378,39 +378,20 @@ export function Header({ dict }: { dict: Dict }) {
             </NavigationMenu.Item>
 
             <NavigationMenu.Item>
+              <NavigationMenu.Link asChild active={on('ongoing')}>
+                <Link href={href('ongoing')} className={`${cell} group gap-[0.55rem]`} aria-current={on('ongoing') ? 'page' : undefined}>
+                  <span className="lines">{n.ongoing}</span>
+                  <span className="live-dot" aria-hidden />
+                  <span className="sr-only">, {n.ongoingLive}</span>
+                </Link>
+              </NavigationMenu.Link>
+            </NavigationMenu.Item>
+            <NavigationMenu.Item>
               <NavigationMenu.Link asChild active={on('about')}>
                 <Link href={href('about')} className={`${cell} group`} aria-current={on('about') ? 'page' : undefined}>
                   <span className="lines">{n.about}</span>
                 </Link>
               </NavigationMenu.Link>
-            </NavigationMenu.Item>
-
-            <NavigationMenu.Item value="more">
-              <NavigationMenu.Trigger data-menu="more" className={`${cell} group gap-[0.5rem]`}>
-                <span className="lines">{n.more}</span>
-                <Chevron />
-              </NavigationMenu.Trigger>
-              <NavigationMenu.Content className="nm-content w-[50rem] max-w-[100vw]">
-                <div className="grid grid-cols-[17rem_1fr]">
-                  <MenuIntro {...n.moreIntro} kinds={n.kinds} seed={13} legend={['page', 'section']} />
-                  <div className="grid" style={{ gridTemplateColumns: `repeat(${morePanel.length}, minmax(0, 1fr))` }}>
-                    {morePanel.map((pg, i) => (
-                      <div key={pg.page.title} className={i < morePanel.length - 1 ? 'border-r border-dashed border-guide' : ''}>
-                        <div className="border-b border-dashed border-guide">
-                          <MenuLink e={pg.page} dict={dict} />
-                        </div>
-                        <ul className="py-2">
-                          {pg.sections.map((e) => (
-                            <li key={e.title}>
-                              <MenuLink e={e} dict={dict} compact />
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </NavigationMenu.Content>
             </NavigationMenu.Item>
           </NavigationMenu.List>
 
@@ -517,8 +498,8 @@ export function Header({ dict }: { dict: Dict }) {
                   {[
                     { key: 'platform', label: n.platform, items: platform },
                     { key: 'ecosystem', label: n.ecosystem, items: ecosystem },
+                    ...pageGroups.map((pg) => ({ key: pg.page.to, label: pg.page.title, items: [pg.page, ...pg.sections] as Entry[] })),
                     { key: 'resources', label: n.resources, items: resources },
-                    ...pages.map((pg) => ({ key: pg.page.to, label: pg.page.title, items: [pg.page, ...pg.sections] as Entry[] })),
                   ].map((g, gi) => (
                     <Accordion.Item
                       key={g.key}
@@ -564,7 +545,7 @@ export function Header({ dict }: { dict: Dict }) {
                     href={r.to}
                     className="sheet-row flex items-center justify-between border-b border-guide px-5 py-4 text-[15px]"
                     // after the 3 menu groups and one group per page
-                    style={{ '--i': i + 3 + pages.length } as CSSProperties}
+                    style={{ '--i': i + 3 + pageGroups.length } as CSSProperties}
                     {...(r.kind === 'external' ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
                   >
                     <span>
@@ -574,7 +555,7 @@ export function Header({ dict }: { dict: Dict }) {
                     <Mark kind={r.kind} label={n.kinds[r.kind]} />
                   </a>
                 ))}
-                <div className="mt-auto p-5 sheet-row" style={{ '--i': 5 + pages.length } as CSSProperties}>
+                <div className="mt-auto p-5 sheet-row" style={{ '--i': 5 + pageGroups.length } as CSSProperties}>
                   <Link href={href('download')} className="btn w-full">
                     <span className="btn-label">{n.download}</span>
                   </Link>

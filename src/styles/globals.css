@@ -406,6 +406,38 @@ html[data-nav-instant] .nav-surface * {
   transition: none !important;
 }
 
+.live-dot {
+  position: relative;
+  width: 6px;
+  height: 6px;
+  flex: none;
+  background: var(--acc-green);
+}
+.live-dot::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--acc-green);
+  animation: live-ring 2.4s var(--ease-out-expo) infinite;
+}
+@keyframes live-ring {
+  0% {
+    opacity: 0.55;
+    scale: 1;
+  }
+  70%,
+  100% {
+    opacity: 0;
+    scale: 2.6;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .live-dot::after {
+    animation: none;
+    opacity: 0;
+  }
+}
+
 .nav-bar .nav-cell {
   position: relative;
 }

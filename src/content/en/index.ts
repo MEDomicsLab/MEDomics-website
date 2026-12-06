@@ -55,12 +55,7 @@ export const en = {
       { title: 'Release notes', text: 'What changed in each version.', icon: 'download', href: links.releases },
       { title: 'Project board', text: 'What we are working on, and the plan.', icon: 'nodes', href: links.projectBoard },
     ],
-    more: 'More',
-    moreIntro: {
-      title: 'Other pages',
-      text: 'Installers and work in progress.',
-    },
-    morePages: [
+    pages: [
       {
         title: 'Download',
         path: 'download',
@@ -101,6 +96,8 @@ export const en = {
       { title: 'External tools', text: 'Superset, PyCaret and more.', anchor: 'tools' },
     ],
     docs: 'Documentation',
+    ongoing: 'Ongoing',
+    ongoingLive: 'work in progress',
     about: 'About',
     download: 'Download',
     github: 'GitHub',

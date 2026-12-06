@@ -20,12 +20,12 @@ test.describe('desktop header', () => {
     await page.goto('/');
     await settle(page);
     const targets = new Set<string>();
-    for (const name of ['Platform', 'Ecosystem', 'More']) {
+    for (const name of ['Platform', 'Ecosystem']) {
       await header(page).getByRole('button', { name }).click();
       for (const h of await page.locator('.nm-viewport a').evaluateAll((as) => as.map((a) => a.getAttribute('href')!))) targets.add(h);
       await page.keyboard.press('Escape');
     }
-    expect(targets.size).toBeGreaterThan(15);
+    expect(targets.size).toBeGreaterThan(10);
     for (const t of targets) {
       const [path, hash] = t.split('#');
       await page.goto(path);
@@ -96,13 +96,15 @@ test.describe('desktop header', () => {
     await page.goto('/platform/');
     await settle(page);
     await scrollToY(page, 1500);
-    await header(page).getByRole('button', { name: 'More' }).click();
     await header(page).getByRole('link', { name: 'About', exact: true }).click();
     await expect(page).toHaveURL(/\/about\/$/);
     await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
-    await header(page).getByRole('button', { name: 'More' }).click();
     await expect(header(page).getByRole('link', { name: 'About', exact: true })).toHaveAttribute('aria-current', 'page');
-    await page.keyboard.press('Escape');
+
+    await header(page)
+      .getByRole('link', { name: /^Ongoing/ })
+      .click();
+    await expect(page).toHaveURL(/\/ongoing\/$/);
 
     await header(page).locator('a.nav-cta').click();
     await expect(page).toHaveURL(/\/download\/$/);
