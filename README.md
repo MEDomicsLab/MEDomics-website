@@ -8,9 +8,6 @@
 
 <p align="center"><strong>The official website of MEDomics, the open-source platform for medical machine learning, from heterogeneous patient data to validated, explainable models.</strong></p>
 
-> [!IMPORTANT]
-> **Design credit:** this website's design is inspired by [nualt.fr](https://nualt.fr/). It is not a copy of it and reuses none of its source code. Details in [Design credit](#design-credit).
-
 <p align="center">
   <img src="https://img.shields.io/badge/Next.js-16-0755B5" alt="Next.js 16">
   <img src="https://img.shields.io/badge/React-19-0755B5" alt="React 19">
