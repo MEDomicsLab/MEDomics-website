@@ -145,6 +145,19 @@ export const en = {
   },
 
   /** The intro video viewer, opened from the hero button and the Overview menu banner. */
+  toc: {
+    label: 'Home page sections',
+    items: [
+      { label: 'Layers', anchor: 'layers' },
+      { label: 'Pipelines and code', anchor: 'workflow' },
+      { label: 'Proofs of concept', anchor: 'proof' },
+      { label: 'Resources', anchor: 'resources' },
+      { label: 'Contribute', anchor: 'contribute' },
+      { label: 'Other pages', anchor: 'explore' },
+      { label: 'FAQ', anchor: 'faq' },
+    ],
+  },
+
   video: {
     title: 'Meet MEDomics in a few minutes',
     close: 'Close the video',
