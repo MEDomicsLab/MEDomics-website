@@ -49,6 +49,18 @@ export function dissolve(wrap: HTMLElement | null, q: number, opts: Opts = {}) {
   const p = Math.max(0, Math.min(1, q));
   const g = prepare(c, o);
   if (!g || g.last === p) return;
+  paint(wrap, c, g, p);
+}
+
+export function recolorDissolve(wrap: HTMLElement | null) {
+  const c = wrap?.querySelector<HTMLCanvasElement>(':scope > .dz-canvas');
+  const g = c && grids.get(c);
+  if (!wrap || !c || !g || g.last < 0) return;
+  g.color = getComputedStyle(c).color;
+  paint(wrap, c, g, g.last);
+}
+
+function paint(wrap: HTMLElement, c: HTMLCanvasElement, g: Grid, p: number) {
   g.last = p;
   const ctx = c.getContext('2d');
   if (!ctx) return;

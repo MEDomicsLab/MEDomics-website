@@ -3,7 +3,7 @@ import Link from 'next/link';
 import '@/styles/globals.css';
 import { fontVars } from '@/lib/fonts';
 import { en } from '@/content/en';
-import { LogoMark } from '@/components/illustrations/LogoMark';
+import { Logo } from '@/components/brand/Logo';
 import { PixelBoardStrip } from '@/components/illustrations/PixelBoardStrip';
 
 export const metadata: Metadata = {
@@ -19,7 +19,7 @@ export default function GlobalNotFound() {
       <body suppressHydrationWarning>
         <main data-tone="blue" className="on-blue relative flex min-h-screen flex-col bg-bg text-fg">
           <div className="container-x flex items-center gap-2 border-b border-guide py-3">
-            <LogoMark mono size={22} />
+            <Logo sizes="36px" className="w-[1.9rem]" />
             <Link href="/" className="font-heading text-[1.0625rem]">
               MEDomics
             </Link>

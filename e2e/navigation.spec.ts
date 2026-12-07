@@ -7,25 +7,42 @@ test.describe('desktop header', () => {
   test('the Platform menu lists the page top and every section, and closes with Escape', async ({ page }) => {
     await page.goto('/about/');
     await settle(page);
-    await header(page).getByRole('button', { name: 'Platform' }).click();
+    await header(page).getByRole('link', { name: 'Platform', exact: true }).hover();
     const panel = page.locator('.nm-viewport');
-    for (const anchor of ['overview', 'design', 'development', 'collaborate', 'deployment', 'guardrails', 'files', 'tools']) {
+    for (const anchor of ['overview', 'design', 'development', 'collaborate', 'deployment', 'files', 'tools']) {
       await expect(panel.locator(`a[href="/platform/#${anchor}"]`)).toBeVisible();
     }
     await page.keyboard.press('Escape');
     await expect(panel.locator('a[href="/platform/#design"]')).toBeHidden();
   });
 
+  test('clicking Platform or Ecosystem in the bar opens its page', async ({ page }) => {
+    for (const [name, path] of [
+      ['Platform', /\/platform\/$/],
+      ['Ecosystem', /\/ecosystem\/$/],
+    ] as const) {
+      await page.goto('/about/');
+      await settle(page);
+      await header(page).getByRole('link', { name, exact: true }).click();
+      await expect(page).toHaveURL(path);
+    }
+  });
+
   test('every menu link leads to an existing page and section', async ({ page }) => {
     await page.goto('/');
     await settle(page);
     const targets = new Set<string>();
-    for (const name of ['Overview', 'Platform', 'Ecosystem', 'More']) {
-      await header(page).getByRole('button', { name }).click();
+    for (const [name, first] of [
+      ['Platform', '/platform/#design'],
+      ['Ecosystem', '/ecosystem/#packages'],
+    ]) {
+      // the menu opens on hover after a short delay: wait for it before reading its links
+      await header(page).getByRole('link', { name, exact: true }).hover();
+      await expect(page.locator(`.nm-viewport a[href="${first}"]`)).toBeVisible();
       for (const h of await page.locator('.nm-viewport a').evaluateAll((as) => as.map((a) => a.getAttribute('href')!))) targets.add(h);
       await page.keyboard.press('Escape');
     }
-    expect(targets.size).toBeGreaterThan(20);
+    expect(targets.size).toBeGreaterThan(10);
     for (const t of targets) {
       const [path, hash] = t.split('#');
       await page.goto(path);
@@ -46,24 +63,24 @@ test.describe('desktop header', () => {
     }
   });
 
-  test('a #hash link from another page lands on its home section', async ({ page }) => {
+  test('a #hash link from another page lands on its section', async ({ page }) => {
     await page.goto('/about/');
     await settle(page);
-    await header(page).getByRole('button', { name: 'Overview' }).click();
+    await header(page).getByRole('link', { name: 'Platform', exact: true }).hover();
     await page
       .locator('.nm-viewport')
-      .getByRole('link', { name: /^Contribute/ })
+      .getByRole('link', { name: /^File types/ })
       .click();
-    await expect(page).toHaveURL(/^https?:\/\/[^/]+\/#contribute$/);
+    await expect(page).toHaveURL(/\/platform\/#files$/);
     await expect
-      .poll(() => page.evaluate(() => Math.round(document.getElementById('contribute')!.getBoundingClientRect().top)), { timeout: 8_000 })
+      .poll(() => page.evaluate(() => Math.round(document.getElementById('files')!.getBoundingClientRect().top)), { timeout: 8_000 })
       .toBeLessThan(120);
   });
 
   test('the Ecosystem menu leads to the page and to each of its sections', async ({ page }) => {
     await page.goto('/');
     await settle(page);
-    await header(page).getByRole('button', { name: 'Ecosystem' }).click();
+    await header(page).getByRole('link', { name: 'Ecosystem', exact: true }).hover();
     const panel = page.locator('.nm-viewport');
     await expect(panel.locator('a[href="/ecosystem/"]')).toBeVisible();
     for (const anchor of ['packages', 'plugins', 'tools']) {
@@ -76,30 +93,35 @@ test.describe('desktop header', () => {
       .toBeLessThan(120);
   });
 
-  test('the Layers entry lands on the layers of the pinned scene, from any page', async ({ page }) => {
-    for (const path of ['/', '/about/']) {
-      await page.goto(path);
-      await settle(page);
-      await header(page).getByRole('button', { name: 'Overview' }).click();
-      await page
-        .locator('.nm-viewport')
-        .getByRole('link', { name: /^Layers/ })
-        .click();
-      await expect.poll(() => page.locator('.hl').getAttribute('data-in'), { timeout: 10_000 }).toBe('true');
-    }
+  test('the home page table of contents follows the scroll and leads to each section', async ({ page }) => {
+    await page.goto('/');
+    await settle(page);
+    const toc = page.getByRole('navigation', { name: 'Home page sections' });
+    await expect(page.locator('.hl')).toHaveClass(/is-pinned/);
+    await toc.hover();
+    await toc.getByRole('link', { name: 'Layers' }).click();
+    await expect.poll(() => page.locator('.hl').getAttribute('data-in'), { timeout: 10_000 }).toBe('true');
+    await toc.hover();
+    await toc.getByRole('link', { name: 'FAQ' }).click();
+    await expect
+      .poll(() => page.evaluate(() => Math.round(document.getElementById('faq')!.getBoundingClientRect().top)), { timeout: 8_000 })
+      .toBeLessThan(120);
+    await expect(toc.getByRole('link', { name: 'FAQ' })).toHaveAttribute('aria-current', 'location');
   });
 
   test('header links navigate and the new page opens at the top', async ({ page }) => {
     await page.goto('/platform/');
     await settle(page);
     await scrollToY(page, 1500);
-    await header(page).getByRole('button', { name: 'More' }).click();
     await header(page).getByRole('link', { name: 'About', exact: true }).click();
     await expect(page).toHaveURL(/\/about\/$/);
     await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
-    await header(page).getByRole('button', { name: 'More' }).click();
     await expect(header(page).getByRole('link', { name: 'About', exact: true })).toHaveAttribute('aria-current', 'page');
-    await page.keyboard.press('Escape');
+
+    await header(page)
+      .getByRole('link', { name: /^Ongoing/ })
+      .click();
+    await expect(page).toHaveURL(/\/ongoing\/$/);
 
     await header(page).locator('a.nav-cta').click();
     await expect(page).toHaveURL(/\/download\/$/);
@@ -166,6 +188,9 @@ test.describe('phone menu', () => {
     await expect(sheet.locator('a[href="/ecosystem/"]')).toBeVisible();
     await expect(sheet.locator('a[href="/ecosystem/#plugins"]')).toBeVisible();
     await expect(sheet.getByRole('link', { name: 'Download' }).last()).toBeVisible();
+    for (const name of [/^GitHub/, /^Documentation/]) {
+      await expect(sheet.getByRole('link', { name })).toHaveAttribute('target', '_blank');
+    }
     await page.keyboard.press('Escape');
     await expect(sheet).toBeHidden();
     await expect(page.getByRole('button', { name: 'Open menu' })).toBeFocused();

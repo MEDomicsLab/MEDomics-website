@@ -12,7 +12,7 @@ export function SocialStrip({ dict }: { dict: Dict }) {
     { label: s.youtube, href: links.youtube, icon: 'youtube' as const },
   ];
   return (
-    <section id="community" data-tone="blue" aria-label={s.label} className="dark-navy on-blue relative bg-bg text-fg">
+    <section id="community" data-tone="blue" aria-label={s.label} className="dark-ink on-blue relative bg-bg text-fg">
       <PixelBoardStrip accents className="h-[7.5rem] w-full text-fg sm:h-[10rem]" />
       {/* the hairline under the row is where the footer starts */}
       <ul className="container-x relative -mt-px grid grid-cols-3 border-y border-guide">

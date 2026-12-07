@@ -10,6 +10,7 @@ import { PixelField } from '@/components/illustrations/PixelField';
 import { TiltGroup } from '@/components/motion/TiltGroup';
 import type { IconName } from '@/components/illustrations/pixel/icons';
 import { Packages } from '@/components/sections/ecosystem/Packages';
+import { HoverArrow } from '@/components/ui/HoverArrow';
 
 export const metadata: Metadata = pageMeta('ecosystem', en.ecosystem.meta);
 
@@ -72,7 +73,7 @@ export default function EcosystemPage() {
                 <SmartLink href={it.paper.href} className="group mt-6 block border-t border-dashed border-guide pt-4">
                   <span className="block font-pixel text-[0.75rem] uppercase tracking-wider text-muted">{it.paper.label}</span>
                   <span className="mt-1.5 block">
-                    <span className="lines">{it.paper.title}</span> <span aria-hidden>↗</span>
+                    <span className="lines">{it.paper.title}</span> <HoverArrow />
                   </span>
                 </SmartLink>
                 <div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-2 pt-6">
@@ -120,7 +121,7 @@ export default function EcosystemPage() {
                   className="inline-flex items-center gap-1.5 border border-fg px-3 py-2 font-pixel text-[0.8125rem] transition-colors duration-200 hover:bg-fg hover:text-inv"
                 >
                   {tool.name}
-                  <span aria-hidden>↗</span>
+                  <HoverArrow />
                 </SmartLink>
               </li>
             ))}

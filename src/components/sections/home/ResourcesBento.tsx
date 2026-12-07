@@ -3,6 +3,7 @@ import { links } from '@/content/links';
 import { Section, SplitHeader, Lines } from '@/components/layout/Section';
 import { TertiaryLink } from '@/components/ui/Button';
 import { RhombusTile } from '@/components/illustrations/RhombusTile';
+import { HoverArrow } from '@/components/ui/HoverArrow';
 
 const ART = { red: 'play', green: 'table', blue: 'network', orange: 'form', discord: 'network' } as const;
 
@@ -31,7 +32,7 @@ export function ResourcesBento({ dict }: { dict: Dict }) {
                   <h3 className="text-h4">
                     <span className="lines">{c.title}</span>
                   </h3>
-                  <span aria-hidden>↗</span>
+                  <HoverArrow className="mt-[0.3em] text-[1.1rem]" />
                 </div>
                 <span className="sr-only"> {dict.common.external}</span>
               </a>

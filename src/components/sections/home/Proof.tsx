@@ -72,7 +72,7 @@ export function Proof({ dict }: { dict: Dict }) {
               <p className="text-h3">{p.cta.title}</p>
               <p className="text-[0.875rem] leading-[1.55]">{p.cta.text}</p>
               <div className="mt-auto flex flex-col gap-2">
-                <Button href={links.pocs} className="btn-navy" icon={<PixelIcon name="book" size={24} />}>
+                <Button href={links.pocs} className="btn-ink" icon={<PixelIcon name="book" size={24} />}>
                   {p.cta.button}
                 </Button>
                 <Button href="download" variant="secondary">

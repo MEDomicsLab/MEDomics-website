@@ -4,7 +4,7 @@ import { Fragment, type CSSProperties } from 'react';
  * Text split into masks for "rise in" reveals. Renders as plain text visually; the pinned
  * layers scene animates the inner spans (CSS, keyed on data attributes).
  *
- * - `MaskLines`: one mask per explicit line (headlines); `--l` is the line index.
+ * - `MaskLines`: one mask per explicit line (headlines) on wide screens; `--l` is the line index.
  * - `MaskWords`: one mask per word. The wrapper carries `data-lines`; `indexLines()` measures
  *   the wrapped layout and writes each word's line number to `--l`, so words on the same
  *   line rise together and lines stagger.
@@ -13,11 +13,14 @@ export function MaskLines({ lines }: { lines: readonly string[] }) {
   return (
     <>
       {lines.map((l, i) => (
-        <span key={i} className="mline-m block">
-          <span className="mline block" style={{ '--l': i } as CSSProperties}>
-            {l}
+        <Fragment key={i}>
+          {i > 0 && ' '}
+          <span className="mline-m lg:block">
+            <span className="mline lg:block" style={{ '--l': i } as CSSProperties}>
+              {l}
+            </span>
           </span>
-        </span>
+        </Fragment>
       ))}
     </>
   );

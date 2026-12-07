@@ -1,19 +1,14 @@
 import localFont from 'next/font/local';
 
-export const heading = localFont({
-  src: '../fonts/GeneralSans-Regular.woff2',
-  variable: '--font-heading-face',
-  weight: '400',
+const ppnmtl = localFont({
+  src: [
+    { path: '../fonts/PPnMTL-Light.woff2', weight: '300', style: 'normal' },
+    { path: '../fonts/PPnMTL-Regular.woff2', weight: '400', style: 'normal' },
+    { path: '../fonts/PPnMTL-Semibold.woff2', weight: '600', style: 'normal' },
+  ],
+  variable: '--font-sans-face',
   display: 'swap',
-  fallback: ['Manrope', 'Arial', 'sans-serif'],
-});
-
-export const body = localFont({
-  src: '../fonts/Inter-latin.woff2',
-  variable: '--font-body-face',
-  weight: '100 900',
-  display: 'swap',
-  fallback: ['Arial', 'sans-serif'],
+  fallback: ['Helvetica Neue', 'Arial', 'sans-serif'],
 });
 
 export const pixel = localFont({
@@ -34,4 +29,4 @@ export const code = localFont({
   fallback: ['ui-monospace', 'monospace'],
 });
 
-export const fontVars = [heading.variable, body.variable, pixel.variable, code.variable].join(' ');
+export const fontVars = [ppnmtl.variable, pixel.variable, code.variable].join(' ');

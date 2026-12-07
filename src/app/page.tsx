@@ -14,6 +14,7 @@ import { FaqList } from '@/components/sections/home/Faq';
 import { Contribute } from '@/components/sections/home/Contribute';
 import { Explore } from '@/components/sections/home/Explore';
 import { SocialStrip } from '@/components/sections/home/SocialStrip';
+import { SectionToc } from '@/components/layout/SectionToc';
 
 export const metadata: Metadata = pageMeta('', { description: en.meta.description });
 
@@ -65,6 +66,7 @@ export default function Home() {
         </div>
       </Section>
       <SocialStrip dict={d} />
+      <SectionToc label={d.toc.label} items={d.toc.items} />
       {latest && <UpdateToast dict={d} version={v} date={latest.date} />}
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
     </>

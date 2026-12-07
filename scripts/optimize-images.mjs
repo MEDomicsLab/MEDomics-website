@@ -51,13 +51,6 @@ const jobs = [
     alt: 'Learning module canvas: Dataset, Clean, Split and Model nodes in the Initialization box',
   },
   {
-    name: 'guardrail',
-    file: 'MisplaceClean.PNG',
-    scale: 2,
-    widths: [722],
-    alt: 'A Clean node misplaced in the Training box turns the box red',
-  },
-  {
     name: 'results-analysis',
     file: 'ResultsAnalysis.PNG',
     widths: [1099],
@@ -65,7 +58,6 @@ const jobs = [
   },
   { name: 'notebook', file: 'OpenNotebookIn.png', widths: [700, 1399], alt: 'Opening a generated pipeline notebook in Jupyter or VS Code' },
   { name: 'lab-logo', file: 'lab_logo.png', widths: [320, 640], alt: 'The former MEDomicsLab logo' },
-  { name: 'logo', file: 'logo.png', widths: [320, 640], alt: 'MEDomics logo' },
 ];
 
 const manifest = {};
@@ -104,22 +96,3 @@ for (const j of jobs) {
   console.log(`[images] ${j.name} ${meta.width}×${meta.height}`);
 }
 writeFileSync(MANIFEST, JSON.stringify(manifest, null, 2));
-
-// Favicon + touch icon from the flat mark.
-const mark = (bg) =>
-  Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-6 -6 112 106">
-  ${bg ? `<rect x="-6" y="-6" width="112" height="106" fill="${bg}"/>` : ''}
-  <g stroke="#0755B5" stroke-width="4">
-    <line x1="49.2" y1="59.2" x2="46.2" y2="12.8"/><line x1="49.2" y1="59.2" x2="12.5" y2="32.2"/>
-    <line x1="49.2" y1="59.2" x2="76.3" y2="35.8"/><line x1="49.2" y1="59.2" x2="13.7" y2="78.3"/><line x1="49.2" y1="59.2" x2="87" y2="81.2"/>
-  </g>
-  <circle cx="46.2" cy="12.8" r="12.2" fill="#2e9e44"/><circle cx="12.5" cy="32.2" r="9.5" fill="#d0383a"/>
-  <circle cx="76.3" cy="35.8" r="7.5" fill="#c9a40a"/><circle cx="13.7" cy="78.3" r="12.5" fill="#1f74d1"/>
-  <circle cx="87" cy="81.2" r="8.7" fill="#e0581f"/>
-  <circle cx="49.2" cy="59.2" r="9.7" fill="#F4F2E8" stroke="#0755B5" stroke-width="4"/>
-</svg>`);
-const PUB = fileURLToPath(new URL('../public/', import.meta.url));
-writeFileSync(`${PUB}favicon.svg`, mark(null));
-await sharp(mark('#F4F2E8')).resize(32, 32).png().toFile(`${PUB}favicon-32.png`);
-await sharp(mark('#F4F2E8')).resize(180, 180).png().toFile(`${PUB}apple-touch-icon.png`);
-console.log('[images] favicon done');

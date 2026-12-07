@@ -17,8 +17,8 @@ export const metadata: Metadata = {
   description: en.meta.description,
   icons: {
     icon: [
-      { url: '/favicon.svg', type: 'image/svg+xml' },
-      { url: '/favicon-32.png', sizes: '32x32' },
+      { url: '/favicon-32.png', sizes: '32x32', type: 'image/png' },
+      { url: '/icon-192.png', sizes: '192x192', type: 'image/png' },
     ],
     apple: '/apple-touch-icon.png',
   },
@@ -27,15 +27,16 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   themeColor: [
     { media: '(prefers-color-scheme: light)', color: '#F4F2E8' },
-    { media: '(prefers-color-scheme: dark)', color: '#0B1A2E' },
+    { media: '(prefers-color-scheme: dark)', color: '#1A1A1A' },
   ],
   width: 'device-width',
   initialScale: 1,
 };
 
 /**
- * Runs before paint: picks the theme (saved choice, else the system setting) and decides whether
- * the first-visit preloader plays (home page only, once per session, never with reduced motion).
+ * Runs before paint: picks the theme (a forced choice, else the system setting; see lib/theme.ts)
+ * and decides whether the first-visit preloader plays (home page only, once per session, never with
+ * reduced motion).
  */
 const PRELOADER_GATE = `(function(){var d=document.documentElement,t;try{t=localStorage.getItem('md-theme')}catch(e){}d.setAttribute('data-theme',t==='dark'||t==='light'?t:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');try{var home=location.pathname==='/';var seen=sessionStorage.getItem('md-pre');var rm=matchMedia('(prefers-reduced-motion: reduce)').matches;d.setAttribute('data-preloader',(home&&!seen&&!rm)?'on':'off');}catch(e){}})();`;
 

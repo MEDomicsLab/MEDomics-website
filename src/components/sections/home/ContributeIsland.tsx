@@ -6,6 +6,7 @@ import { prefersReduced } from '@/lib/motion';
 import { SmartLink } from '@/components/ui/SmartLink';
 import { PixelIcon } from '@/components/illustrations/pixel/PixelIcon';
 import type { IconName } from '@/components/illustrations/pixel/icons';
+import { HoverArrow } from '@/components/ui/HoverArrow';
 
 type Route = Dict['contributing']['route'];
 type Nav = { i: number; from: number | null; dir: 1 | -1 };
@@ -130,7 +131,7 @@ export function ContributeIsland({ route, className }: { route: Route; className
       <span className="isl-ellipsis">
         {st.link && (
           <SmartLink href={st.link.href} className="underline decoration-1 underline-offset-4 hover:decoration-2">
-            {st.link.label} <span aria-hidden>↗</span>
+            {st.link.label} <HoverArrow />
           </SmartLink>
         )}
       </span>
@@ -162,7 +163,7 @@ export function ContributeIsland({ route, className }: { route: Route; className
               href={st.link.href}
               className="whitespace-nowrap text-fg underline decoration-1 underline-offset-4 hover:decoration-2"
             >
-              {st.link.label} <span aria-hidden>↗</span>
+              {st.link.label} <HoverArrow />
             </SmartLink>
           </>
         )}

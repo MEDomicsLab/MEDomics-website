@@ -8,9 +8,6 @@
 
 <p align="center"><strong>The official website of MEDomics, the open-source platform for medical machine learning, from heterogeneous patient data to validated, explainable models.</strong></p>
 
-> [!IMPORTANT]
-> **Design credit:** the design of this website is recreated from [nualt.fr](https://nualt.fr/). Its layout, colour palette, components and motion patterns were rebuilt for MEDomics; the text, illustrations, icons and code are our own. Details in [Design credit](#design-credit).
-
 <p align="center">
   <img src="https://img.shields.io/badge/Next.js-16-0755B5" alt="Next.js 16">
   <img src="https://img.shields.io/badge/React-19-0755B5" alt="React 19">
@@ -175,7 +172,7 @@ src/components/
   layout/      Header (cells, mega-menus, nav swap, phone sheet), Footer, Preloader, Section, UpdateToast
   motion/      SmoothScroll (Lenis), RollingText, Reveals, DrawBox, Masks, TreePulses
   canvas/      FallingBlocks (hero board), ParticleFans (workflow)
-  illustrations/  iso/ (isometric kit), pixel/ (bitmap icons), LogoMark, GitHubMark, PixelBoardStrip…
+  illustrations/  iso/ (isometric kit), pixel/ (bitmap icons), GitHubMark, PixelBoardStrip…
   sections/    home/ (HeroLayers, PipelineScene, Workflow, Proof, ResourcesBento, Contribute, Explore, Faq, SocialStrip), ecosystem/ (Packages), download/, ongoing/ (ProgressStats), platform/, LegalPage
   ui/          Button (+ PixelFill), SmartLink, Shot (picture) + WindowFrame
 src/content/   en/ (all copy), links.ts, releases.json, contributors.json and progress.json (+ _schemas/), images.json, fans.ts
@@ -204,7 +201,6 @@ docs/          README assets, repository setup
 <br>
 
 - The canonical docs domain (`medomicslab.gitbook.io` vs `medomicslab.gitbook.io`).
-- Approval of the flat SVG logo rendition (`src/components/illustrations/LogoMark.tsx`), or an official vector.
 - The Privacy and Terms pages are **draft text** until the team's own texts are provided.
 - Partner logos for the About page (files and permission).
 - Missing screenshots: Evaluation/SHAP dashboard, MEDfl canvas, Application form, Superset.
@@ -214,21 +210,12 @@ docs/          README assets, repository setup
 
 ## <a id="design-credit"></a><img src="docs/assets/icons/scale.svg" width="32" alt="" /> Design Credit
 
-The design of this website is **recreated from [nualt.fr](https://nualt.fr/)**. We studied that site closely (its CSS values, layout and behaviour, captured in screenshots) and rebuilt its design language for MEDomics.
+The design of this website is **inspired by [nualt.fr](https://nualt.fr/)**: its blueprint grid of hairlines, its header that changes colour over blue sections and its playful pixel motion gave us a direction. We did not reproduce that site identically and did not reuse any of its source code: every file here was written for MEDomics.
 
-| From nualt.fr                                                                                                                                    | Our own                                                                                              |
-| ------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------- |
-| The two-colour palette, with the same cobalt blue (`#0755B5`) and ivory (`#F4F2E8`) values                                                       | All text and the MEDomics content, screenshots and logo                                              |
-| The blueprint grid of hairlines, the page structure and the order of the home page sections                                                      | Every illustration, icon, pixel cursor and animation drawing, generated from scratch in code         |
-| The header that changes colour over blue sections, the mega-menus and the split section headers                                                  | All of the source code, written for this site (no file from nualt.fr is used)                        |
-| The pinned scroll scene under the hero, the particle streams, the pixel-filled buttons, the rolling-letter headings and the falling pixel blocks | The heading typeface: General Sans replaces the original commercial face                             |
-| The browser window with a repository tree, the numbered FAQ boxes and the isometric line-drawing style                                           | The MEDomics-specific scenes: the Learning-module pipeline animation, the brain and other step icons |
-| Spacing, type sizes and animation timings, measured from the site                                                                                |                                                                                                      |
-
-MEDomics and MEDomicsLab are not affiliated with nualt.fr, and this recreation does not imply its endorsement. The same credit appears on the website's [About page](https://medomics.app/about/#design-credit).
+MEDomics and MEDomicsLab are not affiliated with nualt.fr, and this credit does not imply its endorsement. See also the note at the end of [LICENSE](LICENSE).
 
 ## <a id="license"></a><img src="docs/assets/icons/scale.svg" width="32" alt="" /> License
 
-The website's code is released under the [MIT License](LICENSE). The fonts keep their own licences (see [`src/fonts/licenses`](src/fonts/licenses)), and the MEDomics name, logo and application screenshots belong to the MEDomics project. The MEDomics application itself is licensed under GPL-3.0 in [its own repository](https://github.com/MEDomicsLab/MEDomics).
+The website's code is released under the [MIT License](LICENSE). The fonts keep their own licences and are not covered by the MIT License: Geist Pixel and Geist Mono under the OFL (see [`src/fonts/licenses`](src/fonts/licenses)). The MEDomics name, logo and application screenshots belong to the MEDomics project. The MEDomics application itself is licensed under GPL-3.0 in [its own repository](https://github.com/MEDomicsLab/MEDomics).
 
 Developed and maintained by [MEDomicsLab](https://www.medomicslab.com/).

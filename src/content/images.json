@@ -91,23 +91,6 @@
       }
     ]
   },
-  "guardrail": {
-    "width": 722,
-    "height": 644,
-    "alt": "A Clean node misplaced in the Training box turns the box red",
-    "avif": [
-      {
-        "src": "/images/guardrail-722.avif",
-        "w": 722
-      }
-    ],
-    "webp": [
-      {
-        "src": "/images/guardrail-722.webp",
-        "w": 722
-      }
-    ]
-  },
   "results-analysis": {
     "width": 1099,
     "height": 328,
@@ -171,31 +154,6 @@
       },
       {
         "src": "/images/lab-logo-640.webp",
-        "w": 640
-      }
-    ]
-  },
-  "logo": {
-    "width": 700,
-    "height": 700,
-    "alt": "MEDomics logo",
-    "avif": [
-      {
-        "src": "/images/logo-320.avif",
-        "w": 320
-      },
-      {
-        "src": "/images/logo-640.avif",
-        "w": 640
-      }
-    ],
-    "webp": [
-      {
-        "src": "/images/logo-320.webp",
-        "w": 320
-      },
-      {
-        "src": "/images/logo-640.webp",
         "w": 640
       }
     ]

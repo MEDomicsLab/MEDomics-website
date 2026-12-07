@@ -46,6 +46,8 @@ export const links = {
   medfl: 'https://medfl.app',
   medflRepo: 'https://github.com/MEDomicsLab/MEDfl',
   lab: 'https://www.medomicslab.com/',
+  /** The lab's contact page, where every question is answered. */
+  labContact: 'https://www.medomicslab.com/community/contact',
   /** Team pages on the lab's website. */
   team: {
     vallieres: 'https://www.medomicslab.com/team/martin-vallieres',

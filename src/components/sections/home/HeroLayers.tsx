@@ -5,7 +5,7 @@ import type { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { FULL_MOTION } from '@/lib/motion';
 import { anchorFor, getLenis, scrollToY, setAnchor } from '@/lib/lenis';
 import { fill } from '@/lib/fill';
-import { dissolve, resetDissolve } from '@/lib/dissolve';
+import { dissolve, recolorDissolve, resetDissolve } from '@/lib/dissolve';
 import { RollingText } from '@/components/motion/RollingText';
 import { MaskLines, MaskWords, indexLines } from '@/components/motion/Masks';
 import { FallingBlocks } from '@/components/canvas/FallingBlocks';
@@ -17,6 +17,7 @@ import { IsoStack, PlateArt, STACK_PITCH, type Face } from '@/components/illustr
 import { SPLIT_GRID, SPLIT_TITLE, SPLIT_INTRO } from '@/components/layout/Section';
 import { links } from '@/content/links';
 import { PipelineScene } from './PipelineScene';
+import { HeroFlow } from './HeroFlow';
 
 const FACES: Face[] = ['table', 'canvas', 'network', 'form'];
 
@@ -179,10 +180,13 @@ export function HeroLayers({ dict, release }: { dict: Dict; release: { version: 
       const offLenis = getLenis()?.on('scroll', ScrollTrigger.update);
       const refresh = () => ScrollTrigger.refresh();
       window.addEventListener('md:refresh', refresh);
+      const recolor = () => [dzCard, dzArrow, blocks].forEach(recolorDissolve);
+      window.addEventListener('md:theme', recolor);
       document.fonts?.ready.then(() => alive && refresh());
 
       teardown = () => {
         window.removeEventListener('md:refresh', refresh);
+        window.removeEventListener('md:theme', recolor);
         offLenis?.();
         setAnchor('layers', null);
         trigger.kill();
@@ -240,7 +244,7 @@ export function HeroLayers({ dict, release }: { dict: Dict; release: { version: 
             </div>
           </div>
 
-          <div className="hl-field dark-navy on-blue relative flex-1 bg-bg text-fg" data-tone="blue">
+          <div className="hl-field dark-ink on-blue relative flex-1 bg-bg text-fg" data-tone="blue">
             <div className="hl-grid grid h-full lg:grid-cols-[minmax(0,1fr)_var(--hero-aside)]">
               <div className="hl-board relative order-2 lg:order-1 lg:h-auto">
                 <div className="hl-scene container-x py-8 lg:h-full lg:py-6">
@@ -248,19 +252,22 @@ export function HeroLayers({ dict, release }: { dict: Dict; release: { version: 
                     <WindowFrame title={h.sceneTitle} rounded={false} className="hl-scene-frame min-w-0 lg:flex-1">
                       <PipelineScene label={h.sceneLabel} />
                     </WindowFrame>
-                    <div className="flex flex-col gap-2 sm:grid sm:grid-cols-2 lg:flex lg:flex-none lg:flex-col">
-                      <Button href="download" icon={<PixelIcon name="download" size={24} />}>
-                        {h.cta}
-                      </Button>
-                      <Button href={links.docs} variant="secondary">
-                        {h.docs}
-                      </Button>
-                      <Button href={links.pocs} variant="secondary">
-                        {h.pocs}
-                      </Button>
-                      <Button href={links.youtube} variant="secondary">
-                        {h.tutorials}
-                      </Button>
+                    <div className="flex flex-col gap-6 lg:flex-none lg:gap-8">
+                      <HeroFlow label={h.flow.label} steps={h.flow.steps} />
+                      <div className="flex flex-col gap-2 sm:grid sm:grid-cols-2 lg:flex lg:flex-col">
+                        <Button href="download" icon={<PixelIcon name="download" size={24} />}>
+                          {h.cta}
+                        </Button>
+                        <Button href={links.docs} variant="secondary">
+                          {h.docs}
+                        </Button>
+                        <Button href={links.pocs} variant="secondary">
+                          {h.pocs}
+                        </Button>
+                        <Button href={links.youtube} variant="secondary">
+                          {h.tutorials}
+                        </Button>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -334,7 +341,7 @@ export function HeroLayers({ dict, release }: { dict: Dict; release: { version: 
         </div>
 
         {/* ── Layers ── */}
-        <section id="layers" className="hl-layers dark-navy on-blue bg-bg text-fg" data-tone="blue" aria-labelledby="layers-title">
+        <section id="layers" className="hl-layers dark-ink on-blue bg-bg text-fg" data-tone="blue" aria-labelledby="layers-title">
           <div className="hl-head container-x py-16 lg:py-10">
             <div className={SPLIT_GRID}>
               <h2 id="layers-title" className={`text-h2 ${SPLIT_TITLE}`}>
@@ -423,7 +430,7 @@ export function HeroLayers({ dict, release }: { dict: Dict; release: { version: 
         </section>
       </div>
       {/* pinned scene only: the blue runs on under the pin as far as the stack reaches (--hl-ext) */}
-      <div aria-hidden className="hl-ext dark-navy on-blue border-l border-guide bg-bg" />
+      <div aria-hidden className="hl-ext dark-ink on-blue border-l border-guide bg-bg" />
     </div>
   );
 }

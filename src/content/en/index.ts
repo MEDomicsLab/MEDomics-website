@@ -26,22 +26,6 @@ export const en = {
       page: 'Page of this site',
       external: 'External site (new tab)',
     },
-    overview: 'Overview',
-    overviewIntro: {
-      title: 'Home page',
-      text: 'Jump to a section of the home page.',
-    },
-    /** the small banner under the Overview menu's legend: opens the video viewer */
-    videoBanner: { label: 'Intro video', title: 'Watch MEDomics in a few minutes' },
-    overviewItems: [
-      { title: 'Layers', text: 'Design, development and deployment. Collaboration throughout.', anchor: 'layers' },
-      { title: 'Pipelines and code', text: 'Produce, export and share pipelines.', anchor: 'workflow' },
-      { title: 'Proofs of concept', text: 'Three clinical questions.', anchor: 'proof' },
-      { title: 'Resources', text: 'Docs, videos and community.', anchor: 'resources' },
-      { title: 'Contribute', text: 'From your first branch to a merged pull request.', anchor: 'contribute' },
-      { title: 'Other pages', text: 'Platform, ecosystem, download, ongoing work and about.', anchor: 'explore' },
-      { title: 'FAQ', text: 'Frequently asked questions.', anchor: 'faq' },
-    ],
     platform: 'Platform',
     platformIntro: {
       title: 'Platform page',
@@ -53,7 +37,6 @@ export const en = {
       { title: 'Development layer', text: 'Learning, Evaluation and Federated Learning.', anchor: 'development' },
       { title: 'Collaboration', text: 'Share code, models and pipelines.', anchor: 'collaborate' },
       { title: 'Deployment layer', text: 'The Application module.', anchor: 'deployment' },
-      { title: 'Guardrails', text: 'Mistakes caught on the canvas.', anchor: 'guardrails' },
       { title: 'File types', text: 'Everything is a workspace file.', anchor: 'files' },
       { title: 'Also in the box', text: 'Editor, terminal, Jupyter, viewers.', anchor: 'tools' },
     ],
@@ -71,12 +54,7 @@ export const en = {
       { title: 'Release notes', text: 'What changed in each version.', icon: 'download', href: links.releases },
       { title: 'Project board', text: 'What we are working on, and the plan.', icon: 'nodes', href: links.projectBoard },
     ],
-    more: 'More',
-    moreIntro: {
-      title: 'Other pages',
-      text: 'Installers and work in progress.',
-    },
-    morePages: [
+    pages: [
       {
         title: 'Download',
         path: 'download',
@@ -117,6 +95,8 @@ export const en = {
       { title: 'External tools', text: 'Superset, PyCaret and more.', anchor: 'tools' },
     ],
     docs: 'Documentation',
+    ongoing: 'Ongoing',
+    ongoingLive: 'work in progress',
     about: 'About',
     download: 'Download',
     github: 'GitHub',
@@ -137,6 +117,7 @@ export const en = {
     pocs: 'Reproduce proofs of concept',
     tutorials: 'Watch tutorials',
     video: 'Watch the intro video',
+    flow: { label: 'Build pipelines, generate their code, share both', steps: ['Pipelines', 'Code', 'Share'] },
     scroll: 'Scroll',
     scrollLabel: 'Scroll to the layers',
     sceneTitle: 'Learning module · experiment',
@@ -144,7 +125,20 @@ export const en = {
       'Animation of the MEDomics Learning module: Dataset and Split nodes are dragged into the Initialization box, and three Model nodes (logistic regression, XGBoost and random forest), Train model and Analysis into the Learning box. They are linked into three pipelines that share the same dataset, and run. The results panel shows pipeline 1 with an example ROC curve with an AUC of 0.91, the metrics table and the confusion matrix, with pipelines 2 and 3 collapsed below.',
   },
 
-  /** The intro video viewer, opened from the hero button and the Overview menu banner. */
+  toc: {
+    label: 'Home page sections',
+    items: [
+      { label: 'Layers', anchor: 'layers' },
+      { label: 'Pipelines and code', anchor: 'workflow' },
+      { label: 'Proofs of concept', anchor: 'proof' },
+      { label: 'Resources', anchor: 'resources' },
+      { label: 'Contribute', anchor: 'contribute' },
+      { label: 'Other pages', anchor: 'explore' },
+      { label: 'FAQ', anchor: 'faq' },
+    ],
+  },
+
+  /** The intro video viewer, opened from the hero button. */
   video: {
     title: 'Meet MEDomics in a few minutes',
     close: 'Close the video',
@@ -524,7 +518,7 @@ export const en = {
         path: 'platform',
         title: 'Platform',
         text: 'Every module, layer by layer: data preparation, visual machine learning, evaluation, federated learning and deployment.',
-        highlights: ['Design, development and deployment layers', 'Guardrails on the canvas', 'File types and built-in tools'],
+        highlights: ['Design, development and deployment layers', 'Pipelines and code generation', 'File types and built-in tools'],
         tone: 'blue',
         face: 'canvas',
       },
@@ -644,12 +638,13 @@ export const en = {
 
   footer: {
     contactTitle: 'Get in touch',
-    contactText: 'Questions, ideas or bugs? The team answers on Discord and GitHub.',
     location: 'McGill University · Montréal, Canada',
+    /** written out on purpose, not a mailto link: it leads to the lab's contact page */
+    email: { label: 'medomics.info[at]gmail.com', href: links.labContact },
     lab: { before: 'Developed and maintained by ', label: 'MEDomicsLab', href: links.lab },
     columns: [
       {
-        title: 'Product',
+        title: 'Application',
         links: [
           { label: 'Platform', href: 'platform' },
           { label: 'Ecosystem', href: 'ecosystem' },
@@ -686,7 +681,10 @@ export const en = {
         ],
       },
     ],
-    legal: ['© MEDomics contributors', 'Software licensed under GPL-3.0'],
+    legal: {
+      copyright: { before: '© ', label: 'MEDomicsLab', href: 'http://medomicslab.com/' },
+      license: 'Software licensed under GPL-3.0',
+    },
   },
 
   toast: {
@@ -802,10 +800,6 @@ export const en = {
         doc: links.applicationModule,
       },
     ],
-    guardrails: {
-      title: 'Guardrails built into the canvas',
-      text: 'A node dropped in the wrong box turns it red, pipelines must run from a dataset to the Analysis box, and column selectors are filtered by data type. Mistakes are caught before they cost you an afternoon.',
-    },
     filesTitle: 'File types',
     filesIntro: 'Everything MEDomics creates is a file in your workspace, so experiments are easy to version, share and reopen.',
     files: [
