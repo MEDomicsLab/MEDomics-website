@@ -643,7 +643,7 @@ export const en = {
     lab: { before: 'Developed and maintained by ', label: 'MEDomicsLab', href: links.lab },
     columns: [
       {
-        title: 'Product',
+        title: 'Application',
         links: [
           { label: 'Platform', href: 'platform' },
           { label: 'Ecosystem', href: 'ecosystem' },
