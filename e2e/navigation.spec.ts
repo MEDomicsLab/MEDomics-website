@@ -7,7 +7,7 @@ test.describe('desktop header', () => {
   test('the Platform menu lists the page top and every section, and closes with Escape', async ({ page }) => {
     await page.goto('/about/');
     await settle(page);
-    await header(page).getByRole('button', { name: 'Platform' }).click();
+    await header(page).getByRole('link', { name: 'Platform', exact: true }).hover();
     const panel = page.locator('.nm-viewport');
     for (const anchor of ['overview', 'design', 'development', 'collaborate', 'deployment', 'files', 'tools']) {
       await expect(panel.locator(`a[href="/platform/#${anchor}"]`)).toBeVisible();
@@ -16,12 +16,29 @@ test.describe('desktop header', () => {
     await expect(panel.locator('a[href="/platform/#design"]')).toBeHidden();
   });
 
+  test('clicking Platform or Ecosystem in the bar opens its page', async ({ page }) => {
+    for (const [name, path] of [
+      ['Platform', /\/platform\/$/],
+      ['Ecosystem', /\/ecosystem\/$/],
+    ] as const) {
+      await page.goto('/about/');
+      await settle(page);
+      await header(page).getByRole('link', { name, exact: true }).click();
+      await expect(page).toHaveURL(path);
+    }
+  });
+
   test('every menu link leads to an existing page and section', async ({ page }) => {
     await page.goto('/');
     await settle(page);
     const targets = new Set<string>();
-    for (const name of ['Platform', 'Ecosystem']) {
-      await header(page).getByRole('button', { name }).click();
+    for (const [name, first] of [
+      ['Platform', '/platform/#design'],
+      ['Ecosystem', '/ecosystem/#packages'],
+    ]) {
+      // the menu opens on hover after a short delay: wait for it before reading its links
+      await header(page).getByRole('link', { name, exact: true }).hover();
+      await expect(page.locator(`.nm-viewport a[href="${first}"]`)).toBeVisible();
       for (const h of await page.locator('.nm-viewport a').evaluateAll((as) => as.map((a) => a.getAttribute('href')!))) targets.add(h);
       await page.keyboard.press('Escape');
     }
@@ -49,7 +66,7 @@ test.describe('desktop header', () => {
   test('a #hash link from another page lands on its section', async ({ page }) => {
     await page.goto('/about/');
     await settle(page);
-    await header(page).getByRole('button', { name: 'Platform' }).click();
+    await header(page).getByRole('link', { name: 'Platform', exact: true }).hover();
     await page
       .locator('.nm-viewport')
       .getByRole('link', { name: /^File types/ })
@@ -63,7 +80,7 @@ test.describe('desktop header', () => {
   test('the Ecosystem menu leads to the page and to each of its sections', async ({ page }) => {
     await page.goto('/');
     await settle(page);
-    await header(page).getByRole('button', { name: 'Ecosystem' }).click();
+    await header(page).getByRole('link', { name: 'Ecosystem', exact: true }).hover();
     const panel = page.locator('.nm-viewport');
     await expect(panel.locator('a[href="/ecosystem/"]')).toBeVisible();
     for (const anchor of ['packages', 'plugins', 'tools']) {

@@ -275,6 +275,16 @@ export function Header({ dict }: { dict: Dict }) {
 
   const on = (path: string) => pathname.replace(/\/$/, '') === href(path).replace(/\/$/, '');
 
+  // Platform and Ecosystem are links to their pages (a click goes there) whose menus open on hover;
+  // from the keyboard, ArrowDown opens the menu and a second ArrowDown moves into it
+  const openOnArrow = (e: React.KeyboardEvent<HTMLElement>) => {
+    const v = e.currentTarget.dataset.menu ?? '';
+    if (e.key === 'ArrowDown' && v && menu !== v) {
+      e.preventDefault();
+      onMenuChange(v);
+    }
+  };
+
   /* Every destination, once: the desktop menus and the phone sheet are both built from these. */
   const platform: Entry[] = [
     {
@@ -342,9 +352,11 @@ export function Header({ dict }: { dict: Dict }) {
         <NavigationMenu.Root ref={rootRef} value={menu} onValueChange={onMenuChange} className="relative hidden lg:flex" delayDuration={80}>
           <NavigationMenu.List ref={listRef} className="flex h-full">
             <NavigationMenu.Item value="platform">
-              <NavigationMenu.Trigger data-menu="platform" className={`${cell} group gap-[0.5rem]`}>
-                <span className="lines">{n.platform}</span>
-                <Chevron />
+              <NavigationMenu.Trigger asChild data-menu="platform" onKeyDown={openOnArrow}>
+                <Link href={href('platform')} className={`${cell} group gap-[0.5rem]`} aria-current={on('platform') ? 'page' : undefined}>
+                  <span className="lines">{n.platform}</span>
+                  <Chevron />
+                </Link>
               </NavigationMenu.Trigger>
               <NavigationMenu.Content className="nm-content w-[60rem] max-w-[100vw]">
                 <div className="grid grid-cols-[17rem_1fr]">
@@ -360,9 +372,11 @@ export function Header({ dict }: { dict: Dict }) {
             </NavigationMenu.Item>
 
             <NavigationMenu.Item value="ecosystem">
-              <NavigationMenu.Trigger data-menu="ecosystem" className={`${cell} group gap-[0.5rem]`}>
-                <span className="lines">{n.ecosystem}</span>
-                <Chevron />
+              <NavigationMenu.Trigger asChild data-menu="ecosystem" onKeyDown={openOnArrow}>
+                <Link href={href('ecosystem')} className={`${cell} group gap-[0.5rem]`} aria-current={on('ecosystem') ? 'page' : undefined}>
+                  <span className="lines">{n.ecosystem}</span>
+                  <Chevron />
+                </Link>
               </NavigationMenu.Trigger>
               <NavigationMenu.Content className="nm-content w-[60rem] max-w-[100vw]">
                 <div className="grid grid-cols-[17rem_1fr]">
