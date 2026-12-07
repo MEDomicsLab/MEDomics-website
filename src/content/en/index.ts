@@ -37,7 +37,6 @@ export const en = {
       { title: 'Development layer', text: 'Learning, Evaluation and Federated Learning.', anchor: 'development' },
       { title: 'Collaboration', text: 'Share code, models and pipelines.', anchor: 'collaborate' },
       { title: 'Deployment layer', text: 'The Application module.', anchor: 'deployment' },
-      { title: 'Guardrails', text: 'Mistakes caught on the canvas.', anchor: 'guardrails' },
       { title: 'File types', text: 'Everything is a workspace file.', anchor: 'files' },
       { title: 'Also in the box', text: 'Editor, terminal, Jupyter, viewers.', anchor: 'tools' },
     ],
@@ -518,7 +517,7 @@ export const en = {
         path: 'platform',
         title: 'Platform',
         text: 'Every module, layer by layer: data preparation, visual machine learning, evaluation, federated learning and deployment.',
-        highlights: ['Design, development and deployment layers', 'Guardrails on the canvas', 'File types and built-in tools'],
+        highlights: ['Design, development and deployment layers', 'Pipelines and code generation', 'File types and built-in tools'],
         tone: 'blue',
         face: 'canvas',
       },
@@ -799,10 +798,6 @@ export const en = {
         doc: links.applicationModule,
       },
     ],
-    guardrails: {
-      title: 'Guardrails built into the canvas',
-      text: 'A node dropped in the wrong box turns it red, pipelines must run from a dataset to the Analysis box, and column selectors are filtered by data type. Mistakes are caught before they cost you an afternoon.',
-    },
     filesTitle: 'File types',
     filesIntro: 'Everything MEDomics creates is a file in your workspace, so experiments are easy to version, share and reopen.',
     files: [

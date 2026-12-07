@@ -101,19 +101,6 @@ export default function PlatformPage() {
         );
       })}
 
-      <Section id="guardrails" label={p.guardrails.title}>
-        <div className="container-x grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
-          <div>
-            <PixelIcon name="shield" size={36} />
-            <h2 className="mt-6 text-h2">{p.guardrails.title}</h2>
-            <p className="mt-5">{p.guardrails.text}</p>
-          </div>
-          <WindowFrame title="Training box" rounded={false} className="reveal mx-auto w-full max-w-[40rem]">
-            <Shot name="guardrail" sizes="460px" />
-          </WindowFrame>
-        </div>
-      </Section>
-
       <Section id="files" label={p.filesTitle}>
         <SplitHeader title={p.filesTitle} intro={p.filesIntro} />
         <div className="container-x mt-12">

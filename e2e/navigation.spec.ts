@@ -9,7 +9,7 @@ test.describe('desktop header', () => {
     await settle(page);
     await header(page).getByRole('button', { name: 'Platform' }).click();
     const panel = page.locator('.nm-viewport');
-    for (const anchor of ['overview', 'design', 'development', 'collaborate', 'deployment', 'guardrails', 'files', 'tools']) {
+    for (const anchor of ['overview', 'design', 'development', 'collaborate', 'deployment', 'files', 'tools']) {
       await expect(panel.locator(`a[href="/platform/#${anchor}"]`)).toBeVisible();
     }
     await page.keyboard.press('Escape');
@@ -52,11 +52,11 @@ test.describe('desktop header', () => {
     await header(page).getByRole('button', { name: 'Platform' }).click();
     await page
       .locator('.nm-viewport')
-      .getByRole('link', { name: /^Guardrails/ })
+      .getByRole('link', { name: /^File types/ })
       .click();
-    await expect(page).toHaveURL(/\/platform\/#guardrails$/);
+    await expect(page).toHaveURL(/\/platform\/#files$/);
     await expect
-      .poll(() => page.evaluate(() => Math.round(document.getElementById('guardrails')!.getBoundingClientRect().top)), { timeout: 8_000 })
+      .poll(() => page.evaluate(() => Math.round(document.getElementById('files')!.getBoundingClientRect().top)), { timeout: 8_000 })
       .toBeLessThan(120);
   });
 

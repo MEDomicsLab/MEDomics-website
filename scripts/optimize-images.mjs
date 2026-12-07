@@ -51,13 +51,6 @@ const jobs = [
     alt: 'Learning module canvas: Dataset, Clean, Split and Model nodes in the Initialization box',
   },
   {
-    name: 'guardrail',
-    file: 'MisplaceClean.PNG',
-    scale: 2,
-    widths: [722],
-    alt: 'A Clean node misplaced in the Training box turns the box red',
-  },
-  {
     name: 'results-analysis',
     file: 'ResultsAnalysis.PNG',
     widths: [1099],
