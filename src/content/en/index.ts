@@ -637,8 +637,9 @@ export const en = {
 
   footer: {
     contactTitle: 'Get in touch',
-    contactText: 'Questions, ideas or bugs? The team answers on Discord and GitHub.',
     location: 'McGill University · Montréal, Canada',
+    /** written out on purpose, not a mailto link: it leads to the lab's contact page */
+    email: { label: 'medomics.info[at]gmail.com', href: links.labContact },
     lab: { before: 'Developed and maintained by ', label: 'MEDomicsLab', href: links.lab },
     columns: [
       {

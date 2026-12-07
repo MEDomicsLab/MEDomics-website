@@ -19,7 +19,11 @@ export function Footer({ dict }: { dict: Dict }) {
           <div className="ft-col col-span-2 sm:col-span-1" style={{ '--ft-rise': '50px' } as React.CSSProperties}>
             <h2 className="ft-heading">{f.contactTitle}</h2>
             <div className="ft-list">
-              <p className="text-muted">{f.contactText}</p>
+              <p>
+                <SmartLink href={f.email.href} className="group whitespace-nowrap">
+                  <span className="lines">{f.email.label}</span> <HoverArrow />
+                </SmartLink>
+              </p>
               <p className="mt-3">
                 {f.lab.before}
                 <SmartLink href={f.lab.href} className="group whitespace-nowrap">
