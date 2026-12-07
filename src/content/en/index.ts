@@ -117,6 +117,7 @@ export const en = {
     pocs: 'Reproduce proofs of concept',
     tutorials: 'Watch tutorials',
     video: 'Watch the intro video',
+    flow: { label: 'Build pipelines, generate their code, share both', steps: ['Pipelines', 'Code', 'Share'] },
     scroll: 'Scroll',
     scrollLabel: 'Scroll to the layers',
     sceneTitle: 'Learning module · experiment',

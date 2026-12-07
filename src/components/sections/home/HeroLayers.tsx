@@ -17,6 +17,7 @@ import { IsoStack, PlateArt, STACK_PITCH, type Face } from '@/components/illustr
 import { SPLIT_GRID, SPLIT_TITLE, SPLIT_INTRO } from '@/components/layout/Section';
 import { links } from '@/content/links';
 import { PipelineScene } from './PipelineScene';
+import { HeroFlow } from './HeroFlow';
 
 const FACES: Face[] = ['table', 'canvas', 'network', 'form'];
 
@@ -251,19 +252,22 @@ export function HeroLayers({ dict, release }: { dict: Dict; release: { version: 
                     <WindowFrame title={h.sceneTitle} rounded={false} className="hl-scene-frame min-w-0 lg:flex-1">
                       <PipelineScene label={h.sceneLabel} />
                     </WindowFrame>
-                    <div className="flex flex-col gap-2 sm:grid sm:grid-cols-2 lg:flex lg:flex-none lg:flex-col">
-                      <Button href="download" icon={<PixelIcon name="download" size={24} />}>
-                        {h.cta}
-                      </Button>
-                      <Button href={links.docs} variant="secondary">
-                        {h.docs}
-                      </Button>
-                      <Button href={links.pocs} variant="secondary">
-                        {h.pocs}
-                      </Button>
-                      <Button href={links.youtube} variant="secondary">
-                        {h.tutorials}
-                      </Button>
+                    <div className="flex flex-col gap-6 lg:flex-none lg:gap-8">
+                      <HeroFlow label={h.flow.label} steps={h.flow.steps} />
+                      <div className="flex flex-col gap-2 sm:grid sm:grid-cols-2 lg:flex lg:flex-col">
+                        <Button href="download" icon={<PixelIcon name="download" size={24} />}>
+                          {h.cta}
+                        </Button>
+                        <Button href={links.docs} variant="secondary">
+                          {h.docs}
+                        </Button>
+                        <Button href={links.pocs} variant="secondary">
+                          {h.pocs}
+                        </Button>
+                        <Button href={links.youtube} variant="secondary">
+                          {h.tutorials}
+                        </Button>
+                      </div>
                     </div>
                   </div>
                 </div>
