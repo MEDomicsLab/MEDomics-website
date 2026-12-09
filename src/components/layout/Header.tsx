@@ -31,7 +31,9 @@ function Brand() {
   return (
     <span className="inline-flex items-center gap-[0.45rem]">
       <Logo sizes="40px" priority className="w-[2rem]" />
-      <span className="font-heading text-[1.3rem] leading-none tracking-[-0.03em]">MEDomics</span>
+      <span data-nav-wordmark className="font-heading text-[1.3rem] leading-none tracking-[-0.03em]">
+        MEDomics
+      </span>
     </span>
   );
 }

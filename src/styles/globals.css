@@ -892,7 +892,6 @@ html[data-nav-instant] .nav-surface * {
   }
 }
 
-/* preloader: plates drop in (power2.in), wordmark rises (power3.out), curtain lifts */
 .preloader .pl-solid {
   opacity: 0;
 }
@@ -905,10 +904,29 @@ html[data-nav-instant] .nav-surface * {
 .preloader.is-run .pl-word {
   animation: pl-rise 0.5s 0.95s cubic-bezier(0.33, 1, 0.68, 1) forwards;
 }
-.preloader.is-run {
+.pl-lockup {
+  left: var(--pl-left, 1.5rem);
+}
+.preloader.is-run .pl-lockup {
   animation:
-    pl-lift 0.6s 1.55s cubic-bezier(0.65, 0, 0.35, 1) forwards,
-    preloader-hide 0s 3.2s forwards;
+    pl-dock 0.6s 1.55s cubic-bezier(0.32, 0.65, 0.25, 1) both,
+    pl-ink 0.16s 1.99s ease-out forwards;
+}
+.preloader.is-run .pl-curtain {
+  animation: pl-lift 0.6s 1.55s cubic-bezier(0.65, 0, 0.35, 1) forwards;
+}
+html[data-preloader='on'] [data-nav-wordmark] {
+  animation: page-appear 0s 3.2s backwards;
+}
+@keyframes pl-dock {
+  to {
+    transform: translateY(var(--pl-y, -100vh)) scale(var(--pl-scale, 1));
+  }
+}
+@keyframes pl-ink {
+  to {
+    color: var(--pl-color, var(--ivory));
+  }
 }
 @keyframes pl-drop {
   from {
