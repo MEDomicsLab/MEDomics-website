@@ -144,6 +144,21 @@ export const en = {
     close: 'Close the video',
   },
 
+  poster: {
+    label: 'Look at our vision',
+    format: '(poster)',
+    title: 'Our vision',
+    close: 'Close the poster',
+    download: 'Download poster',
+    preview: 'Poster preview',
+    zoom: 'Poster zoom',
+    zoomIn: 'Zoom in',
+    zoomOut: 'Zoom out',
+    fit: 'Fit poster to view',
+    fitLabel: 'Fit',
+    alt: 'Agentic Artificial Intelligence for Precision Medicine Research with MEDomics. Simon Provost and Martin Vallières propose a local AI assistant that coordinates MEDomics modules to help interdisciplinary medical AI teams build and share modelling workflows.',
+  },
+
   layers: {
     title: ['One workspace, from the design', 'to the development and the deployment', 'of machine learning (ML)', 'with tabular data'],
     intro:

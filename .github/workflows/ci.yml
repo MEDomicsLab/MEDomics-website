@@ -75,6 +75,15 @@ jobs:
           include-hidden-files: true
           retention-days: 7
 
+      - uses: actions/upload-artifact@v7
+        with:
+          name: e2e-content
+          path: |
+            src/content/progress.json
+            src/content/releases.json
+          if-no-files-found: error
+          retention-days: 7
+
   e2e:
     name: Playwright e2e
     needs: build
@@ -93,6 +102,10 @@ jobs:
         with:
           name: out
           path: out
+      - uses: actions/download-artifact@v8
+        with:
+          name: e2e-content
+          path: src/content
       - name: Run end-to-end tests (accessibility runs in its own job)
         run: npx playwright test --grep-invert "a11y:"
       - if: failure()

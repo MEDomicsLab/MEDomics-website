@@ -10,14 +10,16 @@ import { RollingText } from '@/components/motion/RollingText';
 import { MaskLines, MaskWords, indexLines } from '@/components/motion/Masks';
 import { FallingBlocks } from '@/components/canvas/FallingBlocks';
 import { Button, TertiaryLink } from '@/components/ui/Button';
-import { VideoDialog } from '@/components/ui/VideoDialog';
+import { MediaDialog } from '@/components/ui/MediaDialog';
 import { WindowFrame } from '@/components/ui/Shot';
+import { YouTubeEmbed } from '@/components/ui/YouTubeEmbed';
 import { PixelIcon } from '@/components/illustrations/pixel/PixelIcon';
 import { IsoStack, PlateArt, STACK_PITCH, type Face } from '@/components/illustrations/iso/Iso';
 import { SPLIT_GRID, SPLIT_TITLE, SPLIT_INTRO } from '@/components/layout/Section';
 import { links } from '@/content/links';
 import { PipelineScene } from './PipelineScene';
 import { HeroFlow } from './HeroFlow';
+import { PosterDialog } from './PosterDialog';
 
 const FACES: Face[] = ['table', 'canvas', 'network', 'form'];
 
@@ -237,8 +239,19 @@ export function HeroLayers({ dict, release }: { dict: Dict; release: { version: 
               <RollingText lines={h.title} id="hero-title" className="text-h1" />
               <div>
                 <p className="text-body">{h.text}</p>
-                <div className="mt-5 flex flex-col sm:flex-row lg:mt-4">
-                  <VideoDialog label={h.video} title={dict.video.title} close={dict.video.close} src={links.introVideoEmbed} />
+                <div className="mt-5 flex flex-col gap-2 sm:flex-row sm:flex-wrap lg:mt-4">
+                  <MediaDialog
+                    label={h.video}
+                    icon="play"
+                    title={dict.video.title}
+                    close={dict.video.close}
+                    width="min(92vw, calc((100svh - 8rem) * 16 / 9))"
+                  >
+                    <div className="aspect-video">
+                      <YouTubeEmbed src={links.introVideoEmbed} title={dict.video.title} eager />
+                    </div>
+                  </MediaDialog>
+                  <PosterDialog copy={dict.poster} />
                 </div>
               </div>
             </div>
