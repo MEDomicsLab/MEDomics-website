@@ -1,6 +1,5 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import Image from 'next/image';
 import type { Dict } from '@/content/types';
 import type { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { FULL_MOTION } from '@/lib/motion';
@@ -20,9 +19,9 @@ import { SPLIT_GRID, SPLIT_TITLE, SPLIT_INTRO } from '@/components/layout/Sectio
 import { links } from '@/content/links';
 import { PipelineScene } from './PipelineScene';
 import { HeroFlow } from './HeroFlow';
+import { PosterDialog } from './PosterDialog';
 
 const FACES: Face[] = ['table', 'canvas', 'network', 'form'];
-const VISION_POSTER = '/images/medomics-vision-poster.avif';
 
 /*
  * Scroll budget, in viewport heights from the start of the pin:
@@ -252,36 +251,7 @@ export function HeroLayers({ dict, release }: { dict: Dict; release: { version: 
                       <YouTubeEmbed src={links.introVideoEmbed} title={dict.video.title} eager />
                     </div>
                   </MediaDialog>
-                  <MediaDialog
-                    label={
-                      <span>
-                        {dict.poster.label} <span className="ml-0.5 text-caption opacity-85">{dict.poster.format}</span>
-                      </span>
-                    }
-                    icon="poster"
-                    title={dict.poster.title}
-                    close={dict.poster.close}
-                    width="min(92vw, max(18rem, calc((100svh - 5rem) * 3 / 4)))"
-                    actions={
-                      <a
-                        href={VISION_POSTER}
-                        download
-                        className="flex h-full shrink-0 items-center gap-2 border-l border-fg px-2 text-control hover:bg-fg hover:text-bg focus-visible:-outline-offset-2 sm:px-3"
-                      >
-                        <PixelIcon name="download" size={16} />
-                        {dict.poster.download}
-                      </a>
-                    }
-                  >
-                    <Image
-                      src={VISION_POSTER}
-                      alt={dict.poster.alt}
-                      width={3600}
-                      height={4800}
-                      loading="eager"
-                      className="block h-auto max-h-[calc(100svh-5rem)] w-full object-contain"
-                    />
-                  </MediaDialog>
+                  <PosterDialog copy={dict.poster} />
                 </div>
               </div>
             </div>
