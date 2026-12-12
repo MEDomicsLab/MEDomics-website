@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useId, useRef } from 'react';
+import { useEffect, useId, useRef, type ReactElement, type ReactNode } from 'react';
 import { prefersReduced } from '@/lib/motion';
 
 /*
@@ -17,6 +17,10 @@ import { prefersReduced } from '@/lib/motion';
  * TP 66 · FN 14 · FP 18 · TN 102 → accuracy .8400, recall .8250, precision .7857, F1 .8049,
  * kappa .6694, MCC .6700. ROC: binormal curve (b = 0.75) with AUC .9124, passing through the
  * operating point (FPR .15, TPR .825).
+ *
+ * Last, the cursor presses Generate on pipeline 1 and the notebook MEDomics writes for it opens in
+ * a window of its own, over the whole module (instructions, imports, one cell per node with its
+ * output), and scrolls from top to bottom. Then the scene clears and the timeline starts over.
  */
 
 type Kind = 'dataset' | 'split' | 'model' | 'train' | 'analysis';
@@ -132,6 +136,8 @@ type Layout = {
   btn: { fin: number; gen: number; h: number; font: number; icon: number };
   full: boolean;
   cursor0: Pt;
+  /** the generated notebook: a scale for its text and spacing (its window fills the stage) */
+  nb: { f: number };
 };
 
 /*
@@ -166,6 +172,7 @@ const WIDE: Layout = {
   btn: { fin: 150, gen: 84, h: 22, font: 10, icon: 10 },
   full: true,
   cursor0: [728, 600],
+  nb: { f: 1.1 },
 };
 
 /* Compact: one column (x 147) top to bottom, the three models side by side with LogR in the middle; Analysis below the boxes. */
@@ -197,9 +204,14 @@ const COMPACT: Layout = {
   btn: { fin: 118, gen: 60, h: 18, font: 8, icon: 8 },
   full: false,
   cursor0: [320, 680],
+  nb: { f: 0.95 },
 };
 
 const nodeH = (n: Node) => (n.field ? 78 : 44);
+/** Centre line of a pipeline's header row in the results panel (its action buttons sit on it). */
+const headCy = (l: Layout) => (l.full ? 17 : 13);
+/** Pipeline 1's Generate button, in stage coordinates. */
+const genAt = (l: Layout): Pt => [l.panel.x + l.panel.w - 8 - l.btn.gen / 2, l.panel.y + headCy(l)];
 
 function handle(l: Layout, i: number, side: 'in' | 'out'): Pt {
   const [x, y] = l.nodes[i];
@@ -389,7 +401,7 @@ function RocPlot({ x, y, s, ticks }: { x: number; y: number; s: number; ticks: b
 }
 
 /** "Finalize & Save Model" and "Generate", right-aligned on a pipeline's header row (centre line cy). */
-function Actions({ l, cy }: { l: Layout; cy: number }) {
+function Actions({ l, cy, main = false }: { l: Layout; cy: number; main?: boolean }) {
   const b = l.btn;
   const i = b.icon;
   const st = { fill: 'none', stroke: '#fff', strokeWidth: 1, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
@@ -415,11 +427,14 @@ function Actions({ l, cy }: { l: Layout; cy: number }) {
         x += btn.w + 6;
         return (
           <g key={btn.label} transform={`translate(${at} ${cy - b.h / 2})`}>
-            <rect width={btn.w} height={b.h} rx={5} fill={C.accent} />
-            <text x={(btn.w - i - 6) / 2} y={b.h / 2 + b.font * 0.36} fontSize={b.font} fontWeight={700} textAnchor="middle" fill="#fff">
-              {btn.label}
-            </text>
-            <path d={btn.icon} transform={`translate(${btn.w - i - 8} ${(b.h - i) / 2})`} {...st} />
+            {/* pipeline 1's Generate is pressed by the timeline */}
+            <g className={main && btn.label === 'Generate' ? 'ps-gen' : undefined}>
+              <rect width={btn.w} height={b.h} rx={5} fill={C.accent} />
+              <text x={(btn.w - i - 6) / 2} y={b.h / 2 + b.font * 0.36} fontSize={b.font} fontWeight={700} textAnchor="middle" fill="#fff">
+                {btn.label}
+              </text>
+              <path d={btn.icon} transform={`translate(${btn.w - i - 8} ${(b.h - i) / 2})`} {...st} />
+            </g>
           </g>
         );
       })}
@@ -477,7 +492,7 @@ function Results({ l }: { l: Layout }) {
                 </g>
               );
             })}
-            <Actions l={l} cy={17} />
+            <Actions l={l} cy={headCy(l)} main />
             <line x1={0} y1={34} x2={p.w} y2={34} stroke={C.line} />
             {/* ROC */}
             <text x={34} y={50} fontSize={10} fontWeight={600} fill={C.text}>
@@ -571,7 +586,7 @@ function Results({ l }: { l: Layout }) {
             <text x={12} y={18} fontSize={11} fontWeight={700} fill={C.text}>
               Pipeline 1 · Analysis
             </text>
-            <Actions l={l} cy={13} />
+            <Actions l={l} cy={headCy(l)} main />
             <line x1={0} y1={26} x2={p.w} y2={26} stroke={C.line} />
             <RocPlot x={34} y={34} s={88} ticks={false} />
             <text transform="translate(18 78) rotate(-90)" fontSize={9} textAnchor="middle" fill={C.mute}>
@@ -594,6 +609,269 @@ function Results({ l }: { l: Layout }) {
             <ClosedRuns l={l} y={136} row={24} size={11} />
           </g>
         )}
+      </g>
+    </g>
+  );
+}
+
+/* ───────── the generated notebook (Jupyter look) ───────── */
+
+const NB_FILE = 'pipeline_1.ipynb';
+const NB_IMPORTS = [
+  'import json',
+  'import pandas as pd',
+  'from pathlib import Path',
+  'from pycaret.classification import ClassificationExperiment',
+];
+/** One code cell per node of pipeline 1, in run order, each with its output. */
+const NB_CELLS: { code: string[]; out: string }[] = [
+  {
+    code: ['# Dataset', "df = pd.read_csv(Path('data') / 'custom_data_file.csv')", 'exp = ClassificationExperiment()'],
+    out: '1000 rows × 24 columns',
+  },
+  {
+    code: ['# Split', "exp.setup(df, target='outcome', train_size=0.8,", '          fold=5, session_id=54288)'],
+    out: 'Train: 800 rows · Holdout: 200 rows · 5 folds',
+  },
+  { code: ['# Model: LogR', "model = exp.create_model('lr')"], out: 'Mean of 5 folds · Accuracy 0.8312 · AUC 0.9031' },
+  {
+    code: ['# Train model', "model = exp.tune_model(model, optimize='AUC')"],
+    out: 'Fitting 5 folds for each of 10 candidates, totalling 50 fits',
+  },
+  { code: ['# Analysis', "exp.plot_model(model, plot='auc')"], out: '' },
+];
+const NB_STEPS = [
+  'Select a kernel with the MEDomics Python dependencies installed.',
+  'Run the cells in order: each one is a node of the pipeline.',
+  'Change a node’s settings in its cell, then run it again.',
+];
+
+/** Python tokens, coloured as in Jupyter: comments, strings, keywords, numbers. */
+const TOKEN = /(#.*)|('[^']*')|\b(import|from|as|True|False|None)\b|\b(\d+(?:\.\d+)?)\b/g;
+function Py({ line }: { line: string }) {
+  const parts: ReactNode[] = [];
+  let last = 0;
+  for (const m of line.matchAll(TOKEN)) {
+    const at = m.index ?? 0;
+    if (at > last) parts.push(line.slice(last, at));
+    const [all, comment, str, keyword] = m;
+    const style = comment
+      ? { fill: 'var(--ps-com)', fontStyle: 'italic' }
+      : str
+        ? { fill: 'var(--ps-str)' }
+        : keyword
+          ? { fill: 'var(--ps-kw)', fontWeight: 700 }
+          : { fill: 'var(--ps-num)' };
+    parts.push(
+      <tspan key={at} style={style}>
+        {all}
+      </tspan>,
+    );
+    last = at + all.length;
+  }
+  if (last < line.length) parts.push(line.slice(last));
+  return <>{parts}</>;
+}
+
+/** The notebook's cells, laid out top to bottom at width w; returns them and their height. */
+function notebookCells(w: number, f: number) {
+  const pad = 18 * f;
+  const gap = 10 * f;
+  const out: ReactNode[] = [];
+  let y = pad;
+  const add = (node: ReactElement) => out.push(<g key={out.length}>{node}</g>);
+  /** one line of text: its baseline sits one font size below y, and y moves down a line */
+  const text = (t: ReactNode, size: number, x = pad, weight = 400, fill = C.text) => {
+    add(
+      <text x={x} y={y + size} fontSize={size} fontWeight={weight} fill={fill}>
+        {t}
+      </text>,
+    );
+    y += size * 1.6;
+  };
+
+  // markdown cell (selected): title, intro, instructions
+  const top = y;
+  const at = out.length;
+  const inner = pad + 14 * f;
+  y += 12 * f;
+  text('MEDomics Learning Notebook', 19 * f, inner, 700);
+  y += 2 * f;
+  text('This notebook was generated from the selected learning pipeline.', 11 * f, inner);
+  y += 4 * f;
+  text('Instructions:', 11 * f, inner, 700);
+  [...NB_STEPS, null].forEach((step, i) => {
+    add(
+      <text x={inner + 4 * f} y={y + 11 * f} fontSize={11 * f} fill={C.text}>
+        {i + 1}.
+      </text>,
+    );
+    text(
+      step ?? (
+        <>
+          For more information, refer to the <tspan fill="var(--ps-link)">MEDomics documentation</tspan>.
+        </>
+      ),
+      11 * f,
+      inner + 20 * f,
+    );
+  });
+  y += 8 * f;
+  const icons = ['M1 3h6v6H1ZM3 1h6v6', 'M5 9V1M2 4l3-3 3 3', 'M5 1v8M2 6l3 3 3-3', 'M1 2h8M3 2V1h4v1M2 2l1 7h4l1-7'];
+  out.splice(
+    at,
+    0,
+    <g key="md">
+      <rect x={pad} y={top} width={w - 2 * pad} height={y - top} fill="var(--ps-surface)" stroke={C.line} />
+      <rect x={pad} y={top} width={3} height={y - top} fill={C.accent} />
+      {icons.map((d, i) => (
+        <path
+          key={d}
+          d={d}
+          transform={`translate(${w - pad - (icons.length - i) * 18 * f} ${top + 8 * f}) scale(${f})`}
+          fill="none"
+          stroke={C.mute}
+          strokeWidth={1.1}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      ))}
+    </g>,
+  );
+  y += gap;
+
+  // run metadata (dummy)
+  text('Generated on 2026-08-09 16:11:49 · Outcome: outcome', 11 * f, pad + 4 * f);
+  y += gap / 2;
+
+  const code = (lines: string[]) => {
+    const size = 10.5 * f;
+    const lh = size * 1.55;
+    const ip = 9 * f;
+    const h = ip * 2 + lines.length * lh - (lh - size);
+    const y0 = y;
+    add(
+      <g>
+        <rect x={pad} y={y0} width={w - 2 * pad} height={h} fill="var(--ps-code)" stroke={C.line} />
+        {lines.map((ln, i) => (
+          <text
+            key={i}
+            x={pad + ip}
+            y={y0 + ip + i * lh + size * 0.85}
+            fontSize={size}
+            fill={C.text}
+            xmlSpace="preserve"
+            style={{ fontFamily: 'var(--font-code)', whiteSpace: 'pre' }}
+          >
+            <Py line={ln} />
+          </text>
+        ))}
+      </g>,
+    );
+    y += h + 6 * f;
+  };
+
+  code(NB_IMPORTS);
+  y += gap;
+  text('Generated Pipeline: Pipeline 1', 15 * f, pad, 600);
+  text('Pipeline’s nodes:', 12 * f, pad, 700);
+  text('Dataset → Split → LogR → Train → Analysis', 12 * f, pad, 700);
+  y += gap / 2;
+
+  NB_CELLS.forEach((cell) => {
+    code(cell.code);
+    if (cell.out) text(cell.out, 10.5 * f, pad + 9 * f, 400, C.mute);
+    y += gap / 2;
+  });
+
+  // the Analysis cell's output: the ROC curve of pipeline 1
+  const s = 96 * f;
+  const x0 = pad + 34 * f;
+  const y0 = y + 4 * f;
+  add(
+    <g>
+      <rect x={x0} y={y0} width={s} height={s} fill="var(--ps-surface-2)" stroke={C.line} />
+      <line x1={x0} y1={y0 + s} x2={x0 + s} y2={y0} stroke="var(--ps-diag)" strokeDasharray="3 3" />
+      <path d={`${rocPath(x0, y0, s)} L${x0 + s} ${y0 + s} L${x0} ${y0 + s} Z`} fill={C.accent} opacity={0.1} />
+      <path d={rocPath(x0, y0, s)} fill="none" stroke={C.accent} strokeWidth={1.8} strokeLinejoin="round" />
+      <text transform={`translate(${x0 - 8 * f} ${y0 + s / 2}) rotate(-90)`} fontSize={9 * f} textAnchor="middle" fill={C.mute}>
+        True positive rate
+      </text>
+      <text x={x0 + s / 2} y={y0 + s + 13 * f} fontSize={9 * f} textAnchor="middle" fill={C.mute}>
+        False positive rate
+      </text>
+      <text x={x0 + s + 16 * f} y={y0 + 16 * f} fontSize={11 * f} fontWeight={600} fill={C.text}>
+        ROC · Logistic Regression
+      </text>
+      <text x={x0 + s + 16 * f} y={y0 + 34 * f} fontSize={10.5 * f} fill={C.mute}>
+        AUC = 0.912 · holdout set, n = 200
+      </text>
+    </g>,
+  );
+  y = y0 + s + 13 * f + pad;
+  return { cells: out, h: y };
+}
+
+/**
+ * The notebook Generate opens: a Jupyter window over the whole stage, palette included (it opens
+ * outside the Learning module, not inside its canvas). Hidden in the server-rendered frame
+ * (no-JS and reduced-motion visitors keep the finished experiment); the timeline shows it and
+ * scrolls its body (`data-scroll` px) with the scrollbar thumb.
+ */
+function Notebook({ l, clip }: { l: Layout; clip: string }) {
+  const { f } = l.nb;
+  const win = { w: l.W, h: l.H };
+  const head = 30 * f;
+  const view = win.h - head;
+  const { cells, h } = notebookCells(win.w, f);
+  const scroll = Math.max(0, Math.ceil(h - view));
+  const thumb = Math.max(24, (view * view) / h);
+  return (
+    <g>
+      <g className="ps-nb" opacity={0} visibility="hidden">
+        <rect width={win.w} height={win.h} fill="var(--ps-surface)" />
+        <clipPath id={clip}>
+          <rect y={head} width={win.w} height={view} />
+        </clipPath>
+        <g clipPath={`url(#${clip})`}>
+          <g transform={`translate(0 ${head})`}>
+            <g className="ps-nb-body" data-scroll={scroll}>
+              {cells}
+            </g>
+          </g>
+          {/* scrollbar */}
+          <rect
+            className="ps-nb-thumb"
+            data-travel={view - thumb - 8}
+            x={win.w - 7}
+            y={head + 4}
+            width={4}
+            height={thumb}
+            rx={2}
+            fill={C.mute}
+            opacity={0.45}
+          />
+        </g>
+        {/* tab bar: the notebook's tab, the kernel on the right */}
+        <rect width={win.w} height={head} fill={C.rail} />
+        <line x1={0} y1={head} x2={win.w} y2={head} stroke={C.nodeLine} />
+        <g transform={`translate(${10 * f} ${5 * f})`}>
+          <rect width={150 * f} height={head - 5 * f + 0.5} fill="var(--ps-surface)" stroke={C.line} />
+          <rect width={150 * f} height={2} fill={C.accent} />
+          <rect x={9 * f} y={(head - 5 * f) / 2 - 5 * f} width={10 * f} height={10 * f} rx={2} fill="#f37726" />
+          <text x={25 * f} y={(head - 5 * f) / 2 + 3.6 * f} fontSize={10.5 * f} fill={C.text}>
+            {NB_FILE}
+          </text>
+          <path
+            d={`M${136 * f} ${(head - 5 * f) / 2 - 3.5 * f}l${7 * f} ${7 * f}m0 ${-7 * f}l${-7 * f} ${7 * f}`}
+            stroke={C.mute}
+            strokeWidth={1.2}
+          />
+        </g>
+        <text x={win.w - 22 * f} y={head / 2 + 3.6 * f} fontSize={10 * f} textAnchor="end" fill={C.mute}>
+          Python 3 (ipykernel)
+        </text>
+        <circle cx={win.w - 12 * f} cy={head / 2} r={4 * f} fill="none" stroke={C.mute} strokeWidth={1.2} />
       </g>
     </g>
   );
@@ -673,6 +951,7 @@ function Stage({ l, uid }: { l: Layout; uid: string }) {
         ))}
 
         <Results l={l} />
+        <Notebook l={l} clip={`${uid}-${l.key}-nb`} />
 
         {/* cursor (hotspot at its origin) */}
         <g className="ps-cursor" opacity={0}>
@@ -706,6 +985,10 @@ function build(gsap: Gsap, svg: SVGSVGElement, l: Layout) {
   const rocDot = q<SVGCircleElement>('.ps-roc-dot');
   const metrics = q<SVGGElement>('.ps-metric');
   const finalD = edges.map((e) => e.getAttribute('d') ?? '');
+  const gen = svg.querySelector<SVGGElement>('.ps-gen')!;
+  const nb = svg.querySelector<SVGGElement>('.ps-nb')!;
+  const nbBody = svg.querySelector<SVGGElement>('.ps-nb-body')!;
+  const nbThumb = svg.querySelector<SVGRectElement>('.ps-nb-thumb')!;
 
   const reset = () => {
     gsap.set(cards, { autoAlpha: 0, x: 0, y: 0, scale: 1 });
@@ -724,6 +1007,9 @@ function build(gsap: Gsap, svg: SVGSVGElement, l: Layout) {
     gsap.set(dones, { autoAlpha: 0, scale: 0.3, transformOrigin: '50% 50%' });
     gsap.set(rocLine, { strokeDashoffset: 1 });
     gsap.set([...rocArea, ...rocDot, ...metrics], { autoAlpha: 0 });
+    gsap.set(gen, { scale: 1, transformOrigin: '50% 50%' });
+    gsap.set(nb, { autoAlpha: 0, scale: 0.97, transformOrigin: '50% 50%' });
+    gsap.set([nbBody, nbThumb], { y: 0 });
   };
 
   const tl = gsap.timeline({ paused: true, defaults: { ease: 'power2.inOut' } });
@@ -806,11 +1092,36 @@ function build(gsap: Gsap, svg: SVGSVGElement, l: Layout) {
     .to(rocDot, { autoAlpha: 1, duration: 0.2 }, 'res+=1.3')
     .to(metrics, { autoAlpha: 1, duration: 0.35, stagger: 0.18, ease: 'power1.out' }, 'res+=0.7');
 
+  // 5. Generate on pipeline 1: its notebook opens at the top and scrolls to the bottom
+  tl.addLabel('gen', 'res+=1.9')
+    .set(cursor, { x: l.cursor0[0], y: l.cursor0[1] }, 'gen')
+    .to(cursor, { autoAlpha: 1, duration: 0.2 }, 'gen');
+  move(genAt(l), 0.6);
+  click();
+  tl.to(gen, { scale: 0.9, duration: 0.08 }, '<')
+    .to(gen, { scale: 1, duration: 0.15 })
+    .to(nb, { autoAlpha: 1, scale: 1, duration: 0.35, ease: 'power2.out' }, '+=0.05')
+    .to(cursor, { autoAlpha: 0, duration: 0.25 }, '<')
+    .addLabel('scroll', '+=1.2')
+    .to(nbBody, { y: -Number(nbBody.dataset.scroll), duration: 3.6, ease: 'power1.inOut' }, 'scroll')
+    .to(nbThumb, { y: Number(nbThumb.dataset.travel), duration: 3.6, ease: 'power1.inOut' }, 'scroll');
+
+  // 6. hold the end of the notebook, close it, clear the canvas back to the first frame; then loop
+  tl.addLabel('end', '+=2.4')
+    .to(nb, { autoAlpha: 0, duration: 0.4, ease: 'power1.out' }, 'end')
+    .to(results, { y: l.H - l.panel.y + 12, duration: 0.5, ease: 'power2.in' }, 'end+=0.5')
+    .to([...cards, ...edges], { autoAlpha: 0, duration: 0.4, ease: 'power1.in' }, 'end+=0.7')
+    .to({}, { duration: 0.4 });
+  tl.eventCallback('onComplete', () => {
+    reset();
+    tl.restart();
+  });
+
   return { reset, tl };
 }
 
 /**
- * The final-CTA scene. Plays once each time it comes into view (and rewinds when it leaves);
+ * The final-CTA scene. Plays on a loop while it is in view (and rewinds when it leaves);
  * reduced-motion visitors keep the static final frame.
  */
 export function PipelineScene({ label, className }: { label: string; className?: string }) {

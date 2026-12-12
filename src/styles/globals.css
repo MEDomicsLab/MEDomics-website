@@ -1732,6 +1732,13 @@ html[data-theme='dark'] .dark-ink .btn-secondary {
   --ps-text: #3f3f46;
   --ps-mute: #71717a;
   --ps-diag: #a1a1aa;
+  /* the generated notebook: code cells and Jupyter's syntax colours */
+  --ps-code: #f5f5f5;
+  --ps-kw: #008000;
+  --ps-str: #ba2121;
+  --ps-com: #3d7b7b;
+  --ps-num: #116644;
+  --ps-link: #1a5fb4;
   container-type: inline-size;
   font-family: var(--font-body);
   background: var(--ps-canvas);
@@ -1749,6 +1756,12 @@ html[data-theme='dark'] .ps {
   --ps-text: #e8e8e6;
   --ps-mute: #a3a3a0;
   --ps-diag: #747472;
+  --ps-code: #181818;
+  --ps-kw: #7fc77f;
+  --ps-str: #f0917f;
+  --ps-com: #86b8b8;
+  --ps-num: #9fd8b4;
+  --ps-link: #7cb2ff;
 }
 .ps-compact {
   display: none;
